@@ -1,0 +1,105 @@
+name: Bug report
+description: Something broke, looks wrong, or behaves differently from what the game says it does.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. TINCAN is a single HTML file that runs entirely in your browser, so the details below usually make it quick to reproduce.
+
+        **Before filing:** if a run seems stuck, reload the page — the game autosaves at every wave and usually offers **Resume · Wave N** on the title screen. Please also check that you are on the latest version (v46.1.0) and search existing issues first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead? Include the exact on-screen text if you can.
+      placeholder: "On Wave 10 the Fortress BOSS ... I expected ..., but instead ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, as small as you can make them. Mention the starting wave / difficulty / Workshop loadout if relevant.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: e.g. Chrome 159, Firefox 140, Safari 18, Edge 159
+      placeholder: "Chrome 159"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11 / macOS 15 / Ubuntu 24.04 / Android 15 / iOS 18"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you playing?
+      options:
+        - itch.io — in the browser (HTML5 player)
+        - GitHub Pages — in the browser
+        - Downloaded ZIP — opened index.html directly (file://)
+        - Self-hosted / other
+    validations:
+      required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      description: Shown in Settings → 3D Rendering, or the HUD look (3D tank models vs flat pixel art).
+      options:
+        - 3D (WebGL) — the default
+        - 2D (Canvas2D fallback, or 3D turned off in Settings)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: wave
+    attributes:
+      label: Wave (and theme, if you know it)
+      description: Roughly where in the run it happened. "Wave 1", "Wave 10 BOSS", "between waves 5→6", etc.
+      placeholder: "Wave 10 — Fortress BOSS, Forge"
+    validations:
+      required: true
+  - type: dropdown
+    id: daily
+    attributes:
+      label: Was this a Daily Challenge run?
+      options:
+        - "No — normal run"
+        - "Yes — Daily Challenge"
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: difficulty
+    attributes:
+      label: Difficulty and version (optional)
+      placeholder: "Normal, v46.1.0"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Console errors, screenshots, or a saved run (optional)
+      description: If you can, press F12 → Console and paste any red messages. Screenshots or a clip can be dragged into this box. Remove personal information first.
+      placeholder: "Paste console output or drop screenshots here."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I can reproduce this on v46.1.0 (the latest version).
+          required: false

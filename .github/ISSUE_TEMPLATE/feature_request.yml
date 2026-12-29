@@ -1,0 +1,68 @@
+name: Feature request
+description: Suggest gameplay, UI, accessibility, localisation or performance improvements.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for wanting to make TINCAN better. TINCAN is a small, free, MIT-licensed single-file game maintained in spare time — not every idea can be built, but every concrete suggestion gets read.
+
+        Please describe **the problem first**, then your idea. "What would you change after playing?" is even more useful than a full design.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or friction are you hitting?
+      description: When does it happen, and why does it feel bad or awkward?
+      placeholder: "After wave 10 I can't tell how much damage the BOSS's fan volley does ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+      description: Describe the change as concretely as you can. An example of the new behaviour or text helps.
+      placeholder: "Add ... / Change ... so that ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gameplay / balance
+        - Workshop / upgrade cards
+        - Daily Challenge / achievements / records
+        - UI / UX
+        - Localisation (English / 中文)
+        - Performance
+        - Accessibility
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: played
+    attributes:
+      label: How much have you played?
+      options:
+        - Just a few runs
+        - Reached the Fortress BOSS (wave 10)
+        - Reached wave 20 or beyond
+        - Daily Challenge regular
+        - Not played yet — suggestion from the screenshots/source
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or trade-offs you have considered (optional)
+      description: Would this affect difficulty, run length, readability, or the single-file size?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this idea is not already requested.
+          required: true
+        - label: This is about the game itself (not a bug — bugs go in the Bug report form).
+          required: false
