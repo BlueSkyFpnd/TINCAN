@@ -46,3 +46,12 @@
 
 ## 已知残余（如实）
 见 `docs/KNOWN_LIMITATIONS_v46.0.0.md`：换波整备阶段主题重建约 260–383ms；每日挑战为本地记录（无排行榜/跨日覆写/刷新重开/可跳波）；英文未经母语审校；英文 toast 切换语言瞬间保留旧语言；继承 v44.1.0 的 FX WARN 与未闭合的 36run/长局项；`window.__v46` 测试钩子保留。
+
+## 发布后核验（2026-12-30 00:11 CST）
+
+- 推送提交：`ec28a54`（Release TINCAN v46.0.0: daily challenge, achievements, records, bilingual UI, perf P0, CI），`main` 本地/远端一致。
+- **GitHub Actions**：`smoke` 运行 https://github.com/BlueSkyFpnd/TINCAN/actions/runs/52560421978 → **success**；日志：`PASS index.html sha256 matches release anchor — v46.0.0`、`PASS index.html size — 831718`、`PASS S.mode reaches play — 2491ms`、`PASS title contains v46.0.0`、`PASS no page exceptions/console errors`、`PASS WebGL renderer active — GL=true`、`summary: PASS=13 WARN=0 FAIL=0 -> PASS`（runner 的 rAF 3 帧/768.5ms 通过；本机为 121 帧/501.7ms）。
+- **GitHub Pages**：构建状态 `built@ec28a54`；`https://blueskyfpnd.github.io/TINCAN/index.html` 返回 200、831,718 字节、SHA-256 `F09DF158ECE168BA79AE896AAB99E2566DB84002FEF0851D300F030680428BD2`（与本地一致）；线上 `sw.js` 含 `const CACHE = 'tincan-v46.0.0'`；线上 `manifest.json` name 为 `TINCAN · 铁罐 v46.0.0`。
+- **线上真实浏览器冒烟**（headless Chrome 159，`https://blueskyfpnd.github.io/TINCAN/?auto=1&gl=1&wave=1&seed=43&lang=en`）：`mode=play`、`wave=1`、`ver=v46.0.0`、`lang=en`、`docLang=en`、`renderGL=true`、Service Worker controller=true、exceptions=0、consoleErrors=0；截图 `v46/shared/live-v46-en.png`。
+- **GitHub Release v46.0.0**：https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v46.0.0 （draft=false、prerelease=false，targetCommitish=ec28a54）；资产 `TINCAN-v46.0.0.zip` size=917,010、state=uploaded、digest `sha256:0e3a62a441cd42e535ce6c490759a2094db389a545edf326a8ef5e81b9d5b359`（与本地 zip 一致）。
+- 仓库描述已更新为 v46.0.0 简介；v44.1.0 的 Release 与资产未动。
