@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="TINCAN"/>
-<title>TINCAN · 铁罐 v46.1.0</title>
+<title>TINCAN · 铁罐 v47.0.0</title>
 <style>
   html,body{margin:0;height:100%;background:#08070c;overflow:hidden;touch-action:none;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -40,7 +40,7 @@ let ctx = cv.getContext('2d', { alpha:true });
 const T = 30;                       // 瓦片边长（逻辑单位）
 const GH_MIN = 14, GH_MAX = 21;     // 纵向行数允许范围
 let W = 960, H = 540, GW = 32, GH = 18;   // 世界尺寸随屏幕比例变化
-const VER = 'v46.1.0';
+const VER = 'v47.0.0';
 /* ===== i18n (v46 线路 B): 运行时语言切换 + 内联英文词典 ===== */
 function i18nBootLang(){
   const q = (function(){ try{ return new URLSearchParams(location.search).get('lang'); }catch(e){ return null; } })();
@@ -764,7 +764,7 @@ const DIFF = [
   {n:'困难', cnt:1.18, spd:1.08, rate:0.86, hp:0.98, bullet:1.05, affixStart:6, affixMul:1.15, sniperCharge:0.48, bossCharge:0.68, burstR:1.08, phase2:0.60, dmgW2:22, dmgW3:40, dmgW4:60}
 ];
 const BOSS_EVERY = 10;
-function picksForWave(w){ return (w % BOSS_EVERY === 0) ? 3 : 1; }
+function picksForWave(w){ return (w % BOSS_EVERY === 0) ? heatMods().bossPicks : 1; }
 function bossPickTag(){
   const rp = (typeof S !== 'undefined' && S.runPicks) || 1;
   if(rp <= 1) return '';
@@ -776,10 +776,434 @@ function bossRuleLine(){
   const d = OPT.diff | 0, cur = DIFF[d] || DIFF[1];
   const pct = x => Math.round(x * 100) + '%';
   if (LANG === 'en') return 'Fortress BOSS every ' + BOSS_EVERY + ' waves. Core Overload: Easy ' + pct(DIFF[0].phase2) +
-    ' / Normal ' + pct(DIFF[1].phase2) + ' / Hard ' + pct(DIFF[2].phase2) + ' (this run: ' + tr(cur.n) + ' ' + pct(cur.phase2) + ').';
+    ' / Normal ' + pct(DIFF[1].phase2) + ' / Hard ' + pct(DIFF[2].phase2) + ' (this run: ' + tr(cur.n) + ' ' + pct(cur.phase2) + ').' +
+    ' Five themed fortresses rotate every 50 waves; warnings work the same way.';
   return '每 ' + BOSS_EVERY + ' 波是要塞 BOSS；残血触发「核心过载」：简单 ' + pct(DIFF[0].phase2) +
-         ' / 普通 ' + pct(DIFF[1].phase2) + ' / 困难 ' + pct(DIFF[2].phase2) + '（本局 ' + cur.n + ' ' + pct(cur.phase2) + '）';
+         ' / 普通 ' + pct(DIFF[1].phase2) + ' / 困难 ' + pct(DIFF[2].phase2) + '（本局 ' + cur.n + ' ' + pct(cur.phase2) + '）；' +
+         tr('每 50 波五只主题要塞各登场一次，预警语义相同');
 }
+/* ============================================================
+   v47 · 主题 BOSS 变体（BOSS 线：Batch 0 公共脚手架 + Batch 1 熔炉 + Batch 2 废墟）
+   - 只启用 forge（熔炉·熔渣暴君）与 ruins（废墟·残垣炮垒）；其余主题回退现行巨像（e.variant=-1，原分支逐字节保留）
+   - 数值一律走 diffNow()/bossPhase2Threshold()/enemyShotDmg()；不改 DIFF / ET / WAVE_TYPES
+   - 新增顶层名：EN_V47B/BOSS_BY_THEME/BOSS_BY_ID/BOSS_ENABLED/BOSS_IRON/BOSS_BULLET_CAP/bossZones
+               enemyBulletCount/bossEmit/v47B*（内部助手）/window.__v47.boss/zones/bossConfig
+   ============================================================ */
+const EN_V47B = {
+  '熔渣暴君': 'Slag Tyrant',
+  '残垣炮垒': 'Ruin Bastion',
+  '荒原头狼': 'Prairie Alpha',
+  '沙暴旋涡': 'Sirocco Vortex',
+  '泥沼潜鳄': 'Mire Lurker',
+  '要塞巨像': 'Fortress Colossus',
+  '熔渣暴君 即将来袭，留意红白预警': 'Slag Tyrant incoming. Watch the red/white warnings',
+  '残垣炮垒 即将来袭，留意红白预警': 'Ruin Bastion incoming. Watch the red/white warnings',
+  '荒原头狼 即将来袭，留意红白预警': 'Prairie Alpha incoming. Watch the red/white warnings',
+  '沙暴旋涡 即将来袭，留意红白预警': 'Sirocco Vortex incoming. Watch the red/white warnings',
+  '泥沼潜鳄 即将来袭，留意红白预警': 'Mire Lurker incoming. Watch the red/white warnings',
+  '正面重甲：绕到侧后方打核心': 'Frontal plating: flank to hit the core',
+  '重甲剥落': 'Plating shed',
+  '每 50 波五只主题要塞各登场一次，预警语义相同': 'Five themed fortresses rotate every 50 waves; warnings work the same way'
+};
+Object.assign(EN, EN_V47B);
+const BOSS_BY_THEME = [
+  { id:'wilds', n:'荒原头狼', en:'Prairie Alpha', hpMul:0.90, spdMul:1.12, chargeMul:0.90,
+    fan:{n:3, gap:0.16, spdMul:1.00}, ring:[10,14,18], col:'#d97a86', col2:'#ffd0d8', dark:'#6e2c3a' },
+  { id:'forge', n:'熔渣暴君', en:'Slag Tyrant', hpMul:1.08, spdMul:0.90, chargeMul:1.00,
+    fan:{n:9, gap:0.105, spdMul:0.72}, ring:[10,14,18], col:'#e0904a', col2:'#ffe0b0', dark:'#7a3410',
+    sigFirst:5.0, sigCd:[7.5,6.5,5.6], sigP2:5.2, ventR:54, ventWarn:1.10, ventWarn2:0.95, ventRing:6, ventRing2:8, ventSpd:0.60, ventLife:1.8 },
+  { id:'mire', n:'泥沼潜鳄', en:'Mire Lurker', hpMul:1.00, spdMul:0.96, chargeMul:1.05,
+    fan:{n:5, gap:0.15, spdMul:0.82}, ring:[10,14,18], col:'#7fa66a', col2:'#d6f0b8', dark:'#33422a' },
+  { id:'ruins', n:'残垣炮垒', en:'Ruin Bastion', hpMul:0.90, spdMul:0.98, chargeMul:1.05,
+    fan:{n:5, gap:0.15, spdMul:1.00}, ring:[8,12,16], col:'#b8653a', col2:'#ffc48a', dark:'#5e2c14',
+    armorFront:0.65, armorRear:1.25, keepRange:true,
+    lanceFirst:3.0, lanceCd:4.5, lanceCd2:3.6, lanceSpd:1.70, lanceLife:1.10, lanceLen:420,
+    rubbleFirst:4.0, rubbleCd:5.5, rubbleCd2:4.6, rubbleR:46, rubbleWarn:0.95, rubbleN:3, rubbleN2:4 },
+  { id:'sand', n:'沙暴旋涡', en:'Sirocco Vortex', hpMul:1.00, spdMul:0.94, chargeMul:0.97,
+    fan:{n:7, gap:0.125, spdMul:0.88}, ring:[10,14,18], col:'#e6b46a', col2:'#ffeccc', dark:'#7a4e24' }
+];
+const BOSS_BY_ID = {}; for(const B0 of BOSS_BY_THEME) BOSS_BY_ID[B0.id] = B0;
+/* 变体启用闸门：只开 forge/ruins；其余主题回退现行巨像（e.variant=-1）。回滚时把值改 false 即可。 */
+const BOSS_ENABLED = { wilds:false, forge:true, mire:false, ruins:true, sand:false };
+const BOSS_IRON = {
+  forge: { hull:'#6b3d22', dark:'#24130c', turret:'#7c4a2a', track:'#2e1a10', barrel:'#744226', armor:'#5a3320', trim:'#c87a3e' },
+  ruins: { hull:'#6a4732', dark:'#1f1510', turret:'#7a523a', track:'#2b1c14', barrel:'#74503a', armor:'#5e3d2c', trim:'#c98048' }
+};
+const BOSS_BULLET_CAP = [80, 110, 130];   // 易/普/难：敌方并发弹闸门（Boss 线新增弹幕统一走 bossEmit）
+let bossZones = [];                       // 地面区（先预警后结算）：{x,y,r,t,dur,kind:'vent'|'rubble',dmg,ringN}，上限 6，随存档入档
+window.__v47 = window.__v47 || {};
+
+function v47BDiffIdx(){ return clamp(OPT.diff|0, 0, 2); }   // v47 合并修正：按基础难度分档（不读 diffNow().bossCharge；Heat H6 会改它导致误判）
+/* 预警时长：普通基准 × {易1.10, 普1.00, 难0.88}；并给所有变体新招式一个绝对下限（普 ≥0.85s / 难 ≥0.70s） */
+function v47BWarn(base){ return base * [1.10, 1.00, 0.88][v47BDiffIdx()]; }
+function v47BWarnFloor(){ return [0.935, 0.85, 0.70][v47BDiffIdx()]; }
+function v47BWarnDur(raw){ const f = v47BWarnFloor(); return raw < f ? f : raw; }
+function v47BossVariantForTheme(theme){
+  const B = BOSS_BY_THEME[theme | 0];
+  return (B && BOSS_ENABLED[B.id]) ? B : null;
+}
+function v47BossById(id){ return (typeof id === 'string' && BOSS_BY_ID[id]) ? BOSS_BY_ID[id] : null; }
+function v47BossIsVar(e){ return !!e && typeof e.variant === 'string' && !!BOSS_BY_ID[e.variant]; }
+function v47BossBulletBase(){ return 320 * (diffNow().bullet || 1) * (1 + Math.min(0.30, Math.max(0, S.wave - 15) * 0.006)); }
+/* P-3 敌方弹幕闸门：仅在每批发射前调用（不是每帧）；超上限整批跳过 */
+function enemyBulletCount(){
+  let n = 0;
+  for(let i = 0; i < bullets.length; i++){ const b = bullets[i]; if(!b.friendly && !b.dead) n++; }
+  return n;
+}
+function bossEmit(list){
+  if(!list || !list.length) return 0;
+  const cap = BOSS_BULLET_CAP[v47BDiffIdx()] || 110;
+  if(enemyBulletCount() + list.length > cap) return 0;
+  if(bullets.length + list.length > 338) return 0;   // 离 shoot() 的 340 闸门留 2 发余量
+  for(let i = 0; i < list.length; i++) bullets.push(list[i]);
+  return list.length;
+}
+function v47BSfxVent(){ beep(90, 0.25, 'sawtooth', 0.13, 50, true); nz(0.30, 0.18, 320, 0.8); }
+function v47BSfxLance(){ nz(0.06, 0.10, 560, 1.6); beep(120, 0.14, 'sawtooth', 0.07, 55); }
+function v47BSfxRubble(){ nz(0.16, 0.16, 240, 0.9); beep(70, 0.16, 'triangle', 0.07, 40); }
+
+/* 主炮蓄力时长（变体）：bossCharge × chargeMul × (P2 ? 0.82 : 1)，并夹到预警下限 */
+function v47BossChargeDur(e){
+  const B = v47BossById(e.variant);
+  const raw = diffNow().bossCharge * (B ? B.chargeMul : 1) * (e.phase2 ? 0.82 : 1);
+  return v47BWarnDur(raw);
+}
+function v47BossSigInterval(B, e){
+  if(B.id === 'forge') return e.phase2 ? B.sigP2 : B.sigCd[v47BDiffIdx()];
+  if(B.id === 'ruins') return e.phase2 ? B.lanceCd2 : B.lanceCd;
+  return 5;
+}
+function v47BossSig2Interval(B, e){
+  if(B.id === 'ruins') return e.phase2 ? B.rubbleCd2 : B.rubbleCd;
+  return 99;
+}
+/* makeEnemy() 里对启用的 boss 变体调用；只写纯数据字段（enemies 整体入档，旧档缺省=e.variant 不存在 → 基线巨像） */
+function v47BossInit(e, B){
+  e.bossKey = B.id; e.col = B.col; e.col2 = B.col2; e.dark = B.dark;
+  e.sigStep = 0; e.atkIdx = 0; e.tele = null;
+  e.armor = (B.id === 'ruins') ? B.armorFront : 1.0;
+  e.keepRange = !!B.keepRange;
+  e.teleFanN = B.fan.n; e.teleFanGap = B.fan.gap;
+  if(B.id === 'forge'){ e.sigCd = B.sigFirst; }
+  else if(B.id === 'ruins'){ e.sigCd = B.lanceFirst; e.sig2Cd = B.rubbleFirst; }
+  else { e.sigCd = 5.0; }
+}
+function v47BossPhase2Init(e){
+  const B = v47BossById(e.variant); if(!B) return;
+  e.armor = 1.0;          // 废墟：重甲剥落（P2 起全部 ×1.0）
+  e.tele = null;          // 过载打断进行中的重炮预警
+  e.sigCd = v47BossSigInterval(B, e);
+  if(B.id === 'ruins') e.sig2Cd = v47BossSig2Interval(B, e);
+}
+/* 落点合法化：不落在砖/钢/水格；若在墙内沿最近可站空格推出（确定式，无随机） */
+function v47BossLegalSpot(x, y){
+  const okT = (gx, gy) => { if(gx < 1 || gy < 1 || gx >= GW - 1 || gy >= GH - 1) return false; const tt = tileIdx(gx, gy); return tt !== BRICK && tt !== STEEL && tt !== WATER; };
+  const gx0 = clamp(Math.floor(x / T), 1, GW - 2), gy0 = clamp(Math.floor(y / T), 1, GH - 2);
+  if(okT(gx0, gy0)) return { x: clamp(x, gx0 * T + T * 0.15, gx0 * T + T * 0.85), y: clamp(y, gy0 * T + T * 0.15, gy0 * T + T * 0.85) };
+  let best = null, bd = 1e18;
+  for(let r = 1; r <= 5 && !best; r++){
+    for(let dy = -r; dy <= r; dy++) for(let dx = -r; dx <= r; dx++){
+      if(Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const gx = gx0 + dx, gy = gy0 + dy;
+      if(!okT(gx, gy)) continue;
+      const cx = gx * T + T / 2, cy = gy * T + T / 2;
+      const d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+      if(d < bd){ bd = d; best = { x: cx, y: cy }; }
+    }
+  }
+  return best || { x: clamp(x, T * 1.5, W - T * 1.5), y: clamp(y, T * 1.5, H - T * 1.5) };
+}
+/* 熔炉喷口三点：A=玩家当前站位；B=P+clamp(P.v·0.6s,220px) 预测位；C=A+垂直(P→B)±80px（奇偶交替）；全程不用随机数 */
+function v47BossVentSpots(e){
+  const A = { x: P.x, y: P.y };
+  let bx = (P.vx || 0) * 0.6, by = (P.vy || 0) * 0.6;
+  const bl = Math.hypot(bx, by);
+  if(bl > 220){ bx = bx / bl * 220; by = by / bl * 220; }
+  const Bp = { x: A.x + bx, y: A.y + by };
+  let dx = bx, dy = by, dl = Math.hypot(dx, dy);
+  if(dl < 1){ dx = P.x - e.x; dy = P.y - e.y; dl = Math.hypot(dx, dy) || 1; }
+  dx /= dl; dy /= dl;
+  const sgn = ((e.sigStep || 0) & 1) ? -1 : 1;
+  e.sigStep = (e.sigStep || 0) + 1;
+  const C = { x: A.x - dy * 80 * sgn, y: A.y + dx * 80 * sgn };
+  return [A, Bp, C].map(p => v47BossLegalSpot(p.x, p.y));
+}
+/* 废墟落石点：首点=玩家短预测位，其余围绕玩家确定性分布（无随机） */
+function v47BossRubbleSpots(e, n){
+  let bx = (P.vx || 0) * 0.4, by = (P.vy || 0) * 0.4;
+  const bl = Math.hypot(bx, by);
+  if(bl > 140){ bx = bx / bl * 140; by = by / bl * 140; }
+  const pts = [{ x: P.x + bx, y: P.y + by }];
+  const step = e.sigStep || 0;
+  for(let i = 1; i < n; i++){
+    const a = step * 0.9 + (i - 1) * TAU / Math.max(1, n - 1) + 0.6;
+    const rr = 72 + ((i - 1) % 2) * 26;
+    pts.push({ x: P.x + Math.cos(a) * rr, y: P.y + Math.sin(a) * rr });
+  }
+  e.sigStep = step + 1;
+  return pts.map(p => v47BossLegalSpot(p.x, p.y));
+}
+function v47BossAddZone(x, y, r, dur, kind, ringN){
+  if(bossZones.length >= 6) return false;   // 并发上限 6
+  bossZones.push({ x:x, y:y, r:r, t:0, dur:dur, kind:kind, dmg:1, ringN:ringN });
+  return true;
+}
+function v47BossStartSig(e, B, which){
+  if(which === 0 && B.id === 'forge'){
+    const spots = v47BossVentSpots(e);
+    const dur = v47BWarn(e.phase2 ? B.ventWarn2 : B.ventWarn);
+    const rn = e.phase2 ? B.ventRing2 : B.ventRing;
+    for(const p of spots) v47BossAddZone(p.x, p.y, B.ventR, dur, 'vent', rn);
+    e.sigCd = v47BossSigInterval(B, e);
+    v47BSfxVent();
+    return true;
+  }
+  if(which === 0 && B.id === 'ruins'){
+    const raw = diffNow().bossCharge * B.chargeMul * (e.phase2 ? 0.85 : 1);
+    const dur = v47BWarnDur(raw);
+    e.tele = { kind:'lance', t:dur, dur:dur, n: e.phase2 ? 3 : 2, offs: e.phase2 ? [-26, 0, 26] : [-20, 20] };
+    e.sigCd = v47BossSigInterval(B, e);
+    return true;
+  }
+  if(which === 1 && B.id === 'ruins'){
+    const n = e.phase2 ? B.rubbleN2 : B.rubbleN;
+    const spots = v47BossRubbleSpots(e, n);
+    const dur = v47BWarn(B.rubbleWarn);
+    for(const p of spots) v47BossAddZone(p.x, p.y, B.rubbleR, dur, 'rubble', 0);
+    e.sig2Cd = v47BossSig2Interval(B, e);
+    v47BSfxRubble();
+    return true;
+  }
+  return false;
+}
+/* 重炮弹列表（沿当前瞄准角 e.tang：线实时跟瞄，到点按当前 e.tang 发射） */
+function v47BossLanceList(e, offs, bv){
+  const B = v47BossById(e.variant);
+  const a = e.tang, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+  const sz = e.size || 1;
+  const ox = e.x + ca * 26 * sz, oy = e.y + sa * 26 * sz;
+  const spd = bv * ((B && B.lanceSpd) || 1.70), life = (B && B.lanceLife) || 1.10, dmg = enemyShotDmg();
+  const list = [];
+  for(let i = 0; i < offs.length; i++){
+    const off = offs[i];
+    list.push({ x: ox + px * off, y: oy + py * off, vx: ca * spd, vy: sa * spd, life: life, bounce: 0, pierce: 0, friendly: false, dmg: dmg, dead: false });
+  }
+  return list;
+}
+function v47BossFireLance(e, offs){
+  const bv = v47BossBulletBase();
+  bossEmit(v47BossLanceList(e, offs, bv));
+  e.flash = 0.06; e.fireKick = 0.10;
+  muzzleSmoke(e.x, e.y, e.tang, e.size || 1);
+  v47BSfxLance();
+}
+/* 变体签名计时/起手：返回 true 表示本帧有签名在起手或进行中（主炮蓄力顺延） */
+function v47BossUpdate(e, dt, canSee, aim){
+  const B = v47BossById(e.variant); if(!B) return false;
+  if(e.tele){
+    e.tele.t -= dt;
+    if(e.tele.t <= 0){
+      v47BossFireLance(e, e.tele.offs || [-20, 20]);
+      e.tele = null;
+    }
+    return true;
+  }
+  if(e.phasePause > 0) return false;
+  if(e.sigCd === undefined) e.sigCd = 0;
+  e.sigCd -= dt;
+  if(e.sig2Cd !== undefined) e.sig2Cd -= dt;
+  if(e.charge <= 0 && canSee){
+    if(e.sigCd <= 0 && v47BossStartSig(e, B, 0)) return true;
+    if(B.id === 'ruins' && e.sig2Cd <= 0 && v47BossStartSig(e, B, 1)) return true;
+  }
+  return false;
+}
+/* P-4 变体主炮齐射：P1=扇面；P2=[环形 ↔ 扇面(熔炉)/三线重炮(废墟)]；全部经 bossEmit 闸门 */
+function v47BossVolley(e, aim, bv, shotDmg){
+  const B = v47BossById(e.variant); if(!B) return 0;
+  const sz = e.size || 1;
+  const ringMode = e.phase2 && e.bossAtk === 1;
+  const laneMode = e.phase2 && B.id === 'ruins' && e.bossAtk === 0;
+  let fired = 0;
+  if(ringMode){
+    const ringN = B.ring[v47BDiffIdx()] || B.ring[1];
+    const ringSpeed = bv * 0.82;
+    const list = [];
+    for(let j = 0; j < ringN; j++){
+      const a = aim + j * TAU / ringN + rnd(-0.025, 0.025);
+      list.push({ x: e.x + Math.cos(a) * 22 * sz, y: e.y + Math.sin(a) * 22 * sz, vx: Math.cos(a) * ringSpeed, vy: Math.sin(a) * ringSpeed, life: 3.6, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
+    }
+    list.push({ x: e.x + Math.cos(aim) * 22 * sz, y: e.y + Math.sin(aim) * 22 * sz, vx: Math.cos(aim) * ringSpeed * 1.12, vy: Math.sin(aim) * ringSpeed * 1.12, life: 3.4, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
+    fired = bossEmit(list);
+  } else if(laneMode){
+    fired = bossEmit(v47BossLanceList(e, [-26, 0, 26], bv));
+  } else {
+    const n = B.fan.n, gap = B.fan.gap, spd = bv * B.fan.spdMul;
+    const list = [];
+    for(let j = 0; j < n; j++){
+      const a = aim + (j - (n - 1) / 2) * gap + rnd(-0.03, 0.03);
+      list.push({ x: e.x + Math.cos(a) * 20 * sz, y: e.y + Math.sin(a) * 20 * sz, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 3.2, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
+    }
+    fired = bossEmit(list);
+  }
+  e.flash = 0.06; e.fireKick = 0.10;
+  muzzleSmoke(e.x, e.y, e.tang, sz);
+  nz(0.05, 0.06, 760, 2);
+  return fired;
+}
+/* P-1 地面区结算：白环收完 → 半径内 hurtPlayer(1)（吃冲刺 i 帧/护盾/无敌/复活）；熔炉爆后追加环弹，落石不出弹 */
+function updateBossZones(dt){
+  if(!bossZones.length) return;
+  for(let i = bossZones.length - 1; i >= 0; i--){
+    const z = bossZones[i];
+    z.t += dt;
+    if(z.t < z.dur) continue;
+    bossZones.splice(i, 1);
+    const dx = P.x - z.x, dy = P.y - z.y;
+    if(dx * dx + dy * dy <= z.r * z.r && P.inv <= 0) hurtPlayer(z.dmg || 1);
+    if(z.kind === 'rubble'){
+      ring(z.x, z.y, '#c98a5a', 6, z.r * 1.25, 0.32);
+      smoke(z.x, z.y, 7, '#7a5a44'); debris(z.x, z.y, 10, '#9a6a44');
+      spark(z.x, z.y, 8, '#ffd0a0', 1.0);
+      nz(0.14, 0.16, 240, 0.9);
+    } else {
+      ring(z.x, z.y, '#ffb060', 7, z.r * 1.5, 0.36);
+      ring(z.x, z.y, '#fff3c4', 4, z.r * 0.8, 0.22);
+      addLight(z.x, z.y, 90, 0.28, 0);
+      spark(z.x, z.y, 12, '#ffcf8a', 1.2);
+      smoke(z.x, z.y, 5, '#4a4258');
+      nz(0.18, 0.20, 180, 0.8);
+      const rn = z.ringN | 0;
+      if(rn > 0){
+        const spd = v47BossBulletBase() * 0.60, dmg = enemyShotDmg();
+        const list = [];
+        for(let j = 0; j < rn; j++){
+          const a = j * TAU / rn + 0.3;
+          list.push({ x: z.x + Math.cos(a) * 8, y: z.y + Math.sin(a) * 8, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1.8, bounce: 0, pierce: 0, friendly: false, dmg: dmg, dead: false });
+        }
+        bossEmit(list);
+      }
+    }
+  }
+}
+/* ---------- v47 BOSS 预警绘制（2D 回退与 GL 叠加层共用；map/s/lwk/u 适配两套坐标系） ---------- */
+function v47BMap2D(x, y, z){ return { x: x + hx(z || 0), y: y + hy(z || 0) }; }
+function v47BMapGL(x, y, z){ return glProjectDevice(x, y, z || 0); }
+function v47BDrawLanes(map, x, y, a, startOff, len, offs, progress, lwk, u){
+  const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+  const bx0 = x + ca * startOff, by0 = y + sa * startOff;
+  const ex0 = bx0 + ca * len, ey0 = by0 + sa * len;
+  ctx.save();
+  ctx.lineCap = 'butt';
+  for(let i = 0; i < offs.length; i++){
+    const off = offs[i];
+    const p0 = map(bx0 + px * off, by0 + py * off, 4);
+    const p1 = map(ex0 + px * off, ey0 + py * off, 4);
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(5,7,9,0.86)'; ctx.lineWidth = 4.8 * lwk;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.55 + 0.35 * progress; ctx.lineWidth = 2.6 * lwk;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+    ctx.lineWidth = 1.8 * lwk; ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function v47BDrawBossTelegraph(e, map, s, lwk, u){
+  const B = v47BossById(e.variant); if(!B) return;
+  const hot = !!e.phase2, sz = e.size || 1;
+  if(e.charge > 0){
+    const full = (e.chargeMax && e.chargeMax > 0) ? e.chargeMax : v47BossChargeDur(e);
+    const k = clamp(1 - e.charge / full, 0, 1);
+    const o = map(e.x, e.y, 2);
+    const rr = sz * ((hot ? 34 : 30) + 26 * k) * s;
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_T, 0, 0, TAU);
+    ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = ((hot ? 3.0 : 2.5) + 3.6) * lwk; ctx.stroke();
+    ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = (hot ? 3.0 : 2.5) * lwk; ctx.stroke();
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2 * lwk, (hot ? 3.0 : 2.5) * lwk * 0.62); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    const c2 = hot ? '255,190,120' : '255,180,210';
+    ctx.strokeStyle = 'rgba(' + c2 + ',' + (0.22 + 0.35 * k).toFixed(3) + ')';
+    ctx.lineWidth = 1.4 * lwk;
+    const ringMode = hot && e.bossAtk === 1;
+    const laneMode = (B.id === 'ruins' && hot && e.bossAtk === 0);
+    if(laneMode){
+      v47BDrawLanes(map, e.x, e.y, e.tang, 26 * sz, B.lanceLen || 420, [-26, 0, 26], k, lwk, u);
+    } else {
+      let tt, gap, r0, r1;
+      if(ringMode){
+        tt = B.ring[v47BDiffIdx()] || B.ring[1]; gap = TAU / tt; r0 = 26 * sz; r1 = r0 + 34 + 44 * k;
+      } else {
+        tt = e.teleFanN || B.fan.n; gap = e.teleFanGap || B.fan.gap; r0 = 24 * sz; r1 = r0 + 70 + 60 * k;
+      }
+      ctx.beginPath();
+      for(let j = 0; j < tt; j++){
+        const a2 = ringMode ? (e.tang + j * gap) : (e.tang + (j - (tt - 1) / 2) * gap);
+        const p0 = map(e.x + Math.cos(a2) * r0, e.y + Math.sin(a2) * r0, 0);
+        const p1 = map(e.x + Math.cos(a2) * r1, e.y + Math.sin(a2) * r1, 0);
+        ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(e.tele && e.tele.kind === 'lance'){
+    const k = clamp(1 - e.tele.t / e.tele.dur, 0, 1);
+    v47BDrawLanes(map, e.x, e.y, e.tang, 26 * sz, B.lanceLen || 420, e.tele.offs || [-20, 20], k, lwk, u);
+  }
+}
+/* 地面区：15% 红填充 + red 描边 + 白色收缩环（r→0 与倒计时同步）+ 中心十字；落石内圈砖尘色 */
+function v47BDrawZones(map, s, lwk){
+  if(!bossZones.length) return;
+  for(let zi = 0; zi < bossZones.length; zi++){
+    const z = bossZones[zi];
+    const k = clamp(z.t / z.dur, 0, 1);
+    const o = map(z.x, z.y, 0);
+    const rx = z.r * s, ry = z.r * s * COS_T;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,74,94,0.15)';
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.fill();
+    if(z.kind === 'rubble'){
+      ctx.fillStyle = 'rgba(201,138,90,0.16)';
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, rx * 0.72, ry * 0.72, 0, 0, TAU); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(5,7,9,0.88)'; ctx.lineWidth = 4.6 * lwk;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = 2.4 * lwk;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.stroke();
+    const rr = Math.max(0.5, z.r * (1 - k)) * s;
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = 2.2 * lwk;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_T, 0, 0, TAU); ctx.stroke();
+    const cs = 9 * s;
+    ctx.lineWidth = 1.8 * lwk;
+    ctx.beginPath();
+    ctx.moveTo(o.x - cs, o.y); ctx.lineTo(o.x + cs, o.y);
+    ctx.moveTo(o.x, o.y - cs * COS_T); ctx.lineTo(o.x, o.y + cs * COS_T);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+/* QA 钩子（增量挂载，不覆盖 window.__v47 其它线字段） */
+window.__v47.boss = function(){
+  const b = (typeof enemies !== 'undefined') ? enemies.find(function(x){ return x.type === 'boss'; }) : null;
+  if(!b) return null;
+  const v = (typeof b.variant === 'number' || typeof b.variant === 'string') ? b.variant : -1;
+  const B = v47BossById(v);
+  return { variant: v, name: B ? tr(B.n) : tr('要塞巨像'), nameEn: B ? B.en : 'Fortress Colossus',
+    hp: b.hp, maxhp: b.maxhp, spd: b.spd, phase2: !!b.phase2, phasePause: b.phasePause,
+    charge: b.charge || 0, chargeMax: b.chargeMax || 0,
+    sigCd: (b.sigCd === undefined ? null : b.sigCd), sig2Cd: (b.sig2Cd === undefined ? null : b.sig2Cd),
+    armor: (b.armor === undefined ? null : b.armor),
+    tele: b.tele ? { kind:b.tele.kind, t:b.tele.t, dur:b.tele.dur, offs:b.tele.offs } : null,
+    theme: S.theme, wave: S.wave };
+};
+window.__v47.zones = function(){
+  return bossZones.map(function(z){ return { x:z.x, y:z.y, r:z.r, t:z.t, dur:z.dur, kind:z.kind, dmg:z.dmg, ringN:z.ringN }; });
+};
+window.__v47.bossConfig = function(){ return { enabled: Object.assign({}, BOSS_ENABLED), byTheme: BOSS_BY_THEME.map(function(B){ return B.id; }), cap: BOSS_BULLET_CAP.slice() }; };
 let paused = false, settingsFromMenu = false;
 
 /* ---------- 音频（全合成，带混响总线） ---------- */
@@ -1331,12 +1755,14 @@ function grndMake(seed){                  // v46：抽取为可复用工厂（�
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+let URLSeed = null;                       // v47 事件线：?seed=N 的原始值（S.runSeed 取它；不参与每日）
 let _grnd = Math.random;
 (function(){
   try{
     const m = /[?&]seed=(-?\d+)/.exec(location.search);
     if(!m) return;
-    _grnd = grndMake(+m[1]);
+    URLSeed = +m[1];
+    _grnd = grndMake(URLSeed);
   }catch(e){}
 })();
 const _grndDefault = _grnd;               // v46：普通模式随机流（URL ?seed= 或 Math.random）
@@ -1587,7 +2013,7 @@ const P = {
   dmg:1, crit:0, shield:0, regen:0, vamp:0, ricochet:0, freeze:0, muzzle:0,
   spread:0.09, blife:2.4, waterSpd:0.6,
   burn:0, thorns:0, ram:0, bumper:0, sideGun:0,
-  dashCd:0, dashT:0, dashX:0, dashY:0, fireKick:0
+  dashCd:0, dashT:0, dashX:0, dashY:0, fireKick:0, hullPassive:0
 };
 const taken = {};
 
@@ -1601,7 +2027,8 @@ const PARTS = {
     { n:'掠袭车体', d:'生命-2 移速+28%',   hp:-2, spd:1.28 },
     { n:'步兵车体', d:'生命+1 移速+2%',    hp:1,  spd:1.02 },
     { n:'犀牛车体', d:'生命+3 移速-8%',    hp:3,  spd:0.92 },
-    { n:'幽灵车体', d:'生命-1 移速+20%',   hp:-1, spd:1.20 }
+    { n:'幽灵车体', d:'生命-1 移速+20%',   hp:-1, spd:1.20 },
+    { n:'炉心', d:'生命+2 移速-10% · 余温：每波开始若生命为 1 则回 1 点', hp:2, spd:0.90, passive:1 }
   ],
   turret: [
     { n:'标准炮塔', d:'均衡',                        shots:1, rate:0.95, bspd:1.00, pierce:0, spread:0.09, blife:2.4 },
@@ -1682,7 +2109,9 @@ const PAL = [
   { n:'紫晶', col:'#b473e6', col2:'#e2c0ff', dark:'#55307a' },
   { n:'墨黑', col:'#4a4f60', col2:'#8a90a4', dark:'#22262f' },
   { n:'珊瑚', col:'#e8734a', col2:'#ffb79a', dark:'#8a3218' },
-  { n:'湖蓝', col:'#3fa9d9', col2:'#a8e4ff', dark:'#1a5a7a' }
+  { n:'湖蓝', col:'#3fa9d9', col2:'#a8e4ff', dark:'#1a5a7a' },
+  { n:'锈金', col:'#b8863c', col2:'#ffe2b0', dark:'#5c3d14' },
+  { n:'极光', col:'#5ce0a8', col2:'#d4ffec', dark:'#1f6b4d' }
 ];
 const SLOT_KEYS = ['hull','turret','ammo','armor','track','engine','gadget','decal'];
 const SLOT_NAMES = { hull:'车体', turret:'炮塔', ammo:'弹药', armor:'装甲', track:'履带', engine:'引擎', gadget:'附件', decal:'徽记' };
@@ -1715,7 +2144,9 @@ const S = {
       return Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, MAX_PINS) : [];
     }catch(e){ return []; }
   })(),
-  runPicks: 0, runPickShown: 0
+  runPicks: 0, runPickShown: 0,
+  /* v47 波间事件（events 线）：本局事件种子与事件状态（旧档缺省=0/null → 不补发事件） */
+  runSeed: 0, evt: null, pickMode: null, buff: null, bounty: null, bonusPicks: 0
 };
 function savePins(){ try{ store('tincan.pins', JSON.stringify(S.pins)); }catch(e){} }
 function togglePin(id){
@@ -2344,7 +2775,12 @@ function gameOver(){
   shake(11); hitstop=0.25;
   S._usedRevive = true;              // v46：本局已死亡一次（普通模式「继续」后不再满足“不复活”）
   if(!S.isDaily){
-    if(S.score > S.best){ S.best=S.score; S._newBest = true; store('tincan.best', String(S.best)); }
+    const hNow = clamp(S.heat|0, 0, V47_HEATMAX);
+    if(hNow > 0){
+      // v47：Heat 局最高分按档写 tincan.asc.best[h]，tincan.best 不被污染
+      const hk = String(hNow);
+      if((S.score|0) > (ASC.best[hk]|0)){ ASC.best[hk] = S.score|0; S._newBest = true; v47AscSave(); }
+    } else if(S.score > S.best){ S.best=S.score; S._newBest = true; store('tincan.best', String(S.best)); }
   }
   v46OnRunOver(!!S.isDaily);         // v46：每日挑战结算 + 战绩 + 成就
 }
@@ -2357,7 +2793,14 @@ function demoUpdate(dt){
     return;
   }
   if(S.mode==='between'){
-    if(demoT > 0.8){ demoT = 0; const b = betweenLayout().btns[0]; clickBetween({x:b.x+b.w/2, y:b.y+b.h/2}); }
+    if(demoT > 0.8){
+      demoT = 0;
+      const L = betweenLayout();
+      // v47 波间事件：演示局优先点第一个可用的事件选项（无事件时仍点 btns[0]，与旧行为一致）
+      let b = L.btns[0];
+      if(L.evtBtns && L.evtBtns.length){ const eb = L.evtBtns.find(function(x){ return !x.disabled; }); if(eb) b = eb; }
+      clickBetween({x:b.x+b.w/2, y:b.y+b.h/2});
+    }
     return;
   }
   if(S.mode==='over'){
@@ -2508,20 +2951,36 @@ function playerPower(){
   return dps / 5.26 * survM;      // 1.0 = 开局
 }
 const AFFIX = ['shield','swift','split','burst'];
+/* v47 接口契约：有效难度访问器 = 基础档 DIFF × Heat 累计修正（heatMods）；Heat 0 / 每日为恒等副本，与 v46.1 逐位等价。
+   结果按 (基础档, Heat) 缓存：运行期零分配；只读合成，永不修改 DIFF 表与 OPT.diff。 */
+const V47_DIFF_CACHE = {};
+function diffNow(){
+  const d = clamp(OPT.diff|0, 0, 2), h = heatOn(), key = d*100 + h;
+  const hit = V47_DIFF_CACHE[key];
+  if(hit) return hit;
+  const b = DIFF[d], m = V47_HEAT_SUM[h];
+  return (V47_DIFF_CACHE[key] = {
+    n: b.n, cnt: b.cnt*m.cnt, spd: b.spd*m.spd, rate: b.rate*m.rateMul, hp: b.hp*m.hp, bullet: b.bullet*m.bullet,
+    affixStart: b.affixStart + m.affixStart, affixMul: b.affixMul*m.affixMul, burstR: b.burstR,
+    sniperCharge: b.sniperCharge*m.sniperCharge, bossCharge: b.bossCharge*m.bossCharge,
+    phase2: Math.min(0.85, b.phase2 + m.phase2Add),
+    dmgW2: Math.max(2, b.dmgW2 + m.dmgWShift), dmgW3: Math.max(6, b.dmgW3 + m.dmgWShift), dmgW4: b.dmgW4
+  });
+}
 /* 高波次敌方子弹伤害：按难度阈值从 1 逐步升到 2/3/4 */
 function enemyShotDmg(){
-  const df = DIFF[OPT.diff] || DIFF[1];
+  const df = diffNow();
   const w = S.wave || 1;
   return 1 + (w >= df.dmgW2 ? 1 : 0) + (w >= df.dmgW3 ? 1 : 0) + (w >= df.dmgW4 ? 1 : 0);
 }
 /* BOSS 二阶段触发血量：简单 40% / 普通 50% / 困难 60% */
 function bossPhase2Threshold(){
-  return ((DIFF[OPT.diff | 0] || DIFF[1]).phase2);
+  return diffNow().phase2;
 }
 function rollAffix(type){
-  const df = DIFF[OPT.diff] || DIFF[1];
+  const df = diffNow();
   if(type==='boss' || S.wave < df.affixStart) return '';
-  const chance = Math.min(0.32, (0.04 + (S.wave - df.affixStart)*0.012) * df.affixMul);
+  const chance = Math.min(heatMods().affixCap, (0.04 + (S.wave - df.affixStart)*0.012) * df.affixMul);
   if(grnd() > chance) return '';
   return AFFIX[rndi(0,AFFIX.length)];
 }
@@ -2530,18 +2989,22 @@ function makeEnemy(type, x, y, affix){
   const t = ET[type];
   const sz = t.size||1;
   const pw = playerPower();
-  const df = DIFF[OPT.diff] || DIFF[1];
+  const df = diffNow();
   // 玩家强度自适应：pw 是开局=1 的 DPS 倍率；取 ^0.92 略微压低极端成长，但不设低上限
   const pwF = Math.pow(Math.max(pw, 1), 0.92);
   const mul = type==='boss' ? 1 : clamp(0.88 + (pwF-1)*0.62 + S.wave*0.003, 0.85, 1200);
   let hp = type==='boss' ? (26 + S.wave*2.5) * (0.95 + (pwF-1)*0.55) : t.hp * mul;
   hp *= df.hp || 1;
+  if(type==='boss') hp *= heatMods().bossHp;   // v47 H8：BOSS 生命 ×1.10（Heat 0 为 ×1，逐位不变）
   let spd = t.spd * (1 + Math.min(S.wave, 45)*0.02) * df.spd;
   const af = (affix !== undefined) ? affix : rollAffix(type);
   if(af==='swift')  spd *= 1.22;
+  // v47 主题 BOSS 变体（未启用/未实现的主题 → BV=null → e.variant=-1 走现行巨像，数值不动）
+  const BV = (type === 'boss') ? v47BossVariantForTheme(S.theme) : null;
+  if(BV){ hp *= BV.hpMul; spd *= BV.spdMul; }
   hp = Math.round(hp*10)/10;
   const shieldMax = af === 'shield' ? Math.round((1.2 + S.wave*0.12)*10)/10 : 0;
-  return {
+  const e = {
     type:type, x:x, y:y, vx:0, vy:0, ang:rnd(0,TAU), tang:0,
     hp:hp, maxhp:hp, spd:spd, size:sz,
     rateMul: df.rate * (1 - Math.min(0.22, Math.max(0, S.wave-12)*0.006)), affix: af,
@@ -2552,12 +3015,25 @@ function makeEnemy(type, x, y, affix){
     shieldMax: shieldMax, shieldA: shieldMax, shieldRegenT: 0, trailT: 0,
     phase2: false, phasePause: 0, bossAtk: 0, sideCd: 1.6, phase2T: 0
   };
+  if(type === 'boss'){
+    e.variant = BV ? BV.id : -1;
+    if(BV) v47BossInit(e, BV);
+  }
+  return e;
 }
 function hitEnemy(e, dmg, hx, hy){
   if(e.type==='heavy'){
     const a = Math.atan2(hy-e.y, hx-e.x);
     const diff = Math.abs(((a - e.ang + Math.PI*3) % TAU) - Math.PI);
     if(diff < 1.05){ dmg *= 0.35; spark(hx,hy,3,'#9fb0d0',0.7); }
+  }
+  // v47 废墟·残垣炮垒：P1 正面重甲（正面 ×0.65 / 侧后 ×1.25 / 其余 ×1.0；以自身中心为原点的溅射/反伤/枪口/撞击按中性 ×1.0）；P2 剥落全部 ×1.0
+  if(e.type==='boss' && e.variant==='ruins' && !e.phase2 && !(hx === e.x && hy === e.y)){
+    const BR = v47BossById('ruins');
+    const a = Math.atan2(hy-e.y, hx-e.x);
+    const diff = Math.abs(((a - e.ang + Math.PI*3) % TAU) - Math.PI);
+    if(diff <= 1.05) dmg *= BR.armorFront;
+    else if(diff >= 2.10) dmg *= BR.armorRear;
   }
   // shield 词缀：先扣可再生的护盾层，护盾破裂后溢出伤害才打到本体
   if(e.shieldA > 0){
@@ -2596,7 +3072,7 @@ function killEnemy(e){
   if(e.affix==='burst'){
     ring(e.x,e.y,'#ff8a5a',6,90,0.35);
     addLight(e.x,e.y,70,0.25,0);
-    const br = 58 * ((DIFF[OPT.diff] && DIFF[OPT.diff].burstR) || 1);
+    const br = 58 * ((diffNow() && diffNow().burstR) || 1);
     if(Math.hypot(P.x-e.x, P.y-e.y) < br && P.inv<=0) hurtPlayer();
   }
   explode(e.x,e.y, e.size||1, e.col);
@@ -2607,7 +3083,7 @@ function killEnemy(e){
   if(P.vamp>0 && S.kills % P.vamp === 0 && P.hp < P.maxhp) P.hp++;
   const gain = Math.round(e.score * (1 + (S.combo-1)*0.25));
   S.score += gain;
-  if(e.type==='boss') v46AchUnlock('boss_first');   // v46 成就：首次击败 BOSS
+  if(e.type==='boss'){ v46AchUnlock('boss_first'); if(bossZones.length) bossZones.length = 0; v47OnBossKilled(e); }   // v46 成就：首次击败 BOSS；v47：清地面区 + Heat 解锁/印记/新成就/徽章
   v46KillsAdd(1);                                   // v46 成就：累计击杀
   if(S.score >= 5000) v46AchUnlock('score_5000');   // v46 成就：单局得分
   pops.push({x:e.x,y:e.y-14,txt:'+'+gain,life:0.8,max:13.8,col:e.col2});
@@ -2719,6 +3195,7 @@ function updateEnemies(dt){
       if(!e.phase2 && e.hp > 0 && e.hp <= e.maxhp * bossPhase2Threshold()){
         e.phase2 = true; e.phase2T = 0; e.phasePause = 1.15; e.charge = 0; e.cd = 1.0;
         e.bossAtk = 1; e.sideCd = 0.7; e.thinkT = 0;
+        if(v47BossIsVar(e)) v47BossPhase2Init(e);   // v47 变体：重甲剥落/签名提速/打断重炮预警
         ring(e.x, e.y, '#ff9ed0', 12, 170, 0.65);
         ring(e.x, e.y, '#fff0f4', 6, 95, 0.38);
         explode(e.x, e.y, 1.0, '#ff8aae');
@@ -2743,6 +3220,10 @@ function updateEnemies(dt){
         if(e.type==='sniper'){
           if(d<210){ dx=-dx; dy=-dy; }
           else if(d<330){ const s=grnd()<0.5?1:-1; const tx=-dy*s, ty=dx*s; dx=dx*0.35+tx; dy=dy*0.35+ty; }
+        } else if(e.type==='boss' && e.keepRange && e.phasePause <= 0){
+          // v47 废墟：sniper 同款 keepRange（<240 后撤 / 240–360 侧移 / ≥360 接近）
+          if(d<240){ dx=-dx; dy=-dy; }
+          else if(d<360){ const s=grnd()<0.5?1:-1; const tx=-dy*s, ty=dx*s; dx=dx*0.35+tx; dy=dy*0.35+ty; }
         }
       } else {
         // 看不到玩家：沿流场绕墙靠近，避免直线撞墙后原地打转
@@ -2810,22 +3291,27 @@ function updateEnemies(dt){
     if(e.type==='boss' && e.phase2 && e.phasePause <= 0){
       e.sideCd -= dt;
       if(e.sideCd <= 0 && canSee){
-        const dfS = DIFF[OPT.diff] || DIFF[1];
+        const dfS = diffNow();
         e.sideCd = (OPT.diff === 2 ? 1.05 : (OPT.diff === 0 ? 1.8 : 1.35)) * (e.rateMul || 1) + rnd(0.1, 0.35);
         const bpow = 340 * (dfS.bullet || 1) * (1 + Math.min(0.30, Math.max(0, S.wave-15)*0.006));
         const pxb = -Math.sin(aim), pyb = Math.cos(aim);
+        const podList = [];
         for(const sgn of [-1,1]){
           const oxb = e.x + pxb*sgn*e.size*23 + Math.cos(aim)*e.size*8;
           const oyb = e.y + pyb*sgn*e.size*23 + Math.sin(aim)*e.size*8;
           const aa = aim + rnd(-0.035, 0.035);
-          bullets.push({
+          podList.push({
             x:oxb, y:oyb, vx:Math.cos(aa)*bpow, vy:Math.sin(aa)*bpow,
             life:2.8, bounce:0, pierce:0, friendly:false, dmg:Math.max(1, enemyShotDmg() - 1), dead:false
           });
         }
+        if(v47BossIsVar(e)) bossEmit(podList); else for(const pb0 of podList) bullets.push(pb0);
         nz(0.03,0.04,980,1);
       }
     }
+    // v47 变体：签名机制计时（喷口/重炮/落石）；未启用变体（variant<0）不进入，随机流与分支逐字节同基线
+    let sigNow = false;
+    if(e.type === 'boss' && v47BossIsVar(e) && e.phasePause <= 0) sigNow = v47BossUpdate(e, dt, canSee, aim);
     if(e.type==='boss' && e.phasePause > 0){
       // 过载停顿：不蓄力也不开火
     } else if(e.charge > 0){
@@ -2835,9 +3321,11 @@ function updateEnemies(dt){
         let cdMul = rnd(0.9,1.25);
         if(e.type==='boss' && e.phase2) cdMul *= 0.86;
         e.cd = t.rate * cdMul * (e.rateMul||1);
-        const bv = (e.type==='boss' ? 320 : 360) * (DIFF[OPT.diff].bullet || 1) * (1 + Math.min(0.30, Math.max(0, S.wave-15)*0.006));
+        const bv = (e.type==='boss' ? 320 : 360) * (diffNow().bullet || 1) * (1 + Math.min(0.30, Math.max(0, S.wave-15)*0.006));
         const shotDmg = enemyShotDmg();
-        if(e.type==='boss' && e.phase2 && e.bossAtk === 1){
+        if(e.type==='boss' && v47BossIsVar(e)){
+          v47BossVolley(e, aim, bv, shotDmg);
+        } else if(e.type==='boss' && e.phase2 && e.bossAtk === 1){
           // 二阶段模式：环形弹幕 + 一枚快速瞄准弹
           const ringN = OPT.diff === 0 ? 10 : (OPT.diff === 2 ? 18 : 14);
           const ringSpeed = bv * 0.82;
@@ -2869,18 +3357,19 @@ function updateEnemies(dt){
         muzzleSmoke(e.x, e.y, e.tang, e.size||1);
         nz(0.05,0.06,760,2);
       }
-    } else if(e.cd<=0 && canSee){
+    } else if(e.cd<=0 && canSee && !sigNow){
       const t=ET[e.type];
       if(e.type==='sniper' || e.type==='boss'){
-        const dfC = DIFF[OPT.diff] || DIFF[1];
+        const dfC = diffNow();
         let chg = e.type==='boss' ? dfC.bossCharge : dfC.sniperCharge;
-        if(e.type==='boss' && e.phase2) chg *= 0.82;
+        if(e.type==='boss' && v47BossIsVar(e)) chg = v47BossChargeDur(e);
+        else if(e.type==='boss' && e.phase2) chg *= 0.82;
         e.charge = chg;   // 蓄力，给玩家预警
         e.chargeMax = e.charge;
       } else {
         e.cd = t.rate * rnd(0.85,1.3) * (e.rateMul||1);
         const n=t.spread;
-        const bsN = 304 * (DIFF[OPT.diff].bullet || 1) * (1 + Math.min(0.30, Math.max(0, S.wave-15)*0.006));
+        const bsN = 304 * (diffNow().bullet || 1) * (1 + Math.min(0.30, Math.max(0, S.wave-15)*0.006));
         const shotDmgN = enemyShotDmg();
         for(let j=0;j<n;j++){
           const a = aim + (n===1?0:(j-(n-1)/2)*0.15) + rnd(-0.05,0.05);
@@ -2985,7 +3474,9 @@ function spawnPoint(pref, far){
 }
 
 function nextWave(){
+  evtBuffRevert();                   // v47 波间事件：上一波「整备强化」先回退（applied=true → 撤销）
   S.wave++;
+  evtBuffApply();                    // v47 波间事件：本波到期的「整备强化」生效（applied 防重复/防叠）
   S.noKillT = 0; S.stall = 0; S.waveT = 0;
   S.theme = Math.floor((S.wave-1)/5) % THEMES.length;
   const wt = waveTypeFor(S.wave);
@@ -2998,12 +3489,15 @@ function nextWave(){
     }
   }
   bullets=[];
+  bossZones=[];
   spawnQ=[];
   const WT = WAVE_TYPES[wt];
-  let n = Math.round((3 + Math.ceil(S.wave*0.95)) * WT.mult * DIFF[OPT.diff].cnt);
+  const hm = heatMods();                        // v47：本局 Heat 累计修正（Heat 0 全为恒等元）
+  const wm = WT.boss ? hm.fortressCnt : WT.mult;   // v47 H10：要塞波随从系数 0.60→0.80（Heat 0 时 0.60 === WT.mult）
+  let n = Math.round((3 + Math.ceil(S.wave*0.95)) * wm * diffNow().cnt);
   if(S.wave <= 3) n -= 1;                       // 前期保底
-  // 后期压力：波次数上限从 18 逐步放宽到 26，避免高波次被 18 只上限锁死
-  const maxN = S.wave >= 30 ? 26 : (S.wave >= 20 ? 22 : 18);
+  // 后期压力：波次数上限从 18 逐步放宽到 26，避免高波次被 18 只上限锁死；v47 H2：每 2 点 Heat 上限 +1
+  const maxN = (S.wave >= 30 ? 26 : (S.wave >= 20 ? 22 : 18)) + hm.maxNAdd;
   n = clamp(n, 2, maxN);
   const rushSide = rndi(0,4);
   const types = ['grunt','fast','sniper','heavy'];
@@ -3015,10 +3509,13 @@ function nextWave(){
     else if(WT.corners) side = i % 4;
     spawnQ.push({ type:type, t: 0.9 + i*0.5 + rnd(0,0.35), side:side, far:!!WT.far });
   }
+  const baseN = spawnQ.length;                  // v47：只标注本波常规敌人（BOSS push 之前抓取，不干扰后续追加条目）
   if(WT.boss) spawnQ.push({ type:'boss', t:1.4, side:rushSide });
+  v47AnnotateSpawnQ(spawnQ, baseN);             // v47 H3/H9：精英保底（确定性轮换）+ H9 BOSS 护卫（Heat 0 直接返回）
 
   padRoot(PENTA[(S.wave-1) % PENTA.length]);
   if(P.regen>0) P.hp = Math.min(P.maxhp, P.hp + P.regen);
+  if(P.hullPassive===1 && P.hp===1 && P.maxhp>1) P.hp=2;   // v47 车体·炉心 余温：每波开始若生命为 1 则回 1 点
   S.banner = 'WAVE ' + S.wave + '  ' + tr(WT.n) + ' · ' + tr(THEMES[S.theme].n);
   S.bannerT = 1.5;
   S.mode='play';
@@ -3037,7 +3534,7 @@ function checkWave(){
     S.runPickShown = 0;
     cards = pickCards();
     SFX.clear();
-    if(S.wave % 3 === 0 && P.hp < P.maxhp) P.hp++;
+    if(heatMods().regen && S.wave % 3 === 0 && P.hp < P.maxhp) P.hp++;   // v47 H7 焦土：取消每 3 波清波回血
     tutOnCardsEntered();
     saveRun();
   }
@@ -3066,7 +3563,10 @@ const UPGS = [
   {id:'life',   n:'备用坦克', d:'复活次数 +1',                max:13, f(){ S.lives++; }},
   // 特殊
   {id:'splash', n:'冲击波',   d:'击杀时范围爆炸（等级越高伤害越高）', max:13, f(){ P.splash++; }},
-  {id:'freeze', n:'减速弹',   d:'命中使敌人减速 1.5 秒',        max:13, f(){ P.freeze=1; }}
+  {id:'freeze', n:'减速弹',   d:'命中使敌人减速 1.5 秒',        max:13, f(){ P.freeze=1; }},
+  // v47 军械库解锁卡（未拥有不进抽卡池：v47CardAllowed；效果只叠加现有 P 字段）
+  {id:'glass',  n:'玻璃大炮', d:'伤害+2 · 生命上限-1',           max:3, f(){ P.dmg+=2; P.maxhp=Math.max(1,P.maxhp-1); if(P.hp>P.maxhp) P.hp=P.maxhp; }},
+  {id:'rail',   n:'磁轨加速', d:'弹速+35% · 穿透+1 · 射速-10%',  max:3, f(){ P.bspd*=1.35; P.pierce+=1; P.rate*=1.10; }}
 ];
 const CARD_GAP = 16;
 
@@ -3085,7 +3585,8 @@ function clampStats(){
   P.muzzle = Math.min(4, P.muzzle);
 }
 function pickCards(){
-  const pool = UPGS.filter(u => (taken[u.id]||0) < u.max);
+  const pool = UPGS.filter(u => (taken[u.id]||0) < u.max && v47CardAllowed(u.id));   // v47：未拥有的军械库卡不进池
+  const want = v47CardCount();                                                        // v47 H5：清波选卡 5→4（Heat 0 / 每日恒 5）
   const out=[];
   const p2 = pool.slice();
   // 清理已满级/不存在的锁定，再把锁定卡按顺序塞进候选
@@ -3093,26 +3594,28 @@ function pickCards(){
   S.pins = S.pins.filter(id => pool.some(u => u.id === id));
   if(S.pins.length !== before) savePins();
   for(const id of S.pins){
-    if(out.length >= CARD_N) break;
+    if(out.length >= want) break;
     const pi = p2.findIndex(u => u.id === id);
     if(pi >= 0) out.push(p2.splice(pi,1)[0]);
   }
-  while(out.length<CARD_N && p2.length){
+  while(out.length<want && p2.length){
     out.push(p2.splice(rndi(0,p2.length),1)[0]);
   }
   let fi = rndi(0,2);
-  while(out.length<CARD_N){ out.push(FILL_CARDS[fi++ % 2]); }
+  while(out.length<want){ out.push(FILL_CARDS[fi++ % 2]); }
   return out;
 }
-const CARD_N = 5;
+const CARD_N = 5;                       // v47：保留为基础常量；实际张数走 v47CardCount()（heatMods().cards）
 function cardSize(){
-  const w = Math.min(186, Math.floor((W - CARD_GAP*(CARD_N-1) - 56)/CARD_N));
+  const cn = v47CardCount();
+  const w = Math.min(186, Math.floor((W - CARD_GAP*(cn-1) - 56)/cn));
   const h = Math.round(H*0.28);
   return { w:w, h:h };
 }
 function cardRect(i){
   const cs = cardSize();
-  const total = CARD_N*cs.w + (CARD_N-1)*CARD_GAP;
+  const cn = v47CardCount();
+  const total = cn*cs.w + (cn-1)*CARD_GAP;
   const x0 = (W-total)/2;
   return { x:x0 + i*(cs.w+CARD_GAP), y:Math.round(H*0.355), w:cs.w, h:cs.h };
 }
@@ -3153,7 +3656,9 @@ function clickCard(p){
     }
   }
   if(inRect(p, rerollRect())){
-    cards = pickCards();
+    // v47 波间事件：事件额外抽卡的「换一批」也走独立流，主 grnd 不被推进
+    if(S.evt && S.evt.state === 'picked' && S.evt.wave === S.wave){ S.evt.rerolls = (S.evt.rerolls||0) + 1; cards = evtPickCardsIso(S.evt.rerolls); }
+    else cards = pickCards();
     saveRun();
     SFX.ui();
     return;
@@ -3180,6 +3685,7 @@ function clickCard(p){
         saveRun();
         return;
       }
+      evtOnEnterBetween();         // v47 波间事件：选完最后一张 → 进入 between 前判定是否给出事件（确定性，不动 grnd）
       S.mode='between';
       tutOnFirstPickDone(S.wave);
       saveRun();
@@ -3219,8 +3725,9 @@ function baseStats(){
   P.drone   = LG.drone || 0; P.droneT = 32;
   P.waterSpd = LK.water ? 1 : 0.6;
   P.crit=0; P.vamp=0; P.ricochet=0; P.freeze=0; P.muzzle=0;
+  P.hullPassive = LH.passive || 0;   // v47 车体被动（炉心=1：余温）
   P.cd=0; P.inv=1.6; P.flash=0; P.vx=0; P.vy=0; P.dashCd=0; P.dashT=0; P.fireKick=0;
-  S.lives = 3 + (LG.life||0);
+  S.lives = Math.max(1, 3 + (LG.life||0) - heatMods().livesPenalty);   // v47 H7：开局复活次数 -1（下限 1）
   S.kills = 0;
   clampStats();
 }
@@ -3229,11 +3736,12 @@ function reset(){
   tutorialStep = -1;
   TUT.active = false; TUT.replay = false; TUT.step = 0;
   hintNow = null; hintQ.length = 0;
-  bullets=[]; enemies=[]; parts=[]; spawnQ=[]; cards=[]; pops=[]; ghosts=[]; lights=[]; spawnLater=[];
+  bullets=[]; enemies=[]; parts=[]; spawnQ=[]; cards=[]; pops=[]; ghosts=[]; lights=[]; spawnLater=[]; bossZones=[];
   for(const k in taken) delete taken[k];
   baseStats();
   S.score=0; S.combo=0; S.comboT=0; S.t=0; S.wave=0; S.noKillT=0;
   S.runPicks=0; S.runPickShown=0;
+  S.runSeed=0; S.evt=null; S.pickMode=null; S.buff=null; S.bounty=null; S.bonusPicks=0;   // v47 波间事件：新局不残留上一局事件/临时增益
   hitstop=0; shakeMag=0; flashA=0;
   P.x=W/2; P.y=H-2.6*T; P.ang=-Math.PI/2; P.tang=-Math.PI/2;
   camX=0; camY=0; computeView();
@@ -3256,8 +3764,13 @@ function startGame(wave, daily){
   } else if(S.isDaily){
     v46ExitDaily();                                   // 从每日局切到普通局：恢复难度/随机流
   }
+  // v47：本局 Heat 快照（每日/演示/未解锁恒 0）。必须在 reset() 之前赋值：baseStats 要读 livesPenalty
+  S.heat = (daily || demo || !ASC.unlocked) ? 0 : clamp(ASC.sel|0, 0, V47_HEATMAX);
   reset();
+  // v47 波间事件：本局事件种子（每日=当日种；?seed=N=N；否则开局取一次随机。不消耗 grnd）
+  S.runSeed = S.isDaily ? (S.dailySeed >>> 0) : (URLSeed != null ? (URLSeed >>> 0) : (((Date.now() ^ Math.floor(Math.random()*0xFFFFFFFF)) >>> 0) || 1));
   S._runId = v46Session + '-' + (++v46RunSeq); S._runRecorded = false; S._usedRevive = false; S.runCards = 0;   // v46：单局唯一 id（跨刷新不碰撞）
+  if(S.heat > 0 && !ASC.seenUnlock){ ASC.seenUnlock = 1; v47AscSave(); }   // v47：开过 Heat 局后不再显示解锁提示
   S.startWave = wave;
   S.wave = wave - 1;
   if(wave <= 3){
@@ -3267,7 +3780,7 @@ function startGame(wave, daily){
     clampStats();
   }
   const bonus = Math.min(10, Math.floor((wave-1)/3));
-  const pool = UPGS.filter(u => u.id!=='life' && u.id!=='hp');
+  const pool = UPGS.filter(u => u.id!=='life' && u.id!=='hp' && v47CardAllowed(u.id));   // v47：未拥有的军械库卡不参与起步补发
   for(let i=0;i<bonus;i++){
     const u = pool[rndi(0,pool.length)];
     if((taken[u.id]||0) < u.max){ u.f(); taken[u.id]=(taken[u.id]||0)+1; }
@@ -3294,6 +3807,7 @@ function jumpTo(n){
   bullets=[]; enemies=[]; parts=[]; pops=[]; cards=[]; spawnQ=[];
   P.hp = P.maxhp; P.inv = 2.6; P.flash = 0; P.vx=0; P.vy=0;
   S.wave = n - 1;
+  S.evt = null;                       // v47 波间事件：跳波清掉未结算事件，不追杀（临时增益由 nextWave 开头回退/丢弃）
   S.banner = 'WAVE ' + n; S.bannerT = 1.2;
   nextWave();
   return true;
@@ -3338,13 +3852,16 @@ function saveRun(){
       S:{ wave:S.wave, score:S.score, lives:S.lives, sel:S.sel, startWave:S.startWave, theme:S.theme,
           waveType:S.waveType, kills:S.kills, noKillT:S.noKillT, stall:S.stall, waveT:S.waveT,
           runPicks:S.runPicks, runPickShown:S.runPickShown, combo:S.combo, comboT:S.comboT,
-          usedRevive:!!S._usedRevive },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）
+          usedRevive:!!S._usedRevive, heat:(S.heat|0),
+          runSeed:S.runSeed>>>0, evt:S.evt ? JSON.parse(JSON.stringify(S.evt)) : null, pickMode:S.pickMode||null,
+          buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0 },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）
       P:Object.assign({}, P),
       taken:Object.assign({}, taken),
       enemies: JSON.parse(JSON.stringify(enemies)),
       spawnQ: JSON.parse(JSON.stringify(spawnQ)),
       spawnLater: JSON.parse(JSON.stringify(spawnLater)),
       bullets: JSON.parse(JSON.stringify(bullets.slice(-80))),
+      bossZones: JSON.parse(JSON.stringify(bossZones.slice(0,6))),   // v47：地面区入档（≤6 条纯数据；旧档缺省→[]）
       decals: JSON.parse(JSON.stringify(decals.slice(-30))),
       cards: (S.mode === 'cards' && Array.isArray(cards)) ? cards.map(c => c.id || '') : []
     };
@@ -3358,10 +3875,12 @@ function restoreRun(){
   try{
     reset();                    // 清掉当前状态（reset 内部会清存档）
     const s0 = d.S || {};
-    for(const k of ['wave','score','lives','sel','startWave','theme','waveType','kills','noKillT','stall','waveT','runPicks','runPickShown','combo','comboT']){
+    for(const k of ['wave','score','lives','sel','startWave','theme','waveType','kills','noKillT','stall','waveT','runPicks','runPickShown','combo','comboT',
+                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）
       if(k in s0) S[k] = s0[k];
     }
     S._usedRevive = !!s0.usedRevive;   // v46.1：恢复复活标记（旧档无 usedRevive 字段 → false）
+    S.heat = clamp(s0.heat|0, 0, V47_HEATMAX);   // v47：旧档无 heat → 0（显式赋值，不继承上一局残留）
     if(d.P){
       for(const k in d.P){
         if(Object.prototype.hasOwnProperty.call(P, k)) P[k] = d.P[k];
@@ -3373,6 +3892,9 @@ function restoreRun(){
     spawnQ = (d.spawnQ || []).map(e => Object.assign({}, e));
     spawnLater = (d.spawnLater || []).map(e => Object.assign({}, e));
     bullets = (d.bullets || []).map(e => Object.assign({}, e));
+    bossZones = (Array.isArray(d.bossZones) ? d.bossZones : []).filter(z => z && typeof z === 'object' && isFinite(z.x) && isFinite(z.y) && isFinite(z.dur) && z.dur > 0).slice(0, 6).map(z => ({
+      x:+z.x, y:+z.y, r:+(z.r || 46), t:+(z.t || 0), dur:+z.dur, kind:(z.kind === 'rubble' ? 'rubble' : 'vent'), dmg:+(z.dmg || 1), ringN:(z.ringN | 0)
+    }));
     decals = (d.decals || []).map(e => Object.assign({}, e));
     parts=[]; pops=[]; ghosts=[]; lights=[]; cards=[];
     if(d.mode === 'cards'){
@@ -3451,12 +3973,13 @@ function update(dt){
     }
     updateEnemies(dt);
     stepBullets(dt);
+    updateBossZones(dt);
     for(let i=spawnQ.length-1;i>=0;i--){
       spawnQ[i].t -= dt;
       if(spawnQ[i].t<=0){
         const q=spawnQ[i];
         const p=spawnPoint(q.side, q.far);
-        const en = makeEnemy(q.type, p.x, p.y);
+        const en = makeEnemy(q.type, p.x, p.y, q.affix);   // v47：透传 spawnQ 词缀（H3/H9 精英保底、H9 BOSS 护卫；不传才 rollAffix）
         enemies.push(en);
         tryHintForEnemy(en);
         spawnQ.splice(i,1);
@@ -4537,8 +5060,9 @@ function drawEnemy3(e){
 /** 敌人攻击前摇的 3D 预警：狙击手的瞄准线、BOSS 的蓄力扩散环 */
 function drawEnemyTelegraphs(){
   for(const e of enemies){
+    if(e.type === 'boss' && v47BossIsVar(e)){ v47BDrawBossTelegraph(e, v47BMap2D, 1, 1/ZS, 1); continue; }   // v47 变体：自带蓄力环/扇面/环弹/重炮线/地面区口径
     if(e.charge <= 0) continue;
-    const dfT = DIFF[OPT.diff] || DIFF[1];
+    const dfT = diffNow();
     const full = (e.type === 'boss') ? dfT.bossCharge * (e.phase2 ? 0.82 : 1) : dfT.sniperCharge;
     const k = clamp(1 - e.charge/full, 0, 1);
     if(e.type === 'sniper'){
@@ -4601,6 +5125,7 @@ function drawEnemyTelegraphs(){
       ctx.restore();
     }
   }
+  v47BDrawZones(v47BMap2D, 1, 1/ZS);   // v47 地面区（喷口/落石）：先预警后结算
 }
 
 /* v44.0.x 生产字段卫生化：R3A 同帧渲染内部状态（模块内 let，不挂 window、非玩法状态）。
@@ -4863,7 +5388,7 @@ function drawTank(o){
 
 function partPal(key){ return PAL[(OPT.col[key]|0) % PAL.length] || PAL[0]; }
 
-const HULLF = [1, 1.06, 0.90, 1.16, 0.82, 0.96, 1.10, 0.84];
+const HULLF = [1, 1.06, 0.90, 1.16, 0.82, 0.96, 1.10, 0.84, 1.04];   // v47：索引 8 = 车体·炉心
 const TRACKW = [5, 6.5, 4, 7, 3.5, 5, 3, 8];
 const AMMOCOL = ['#d8dce8','#e8c74a','#9fd45a','#e05252','#ff9a4a','#ffd27a','#ff7a5a'];
 
@@ -5560,6 +6085,7 @@ function drawHUD(){
   cn(tr(TH(S.theme).n) + '  ' + (((S.wave-1)%5)+1) + '/5', 16, 47, 13, '#F0ECE2');
   txt('SCORE', W-16, 29, 19, '#ffffff', 'right');
   txt(String(S.score), W-16, 52, 26, '#ffffff', 'right');
+  v47DrawHeatBadge();                // v47：Heat 徽标（仅 S.heat>0 时在左面板右上角画 H{n}）
 
   const boss = enemies.find(e=>e.type==='boss' && e.spawn<=0);
   if(boss){
@@ -5619,7 +6145,15 @@ function drawHUD(){
       ctx.strokeRect(bx-13.5, by-3.5, bw+27, 19);
     }
     ctx.restore();
-    cn('要塞核心', W/2, by-8, 12, ph2 ? 'rgba(255,196,222,0.96)' : 'rgba(255,190,210,0.85)', 'center', 'bold');
+    // v47：变体 BOSS 名占血条上方小字位（同基线「要塞核心」位置/字号，不被暂停键遮挡）；废墟附重甲提示/剥落提示；无变体时保持基线文案
+    if(v47BossIsVar(boss)){
+      const BV = v47BossById(boss.variant);
+      let nm = tr(BV.n);
+      if(BV.id === 'ruins') nm += ' · ' + tr(boss.phase2 ? '重甲剥落' : '正面重甲：绕到侧后方打核心');
+      cnFit(nm, W/2, by-8, 12, ph2 ? 'rgba(255,196,222,0.96)' : 'rgba(255,190,210,0.85)', 'center', Math.max(280, bw), 'bold');
+    } else {
+      cn('要塞核心', W/2, by-8, 12, ph2 ? 'rgba(255,196,222,0.96)' : 'rgba(255,190,210,0.85)', 'center', 'bold');
+    }
     // 阶段小标：左一阶段 / 右二阶段（10px 冷青/玫红，不占条内空间）
     cn('I', bx-9, by+29, 10, ph2 ? 'rgba(150,172,186,0.65)' : 'rgba(180,205,220,0.92)', 'center', 'bold');
     cn('II', bx+bw+9, by+29, 10, ph2 ? 'rgba(255,158,200,0.96)' : 'rgba(150,172,186,0.55)', 'center', 'bold');
@@ -5681,7 +6215,12 @@ function drawHUD(){
     ctx.globalAlpha = a * 0.55 * clamp(bannerAge/0.16, 0, 1);
     let bannerSub = 'TINCAN';
     if(S.banner.indexOf('WAVE 1  ') === 0) bannerSub = 'TINCAN  ·  清完本波，选择第一张升级卡';
-    else if(S.banner.indexOf('WAVE 10  ') === 0) bannerSub = 'TINCAN  ·  BOSS 即将来袭，留意红色蓄力预警';
+    else if(S.banner.indexOf('WAVE ') === 0 && S.wave % BOSS_EVERY === 0){
+      // v47：BOSS 波横幅副标题按主题变体取名（未启用变体保留基线文案）
+      const BV = v47BossVariantForTheme(S.theme);
+      bannerSub = BV ? ('TINCAN  ·  ' + tr(BV.n + ' 即将来袭，留意红白预警') + (BV.id === 'ruins' ? (' · ' + tr('正面重甲：绕到侧后方打核心')) : ''))
+                     : 'TINCAN  ·  BOSS 即将来袭，留意红色蓄力预警';
+    }
     if(bannerSub === 'TINCAN') txt('TINCAN', W/2 + (1-ease)*36, H/2 - 16, 18, accent, 'center');
     else cnFit(bannerSub, W/2 + (1-ease)*36, H/2 - 16, 18, accent, 'center', Math.max(280, W*0.62), 'bold');
     ctx.restore();
@@ -5851,16 +6390,28 @@ function betweenLayout(){
   const bh = Math.min(56, Math.round(H*0.10));
   const bw = (w - 2*16)/3;
   const by = Math.round(H*0.775);
-  const btns = [
-    {id:'next', label:'继续下一波', main:true},
-    {id:'opt',  label:'设置'},
-    {id:'home', label:'主界面'}
-  ].map((b,i)=>({ id:b.id, label:b.label, main:!!b.main, x: x+i*(bw+16), y: by, w:bw, h:bh }));
-  const cw = Math.max(48, Math.min(92, Math.floor((w-(WAVES_TO.length-1)*12)/WAVES_TO.length)));
-  const total = WAVES_TO.length*cw + (WAVES_TO.length-1)*12;
-  // v46.1：每日挑战不生成波次芯片（隐藏 + 不可点）；普通模式不变
-  const chips = S.isDaily ? [] : WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 }));
-  return {w:w, x:x, btns:btns, chips:chips};
+  // v47 波间事件：事件待处理（offer）时主按钮区替换为事件选项，只留「设置 / 主界面」，隐藏「继续下一波」与波次芯片
+  const evt = (S.evt && typeof S.evt === 'object' && S.evt.state === 'offer' && S.evt.wave === S.wave) ? S.evt : null;
+  let btns, chips;
+  if(evt){
+    btns = [
+      {id:'opt',  label:'设置',   main:false, x: x,             y: by, w:bw, h:bh},
+      {id:'home', label:'主界面', main:false, x: x+2*(bw+16),   y: by, w:bw, h:bh}
+    ];
+    chips = [];
+  } else {
+    btns = [
+      {id:'next', label:'继续下一波', main:true},
+      {id:'opt',  label:'设置'},
+      {id:'home', label:'主界面'}
+    ].map((b,i)=>({ id:b.id, label:b.label, main:!!b.main, x: x+i*(bw+16), y: by, w:bw, h:bh }));
+    const cw = Math.max(48, Math.min(92, Math.floor((w-(WAVES_TO.length-1)*12)/WAVES_TO.length)));
+    const total = WAVES_TO.length*cw + (WAVES_TO.length-1)*12;
+    // v46.1：每日挑战不生成波次芯片（隐藏 + 不可点）；普通模式不变
+    chips = S.isDaily ? [] : WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 }));
+  }
+  const evtBtns = evt ? evtLayoutBtns(evt) : [];
+  return {w:w, x:x, btns:btns, chips:chips, evtBtns:evtBtns, evt:evt};
 }
 
 function drawBetween(){
@@ -5868,8 +6419,14 @@ function drawBetween(){
   const L = betweenLayout();
 
   txt('LOADOUT', W/2, Math.round(H*0.135), 26, 'rgba(255,200,150,0.9)', 'center');
-  cn((LANG === 'en' ? 'Wave ' + S.wave + ' Cleared  ·  ' + tr(TH(S.theme).n) + ' Terrain' : '第 '+S.wave+' 波 完成  ·  '+TH(S.theme).n+'地形'), W/2, Math.round(H*0.185), 15, 'rgba(180,172,210,0.75)', 'center');
+  // v47 波间事件：副标题在事件待处理时追加事件名与「事件待处理」
+  const evtTag = evtSubtitleTag(L.evt ? L.evt.type : null);
+  cn((LANG === 'en' ? 'Wave ' + S.wave + ' Cleared  ·  ' + tr(TH(S.theme).n) + ' Terrain' + evtTag : '第 '+S.wave+' 波 完成  ·  '+TH(S.theme).n+'地形' + evtTag), W/2, Math.round(H*0.185), 15, 'rgba(180,172,210,0.75)', 'center');
 
+  if(L.evt){
+    // v47 波间事件：事件面板替换「属性总览 + 前往芯片」区（只画按钮，不建网格/贴图）
+    evtDrawPanel(L);
+  } else {
   // 属性总览
   const st = [
     ['生命', P.maxhp+' / '+P.maxhp],
@@ -5897,6 +6454,7 @@ function drawBetween(){
     uiPanel(c.x, c.y, c.w, c.h, { fill: cur ? 'rgba(240,169,80,0.16)' : (hv ? 'rgba(42,52,60,0.95)' : 'rgba(20,24,28,0.92)'), main: cur, border: cur ? ART.tok.primary : (hv ? ART.tok.primaryHi : ART.tok.border), stripe: cur ? undefined : 0 });
     txt('W'+c.n, c.x+c.w/2, c.y+c.h/2+7, 19, cur ? ART.tok.primaryHi : (hv ? ART.tok.text : 'rgba(220,216,208,0.86)'), 'center');
   }
+  }
 
   for(const b of L.btns){
     uiBtn(b, b.label, { main: b.main, fs: Math.min(22, Math.round(b.h*0.40)) });
@@ -5905,6 +6463,16 @@ function drawBetween(){
 
 function clickBetween(p){
   const L = betweenLayout();
+  if(L.evt){
+    // v47 波间事件：先判定事件选项（禁用项灰显且点击无效）；事件未处理时 L.chips 为空 → 不能跳波
+    for(const b of L.evtBtns){
+      if(!inRect(p,b)) continue;
+      if(b.disabled) return;
+      SFX.pick();
+      evtResolve(b.idx);
+      return;
+    }
+  }
   for(const b of L.btns){
     if(!inRect(p,b)) continue;
     SFX.pick();
@@ -5937,24 +6505,31 @@ function garageLayout(){
   const colY = botY - 46;
   const cols = W >= 1000 ? 4 : (W >= 780 ? 3 : 2);
   const gw = Math.min(W-56-200, 940);        // 右侧留 200 给成品预览
-  const gx = (W-gw)/2;
-  const items = PARTS[SLOT_KEYS[gSlot]];
+  let gx = (W-gw)/2;
+  // v47：按 owned 过滤显示（保留部件真实索引 i：OPT.load 存的是真实索引；未拥有时与 v46 完全一致）
+  const gKey = SLOT_KEYS[gSlot];
+  const items = PARTS[gKey].map((it,i)=>({ it:it, i:i })).filter(o => v47PartOwned(gKey, o.i));
+  // v47：车体 9 件（已购炉心）在 3 列布局下第 9 格会落到右下成品预览面板下方 → 网格左移 96；
+  //      未拥有(8 件)/其他槽/4 列/2 列时 gx 与 v46 逐像素一致（对旧布局零回归）
+  if(cols === 3 && gKey === 'hull' && items.length > 8) gx = Math.max(28, gx - 96);
   const rows = Math.ceil(items.length/cols);
   const gy = Math.round(H*0.235);
   const avail = Math.max(60, colY - 10 - gy);
   const cellH = Math.max(42, Math.min(94, (avail - (rows-1)*10)/rows));
   const cellW = (gw - (cols-1)*12)/cols;
-  const cells = items.map((it,i)=>({
-    i:i, it:it,
-    x: gx + (i%cols)*(cellW+12),
-    y: gy + Math.floor(i/cols)*(cellH+10),
+  const cells = items.map((o,k)=>({
+    i:o.i, it:o.it,
+    x: gx + (k%cols)*(cellW+12),
+    y: gy + Math.floor(k/cols)*(cellH+10),
     w: cellW, h: cellH
   }));
 
   const sw = 32, sgap = 10;
-  const stotal = PAL.length*sw + (PAL.length-1)*sgap;
+  const palIdx = [];                         // v47：配色同样按 owned 过滤（真实索引）；未拥有时与 v46 逐像素一致
+  for(let i=0;i<PAL.length;i++) if(v47PalOwned(i)) palIdx.push(i);
+  const stotal = palIdx.length*sw + (palIdx.length-1)*sgap;
   const sx0 = (W-stotal)/2;
-  const swatches = PAL.map((pal,i)=>({ i:i, x: sx0+i*(sw+sgap), y: colY, w: sw, h: sw }));
+  const swatches = palIdx.map((pi,k)=>({ i:pi, x: sx0+k*(sw+sgap), y: colY, w: sw, h: sw }));
 
   const bw = Math.min(190, (gw-30)/2);
   return {
@@ -6162,7 +6737,10 @@ const V46_ACH = [
   { id:'score_5000',       name:'火力全开', desc:'单局得分达到 5000' },
   { id:'cards_5',          name:'改装大师', desc:'单局收集 5 张升级卡' },
   { id:'daily_done',       name:'每日一练', desc:'完成一次每日挑战' },
-  { id:'wave_20',          name:'二十连捷', desc:'到达第 20 波' }
+  { id:'wave_20',          name:'二十连捷', desc:'到达第 20 波' },
+  // v47 元进度线：成就 9→11（面板自动 n/11）
+  { id:'asc_first',        name:'初燃',     desc:'以 Heat 1 或更高击败任意要塞 BOSS' },
+  { id:'asc_melt',         name:'熔毁行者', desc:'以 Heat 10 击败第 20 波要塞 BOSS' }
 ];
 const V46_DAILY_KEY = 'tincan.daily';
 const V46_ACH_KEY = 'tincan.ach';
@@ -6271,6 +6849,7 @@ function v46AchUnlock(id){
   d.unlocked[id] = Date.now();
   v46AchSave(d);
   v46Toast(tr(V46_TXT.toastPrefix) + tr(def.name));
+  v47MetaOnAch(id);                  // v47：成就 → 钢铁徽章（幂等台账；迁移不弹）
   return true;
 }
 function v46KillsAdd(n){
@@ -6300,7 +6879,7 @@ function v46HistPut(wasDaily){
   const a = v46HistLoad();
   const now = Date.now();
   const entry = { ts: now, date: v46TimeStr(now), run: S._runId || 0, mode: wasDaily ? 'daily' : 'normal',
-                  wave: S.wave|0, score: S.score|0, kills: S.kills|0, diff: OPT.diff|0 };
+                  wave: S.wave|0, score: S.score|0, kills: S.kills|0, diff: OPT.diff|0, heat: wasDaily ? 0 : (S.heat|0) };
   let idx = -1;
   for(let i=a.length-1;i>=0;i--){ if(entry.run && a[i].run === entry.run){ idx = i; break; } }
   if(idx >= 0){ entry.ts = a[idx].ts; entry.date = a[idx].date || v46TimeStr(entry.ts); a[idx] = entry; }  // 同一局续玩后再次结束：原地更新，不重复追加
@@ -6321,8 +6900,10 @@ function v46OnRunOver(wasDaily){
     }
     S._newBest = S.score > prev.best;                  // 今日新纪录（区别于普通模式总最佳）
     v46AchUnlock('daily_done');
+    if(first) v47MetaOnDaily(d.date);                  // v47：每日首局结算 +5 徽章（按日期幂等；0 分也算）
   }
   v46CheckAch();
+  v47MetaOnRunOver();                                  // v47：到达第 30 / 50 波里程碑徽章（任意模式）
 }
 /* 离开每日挑战：恢复玩家原难度与普通模式随机流 */
 function v46ExitDaily(){
@@ -6433,7 +7014,13 @@ function v46PanelLayout(){
 }
 function clickV46Panel(p){
   const L = v46PanelLayout();
-  if(inRect(p, L.close) || !inRect(p, { x:L.px, y:L.py, w:L.pw, h:L.ph })){ v46Panel = null; SFX.ui(); }
+  if(inRect(p, L.close) || !inRect(p, { x:L.px, y:L.py, w:L.pw, h:L.ph })){ v46Panel = null; SFX.ui(); return; }
+  if(v46Panel === 'ach'){
+    for(const t of v47PanelTabRects(L)){
+      if(inRect(p, t)){ if(v47PanelTab !== t.key){ v47PanelTab = t.key; v47ArmoryMsg = ''; } SFX.ui(); return; }
+    }
+    if(v47PanelTab === 'armory' && v47ClickArmory(p)) return;
+  }
 }
 function drawV46Panel(){
   const T = ART.tok;
@@ -6445,13 +7032,25 @@ function drawV46Panel(){
   ctx.restore();
   uiPanel(L.px, L.py, L.pw, L.ph, { fill: 'rgba(12,16,20,0.985)', main: true, accent: T.accent || '#74CFC6', border: T.border || '#3A4A52' });
   if(kind === 'ach'){
-    const data = v46AchLoad();
-    const total = V46_ACH.length;
-    let got = 0;
-    for(const a of V46_ACH) if(data.unlocked[a.id]) got++;
-    txt('ACHIEVEMENTS', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
-    cnFit(tr(V46_TXT.achTitle) + ' ' + got + '/' + total, L.px + L.pw - 104, L.py + 32, 14, T.muted || '#A7B2B8', 'right', 200);
-    const x0 = L.px + 20, y0 = L.py + 48, lw = L.pw - 40, lh = L.ph - 48 - 14;
+    // v47：成就面板顶部加两个 tab 芯片（成就 / 军械库）；列表从 py+74 起（原 py+48 下移 26）
+    const arm = (v47PanelTab === 'armory');
+    let data = null, total = 0, got = 0;
+    if(arm){
+      txt('ARMORY', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
+      cnFit('◆ ' + (META.badges|0), L.px + L.pw - 104, L.py + 32, 14, T.primaryHi || '#FFDFA8', 'right', 200);
+    } else {
+      data = v46AchLoad();
+      total = V46_ACH.length;
+      for(const a of V46_ACH) if(data.unlocked[a.id]) got++;
+      txt('ACHIEVEMENTS', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
+      cnFit(tr(V46_TXT.achTitle) + ' ' + got + '/' + total, L.px + L.pw - 104, L.py + 32, 14, T.muted || '#A7B2B8', 'right', 200);
+    }
+    v47DrawPanelTabs(L, arm ? 'armory' : 'ach');
+    const x0 = L.px + 20, y0 = L.py + 74, lw = L.pw - 40, lh = L.ph - 74 - 14;
+    if(arm){
+      v47DrawArmory(L);
+      v47DrawArmoryMsg(L);
+    } else {
     const cols = (W >= 700 && lw >= 560) ? 2 : 1;
     const rows = Math.ceil(total / cols);
     const rowH = lh / rows;
@@ -6471,6 +7070,7 @@ function drawV46Panel(){
       cnFit(on ? (tr(V46_TXT.unlockedAt) + v46TimeStr(ts)) : V46_TXT.locked, x + colW - 10, y + rowH * 0.42, 10, on ? 'rgba(255,218,164,0.78)' : 'rgba(132,140,152,0.62)', 'right', 108);
       cnFit(a.desc, x + 38, y + rowH * 0.78, clamp(Math.round(rowH * 0.24), 10, 13), on ? 'rgba(228,224,216,0.9)' : 'rgba(152,158,168,0.66)', 'left', colW - 50);
     }
+    }
   } else if(kind === 'hist'){
     const rows = v46HistLoad().slice().reverse();
     txt('BATTLE LOG', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
@@ -6480,13 +7080,13 @@ function drawV46Panel(){
     if(!rows.length){
       cnFit(V46_TXT.histEmpty, L.px + L.pw / 2, L.py + L.ph * 0.52, 18, 'rgba(190,184,210,0.75)', 'center', L.pw - 60);
     } else {
-      const defs = [
-        { k:'date',  f:0.25, label:V46_TXT.colDate },
-        { k:'mode',  f:0.12, label:V46_TXT.colMode },
-        { k:'wave',  f:0.15, label:V46_TXT.colWave },
-        { k:'score', f:0.18, label:V46_TXT.colScore },
-        { k:'kills', f:0.14, label:V46_TXT.colKills },
-        { k:'diff',  f:0.16, label:V46_TXT.colDiff }
+      const defs = [   // v47：diff 列加宽到 .24，内联显示「基础档 · H{heat}」（不加列；旧条目 heat 缺省=0 不显示 H）
+        { k:'date',  f:0.22, label:V46_TXT.colDate },
+        { k:'mode',  f:0.11, label:V46_TXT.colMode },
+        { k:'wave',  f:0.14, label:V46_TXT.colWave },
+        { k:'score', f:0.17, label:V46_TXT.colScore },
+        { k:'kills', f:0.12, label:V46_TXT.colKills },
+        { k:'diff',  f:0.24, label:V46_TXT.colDiff }
       ];
       let cx = x0;
       const xs = [];
@@ -6510,7 +7110,7 @@ function drawV46Panel(){
           wave: v46Fmt(V46_TXT.waveN, e.wave | 0),
           score: String(e.score | 0),
           kills: String(e.kills | 0),
-          diff: diffDef.n
+          diff: (e.heat > 0) ? (tr(diffDef.n) + ' · H' + (e.heat|0)) : diffDef.n
         };
         for(const c of xs){
           const col = c.k === 'mode' ? (isDaily ? (T.accent || '#74CFC6') : 'rgba(214,210,205,0.9)')
@@ -6538,7 +7138,7 @@ window.__v46 = {
   hist: function(){ return v46HistLoad(); },
   state: function(){ return { mode:S.mode, wave:S.wave, score:S.score, kills:S.kills, best:S.best, isDaily:!!S.isDaily,
     dailySeed:S.dailySeed||0, dailyDate:S.dailyDate||'', diff:OPT.diff|0, panel:v46Panel, runRecorded:!!S._runRecorded,
-    runCards:S.runCards||0, tutorialStep:tutorialStep, tutActive: !!TUT.active }; },
+    runCards:S.runCards||0, tutorialStep:tutorialStep, tutActive: !!TUT.active, heat:S.heat|0 }; },   // v47：state() 增 heat（本局 Heat 快照）
   panel: function(){ return v46Panel; },
   closePanel: function(){ v46Panel = null; },
   rect: function(k){ const B = titleBtns(); const r = B[k]; return r ? { x:r.x, y:r.y, w:r.w, h:r.h } : null; },
@@ -6546,6 +7146,876 @@ window.__v46 = {
   overflow: function(){ return v46PanelOverflow; },
   toasts: function(){ return v46Toasts.map(function(t){ return t.text; }); }
 };
+/* ============================================================
+   v47 线路「波间事件（events）」：补给箱 + 祭坛（简化版）
+   ------------------------------------------------------------
+   · 排期/类型 = 纯哈希 (runSeed, wave)：只用 evtHash，不调 grnd()/rnd()/_grnd/Math.random
+   · 状态：S.runSeed / S.evt / S.pickMode / S.buff / S.bounty / S.bonusPicks（reset 清零、随 tincan.run 白名单入档）
+   · 单入口 evtOnEnterBetween()（clickCard 收尾、mode='between' 之前）＋ 单结算 evtResolve(choiceId)
+   · 额外抽卡复用既有 cards 循环（S.runPicks=1 / S.runPickShown=0），候选卡用独立流生成（主 grnd 不前进）
+   · 文案：V47E_TXT（中）＋ EN_V47E（中→英，并入共享 EN 供 tr() 使用）；不动 V46_TXT / V46_ACH
+   · 钩子：window.__v47 增量赋值（不整体覆盖；其它线可继续挂字段）
+   ============================================================ */
+const EVT_FIRST = 7, EVT_EVERY = 5;              // 到期波：7,12,17,22,27,…（10 的倍数永远不触发）
+const EVT_TYPES = ['shrine', 'cache', 'elite'];  // evtTypeFor 权重 30 / 40 / 30（elite=P1，MVP 实发时降级为 cache/shrine）
+
+/* v47 事件文案（中文；对应设计附录 A.2 的 evt.* 键） */
+const V47E_TXT = {
+  cacheTitle: '补给箱',
+  cacheDesc: '空投箱还热着，只够拿一样。',
+  cacheHeal: '抢修 · 回复 2 点生命',
+  cacheHealFull: '抢修 · 已满血，改为 +100 分',
+  cacheBuff: '整备强化 · 下一波 移速+12% 射速+10% 无敌+0.4s',
+  cacheScore: '拆解换分 · +200 分',
+  leave: '离开',
+  shrineTitle: '祭坛',
+  shrineDesc: '祭坛索取代价，也兑现承诺。只能选一次。',
+  shrineBlood: '血祭 · 生命上限 −1 → 额外一次升级抽卡',
+  shrineBloodLow: '血祭 · 生命上限不足（最低 2）',
+  shrineGold: '财祭 · 扣 {n} 分 → 额外一次升级抽卡',
+  shrineGoldLow: '财祭 · 分数不足（需 150）',
+  shrineCraft: '血祭 · 生命上限 −1 → 精工三选一',
+  eliteTitle: '精英悬赏',
+  eliteDesc: '押 150 分：下一波出现精英重装。击杀返还 150 + 200 分并多得 1 次抽卡；未击杀押金不退。',
+  eliteTake: '接单 · 押 150 分',
+  eliteTakeLow: '接单 · 分数不足（需 150）',
+  eliteSkip: '不接',
+  eliteOk: '悬赏达成',
+  eliteFail: '悬赏失败',
+  eliteActive: '悬赏进行中：击杀精英重装',
+  title: '{name}',
+  pending: '事件待处理'
+};
+/* v47 事件英文（key=中文原文 → tr() 按中文查 EN）；只并入共享 EN，不改既有条目语义 */
+const EN_V47E = {
+  '补给箱': 'Supply Cache',
+  '空投箱还热着，只够拿一样。': 'One crate, one pick.',
+  '抢修 · 回复 2 点生命': 'Repair · Restore 2 HP',
+  '抢修 · 已满血，改为 +100 分': 'Repair · Full HP: +100 pts instead',
+  '整备强化 · 下一波 移速+12% 射速+10% 无敌+0.4s': 'Overclock · Next wave: +12% speed, +10% fire rate, +0.4s i-frames',
+  '拆解换分 · +200 分': 'Scrap · +200 pts',
+  '离开': 'Leave',
+  '祭坛': 'Shrine',
+  '祭坛索取代价，也兑现承诺。只能选一次。': 'It takes a price. Choose once.',
+  '血祭 · 生命上限 −1 → 额外一次升级抽卡': 'Blood · Max HP −1 → one extra upgrade pick',
+  '血祭 · 生命上限不足（最低 2）': 'Blood · Not enough max HP (min 2)',
+  '财祭 · 扣 {n} 分 → 额外一次升级抽卡': 'Gold · −{n} pts → one extra upgrade pick',
+  '财祭 · 分数不足（需 150）': 'Gold · Not enough score (need 150)',
+  '血祭 · 生命上限 −1 → 精工三选一': 'Blood · Max HP −1 → pick 1 of 3 refined cards',
+  '精英悬赏': 'Elite Bounty',
+  '押 150 分：下一波出现精英重装。击杀返还 150 + 200 分并多得 1 次抽卡；未击杀押金不退。': 'Stake 150: next wave spawns an elite heavy. Kill it for +150 back, +200 pts and +1 bonus pick. Miss and the stake is gone.',
+  '接单 · 押 150 分': 'Take the job · stake 150 pts',
+  '接单 · 分数不足（需 150）': 'Take the job · Not enough score (need 150)',
+  '不接': 'Pass',
+  '悬赏达成': 'BOUNTY CLAIMED',
+  '悬赏失败': 'BOUNTY FAILED',
+  '悬赏进行中：击杀精英重装': 'Bounty active: kill the elite heavy',
+  '{name}': '{name}',
+  '事件待处理': 'Event pending'
+};
+Object.assign(EN, EN_V47E);
+
+/* ---------- v47 事件：确定性骨架（纯函数，无状态） ---------- */
+function evtHash(seed, w, salt){                     // 32-bit 混合；不碰 grnd
+  let h = (seed >>> 0) ^ Math.imul(w | 0, 0x9E3779B1) ^ ((salt | 0) >>> 0);
+  h ^= h >>> 16; h = Math.imul(h, 0x85EBCA6B); h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35); h ^= h >>> 16;
+  return h >>> 0;
+}
+function evtWave(w){ return w >= EVT_FIRST && ((w - EVT_FIRST) % EVT_EVERY === 0); }
+function evtTypeFor(seed, w){                        // 设计 B.2.1：同 (seed,w) 恒定；相邻两次不重复
+  if(!evtWave(w)) return null;
+  const r = evtHash(seed, w, 1) % 100;
+  let t = r < 30 ? 'shrine' : (r < 70 ? 'cache' : 'elite');
+  if(evtWave(w - EVT_EVERY) && evtTypeFor(seed, w - EVT_EVERY) === t)   // 去重：连续两次不重复
+    t = EVT_TYPES[(EVT_TYPES.indexOf(t) + 1) % 3];
+  return t;
+}
+/* MVP 实发类型：evtTypeFor 命中 'elite'（P1，未实装）时确定性降级为「补给箱 / 祭坛」；
+   并用「上一次实发类型」再去重一次，保证面板上相邻两次事件也不重复。 */
+function evtOfferType(seed, w){
+  if(!evtWave(w)) return null;
+  const raw = evtTypeFor(seed, w);
+  let t = (raw === 'elite') ? ((evtHash(seed, w, 2) & 1) ? 'cache' : 'shrine') : raw;
+  if(evtWave(w - EVT_EVERY) && evtOfferType(seed, w - EVT_EVERY) === t) t = (t === 'cache') ? 'shrine' : 'cache';
+  return t;
+}
+function evtMeta(type){
+  if(type === 'cache') return { title: V47E_TXT.cacheTitle, desc: V47E_TXT.cacheDesc };
+  if(type === 'shrine') return { title: V47E_TXT.shrineTitle, desc: V47E_TXT.shrineDesc };
+  return null;                                        // v47 MVP：elite 未实装
+}
+function evtSubtitleTag(type){
+  const m = evtMeta(type);
+  if(!m) return '';
+  return LANG === 'en' ? ('  ·  ' + tr(m.title) + ' (' + tr(V47E_TXT.pending) + ')')
+                       : ('  ·  ' + m.title + '（' + V47E_TXT.pending + '）');
+}
+function evtTxt(s, n){
+  const out = tr(s);
+  return (n === undefined) ? out : out.replace('{n}', String(n));
+}
+function evtOptSplit(s){                              // '主文案 · 副文案' → {label, sub}（中英同一分隔符 ' · '）
+  s = String(s);
+  const i = s.indexOf(' · ');
+  if(i < 0) return { label:s, sub:'' };
+  return { label:s.slice(0, i), sub:s.slice(i + 3) };
+}
+function evtGoldCost(score){ return clamp(Math.floor(score * 0.12), 150, 500); }
+function evtOptions(evt){
+  if(evt === undefined) evt = S.evt;
+  const out = [];
+  if(!evt || evt.state !== 'offer') return out;
+  if(evt.type === 'cache'){
+    const full = P.hp >= P.maxhp;
+    const a = evtOptSplit(evtTxt(full ? V47E_TXT.cacheHealFull : V47E_TXT.cacheHeal));
+    out.push({ action:'heal',  label:a.label, sub:a.sub, disabled:false, reason:'' });
+    const b = evtOptSplit(evtTxt(V47E_TXT.cacheBuff));
+    out.push({ action:'buff',  label:b.label, sub:b.sub, disabled:false, reason:'' });
+    const c = evtOptSplit(evtTxt(V47E_TXT.cacheScore));
+    out.push({ action:'score', label:c.label, sub:c.sub, disabled:false, reason:'' });
+    out.push({ action:'leave', label:evtTxt(V47E_TXT.leave), sub:'', disabled:false, reason:'' });
+  } else if(evt.type === 'shrine'){
+    const lowHp = P.maxhp <= 2;
+    const bl = evtOptSplit(evtTxt(lowHp ? V47E_TXT.shrineBloodLow : V47E_TXT.shrineBlood));
+    out.push({ action:'blood', label:bl.label, sub:bl.sub, disabled:lowHp, reason:lowHp ? bl.sub : '' });
+    const lowGold = S.score < 150;
+    const gl = lowGold ? evtOptSplit(evtTxt(V47E_TXT.shrineGoldLow)) : evtOptSplit(evtTxt(V47E_TXT.shrineGold, evtGoldCost(S.score)));
+    out.push({ action:'gold',  label:gl.label, sub:gl.sub, disabled:lowGold, reason:lowGold ? gl.sub : '' });
+    out.push({ action:'leave', label:evtTxt(V47E_TXT.leave), sub:'', disabled:false, reason:'' });
+  }
+  return out;
+}
+
+/* ---------- v47 事件：面板几何（between 坐标系；只画按钮，不新建网格/贴图/离屏画布） ---------- */
+function evtPanelGeom(n){
+  const w = Math.min(680, W - 56), x = (W - w) / 2;
+  const py = Math.round(H * 0.235);
+  const gap = 10, headH = 62, padB = 12;
+  const maxBottom = Math.round(H * 0.775) - 8;        // 不压到底栏（设置/主界面 在 H*0.775）
+  let bh = clamp(Math.round(H * 0.07), 42, 54);
+  const avail = maxBottom - (py + headH) - padB;
+  const need = n * bh + Math.max(0, n - 1) * gap;
+  if(n && need > avail) bh = Math.max(26, Math.floor((avail - (n - 1) * gap) / n));   // 小屏：让位给可点性
+  const ph = Math.max(headH + padB, Math.min(maxBottom - py, headH + n * bh + Math.max(0, n - 1) * gap + padB));
+  return { x:x, y:py, w:w, h:ph, headH:headH, gap:gap, bh:bh, btnX:x + 16, btnW:w - 32, btnY0:py + headH };
+}
+function evtLayoutBtns(evt){
+  const opts = evtOptions(evt);
+  const G = evtPanelGeom(opts.length);
+  const arr = [];
+  for(let i = 0; i < opts.length; i++){
+    const o = opts[i];
+    arr.push({ id:'evt' + i, idx:i, action:o.action, x:G.btnX, y:G.btnY0 + i * (G.bh + G.gap), w:G.btnW, h:G.bh,
+               label:o.label, sub:o.sub, disabled:!!o.disabled, reason:o.reason || '' });
+  }
+  return arr;
+}
+function evtDrawPanel(L){
+  const E = L.evt, T = ART.tok, meta = evtMeta(E ? E.type : null);
+  if(!meta) return;
+  const G = evtPanelGeom(L.evtBtns.length);
+  uiPanel(G.x, G.y, G.w, G.h, { fill:'rgba(14,18,22,0.94)', main:true, accent:T.primary || '#F0A950', border:T.primary || '#F0A950' });
+  cnFit(tr(meta.title), G.x + 22, G.y + 29, 21, T.primaryHi || '#FFDFA8', 'left', G.w - 44, 'bold');
+  cnFit(tr(meta.desc), G.x + 22, G.y + 51, 14, 'rgba(240,236,226,0.86)', 'left', G.w - 44);
+  for(const b of L.evtBtns){
+    const hover = !touchMode && !b.disabled && inRect(mouse, b);
+    uiPanel(b.x, b.y, b.w, b.h, {
+      fill: b.disabled ? 'rgba(16,19,23,0.72)' : (hover ? 'rgba(42,52,60,0.96)' : 'rgba(20,24,28,0.94)'),
+      border: b.disabled ? 'rgba(86,94,102,0.7)' : (hover ? (T.primaryHi || '#FFDFA8') : (T.border || '#3A4A52')),
+      stripe: b.disabled ? 0 : undefined
+    });
+    ctx.save();
+    if(b.disabled) ctx.globalAlpha = 0.58;
+    const colL = b.disabled ? 'rgba(206,204,200,0.85)' : (T.primaryHi || '#FFDFA8');
+    const colS = b.disabled ? 'rgba(186,184,180,0.85)' : 'rgba(240,236,226,0.90)';
+    if(b.h >= 36){
+      const fsL = b.h >= 44 ? 16 : 14, fsS = b.h >= 44 ? 13 : 11;
+      if(b.sub){
+        cnFit(b.label, b.x + 16, b.y + Math.round(b.h * 0.42), fsL, colL, 'left', b.w - 32, 'bold');
+        cnFit(b.sub,  b.x + 16, b.y + Math.round(b.h * 0.80), fsS, colS, 'left', b.w - 32);
+      } else {
+        cnFit(b.label, b.x + 16, b.y + Math.round(b.h * 0.60), fsL, colL, 'left', b.w - 32, 'bold');
+      }
+    } else {
+      const one = b.sub ? (b.label + ' · ' + b.sub) : b.label;      // 极窄高度（小屏横屏）：单行合并，保证可点可读
+      cnFit(one, b.x + b.w / 2, b.y + Math.round(b.h * 0.5 + 4), 12, colL, 'center', b.w - 16, 'bold');
+    }
+    ctx.restore();
+  }
+}
+
+/* ---------- v47 事件：单入口（clickCard 置 mode='between' 之前调用） ---------- */
+function evtOnEnterBetween(){
+  if(S.evt && typeof S.evt === 'object' && S.evt.wave === S.wave){
+    if(S.evt.state === 'picked') S.evt = null;     // 额外抽卡已抽完回到 between：清掉事件，回普通整备（不再 offer）
+    return;                                        // 本波已给过/已处理：不重摇
+  }
+  if(TUT.active || tutorialStep >= 0 || REPLAY_TUT) return;   // 教学/回放：跳过事件
+  if(!evtWave(S.wave)) return;
+  if(!S.runSeed) return;                           // 旧档（无 runSeed）/ 无事件种子：不补发
+  S.evt = { type: evtOfferType(S.runSeed, S.wave), wave: S.wave, state: 'offer' };
+}
+
+/* ---------- v47 事件：单结算 ---------- */
+function evtResolve(choiceId){
+  const E = S.evt;
+  if(!E || typeof E !== 'object' || E.state !== 'offer' || E.wave !== S.wave) return false;
+  const opts = evtOptions(E);
+  let o = null;
+  if(typeof choiceId === 'number') o = opts[choiceId] || null;
+  else if(typeof choiceId === 'string'){
+    if(/^evt\d+$/.test(choiceId)) o = opts[+choiceId.slice(3)] || null;
+    else for(const x of opts){ if(x.action === choiceId){ o = x; break; } }
+  }
+  if(!o || o.disabled) return false;               // 禁用项/未知选项：无任何效果
+  let ok = false;
+  if(E.type === 'cache') ok = evtResolveCache(o.action);
+  else if(E.type === 'shrine') ok = evtResolveShrine(o.action, E);
+  if(ok) saveRun();                                // 结算后立即入档（每日局在 saveRun 内直接 return，不写 tincan.run）
+  return ok;
+}
+function evtResolveCache(action){
+  if(action === 'heal'){
+    if(P.hp >= P.maxhp) S.score += 100;            // 满血：改为 +100 分
+    else P.hp = Math.min(P.maxhp, P.hp + 2);       // 回复 min(2, maxhp-hp) 点生命
+    S.evt = null;
+  } else if(action === 'buff'){
+    S.buff = { wave: S.wave + 1, spd: 1.12, rate: 0.90, shield: 0.4, applied: false };
+    S.evt = null;
+  } else if(action === 'score'){
+    S.score += 200;
+    S.evt = null;
+  } else if(action === 'leave'){
+    S.evt = null;
+  } else return false;
+  return true;
+}
+function evtResolveShrine(action, E){
+  if(action === 'leave'){ S.evt = null; return true; }
+  if(action === 'blood'){
+    if(P.maxhp <= 2) return false;                 // 下限：生命上限不低于 2
+    P.maxhp -= 1;
+    P.hp = Math.max(1, Math.min(P.hp, P.maxhp));   // hp 始终 clamp 到 [1, maxhp]
+  } else if(action === 'gold'){
+    if(S.score < 150) return false;
+    S.score -= evtGoldCost(S.score);               // clamp(floor(score*0.12), 150, 500)
+  } else return false;
+  // 奖励（v1 简化）：立刻额外一次常规五选一 —— 复用 S.runPicks / S.runPickShown 循环（抽完 clickCard 自动回 between）
+  E.state = 'picked'; E.rerolls = 0;
+  S.runPicks = 1; S.runPickShown = 0; S.pickMode = null;
+  cards = evtPickCardsIso(0);
+  S.mode = 'cards';
+  return true;
+}
+/* 事件额外抽卡的候选卡：复用 pickCards()，但临时切到独立哈希流（绝不推进主 grnd） */
+function evtPickCardsIso(rerolls){
+  const keep = _grnd;
+  _grnd = grndMake(evtHash(S.runSeed, S.wave, 3 + (rerolls | 0) * 2));
+  try{ return pickCards(); }
+  finally{ _grnd = keep; }
+}
+
+/* ---------- v47 事件：整备强化（只作用于紧接着的下一波；nextWave 开头回退 / 生效） ---------- */
+function evtBuffRevert(){
+  const b = S.buff;
+  if(!b || typeof b !== 'object') return;
+  if(b.applied){                                   // 上一波已生效 → 除法精确回退
+    P.spd /= b.spd; P.rate /= b.rate; P.shield -= b.shield;
+    b.applied = false;
+  }
+}
+function evtBuffApply(){
+  const b = S.buff;
+  if(!b || typeof b !== 'object') return;
+  if(b.wave !== S.wave){ S.buff = null; return; }  // 跳波/过期：直接丢弃（回退已在上一步完成）
+  if(!b.applied){                                  // applied=true → 本波已生效并已写入 P，不重复相乘（retryWave/读档安全）
+    P.spd *= b.spd; P.rate *= b.rate; P.shield += b.shield;
+    b.applied = true;
+  }
+}
+
+/* v47 事件线测试/调试钩子（增量赋值到 window.__v47，不覆盖其它线已挂字段） */
+window.__v47 = window.__v47 || {};
+Object.assign(window.__v47, {
+  evtFirst: EVT_FIRST, evtEvery: EVT_EVERY, evtTypes: EVT_TYPES.slice(0),
+  evtHash: evtHash, evtWave: evtWave, evtTypeFor: evtTypeFor, evtOfferType: evtOfferType,
+  evtOnEnterBetween: evtOnEnterBetween, evtResolve: evtResolve, evtOptions: evtOptions, evtGoldCost: evtGoldCost,
+  evtPanelGeom: evtPanelGeom,
+  evtState: function(){ return { runSeed:S.runSeed>>>0, evt:S.evt ? JSON.parse(JSON.stringify(S.evt)) : null,
+    buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, pickMode:S.pickMode||null,
+    bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0,
+    runPicks:S.runPicks||0, runPickShown:S.runPickShown||0 }; },
+  evtBtns: function(){ const L = betweenLayout(); return (L.evtBtns || []).map(function(b){ return { id:b.id, idx:b.idx, action:b.action, label:b.label, sub:b.sub, disabled:!!b.disabled, reason:b.reason||'', x:b.x, y:b.y, w:b.w, h:b.h }; }); },
+  evtLayout: function(){ const L = betweenLayout(); return { btns:L.btns.map(function(b){ return { id:b.id, x:b.x, y:b.y, w:b.w, h:b.h }; }), chips:L.chips.length, evtBtns:(L.evtBtns || []).length, evt:!!L.evt }; },
+  evtTxt: V47E_TXT, evtEn: EN_V47E
+});
+
+
+/* ============================================================
+   v47 · 元进度线（meta）：Ascension Heat 1–10 + 军械库（钢铁徽章 / MVP 5 件）
+   存储：tincan.asc（Heat 进度）/ tincan.meta（徽章与解锁物）；均为纯本地新键，缺失时安全初始化。
+   原则：DIFF 表与 OPT.diff 永不修改；Heat 只在读取侧由 diffNow() 合成；全部规则是 (heat, wave) 的确定性纯函数，
+         不新增任何 grnd()/rnd()/Math.random() 调用；Heat 0 / 每日挑战与 v46.1.0 逐位同流。
+   文案：新增中文常量在 V47_TXT，英文在 EN_V47；紧随其后并入 EN（已存在的键不覆盖）。
+   ============================================================ */
+const V47_TXT = {
+  asc: '进阶难度',
+  unlockCond: '在任意难度击败第 30 波要塞 BOSS 解锁进阶难度',
+  lockedHeat: '未解锁：击败第 30 波要塞 BOSS 解锁进阶难度',
+  ascUnlocked: '已解锁 · 进阶难度',
+  ascHint: '已解锁 · 进阶难度 — 在标题界面用 HEAT 调节',
+  achFirst: '初燃',
+  achFirstDesc: '以 Heat 1 或更高击败任意要塞 BOSS',
+  achMelt: '熔毁行者',
+  achMeltDesc: '以 Heat 10 击败第 20 波要塞 BOSS',
+  armory: '军械库',
+  badges: '钢铁徽章',
+  badge: '徽章',
+  owned: '已拥有',
+  unlock: '解锁',
+  noBadges: '徽章不足',
+  unlockedPrefix: '已解锁 · ',
+  badgePlus: '徽章 +{n}',
+  dailyBadge: '每日挑战完成 · 徽章 +5',
+  condForgeheart: '需先拥有「车体·炉心」',
+  condAsc: '需已解锁进阶难度',
+  condH3Boss10: '需以 Heat 3 击败第 10 波 BOSS',
+  items: {
+    pal_rustgold:    { name:'涂装·锈金', desc:'新配色 · 车间可选' },
+    pal_aurora:      { name:'涂装·极光', desc:'新配色 · 车间可选' },
+    card_glass:      { name:'玻璃大炮',  desc:'伤害 +2 · 生命上限 -1' },
+    hull_forgeheart: { name:'车体·炉心', desc:'生命 +2 · 移速 -10% · 余温：每波开始若生命为 1 则回复 1 点' },
+    card_rail:       { name:'磁轨加速',  desc:'弹速 +35% · 穿透 +1 · 射速 -10%' }
+  }
+};
+const EN_V47 = {
+  '进阶难度': 'Ascension',
+  '在任意难度击败第 30 波要塞 BOSS 解锁进阶难度': 'Defeat the Wave 30 Fortress BOSS on any difficulty to unlock Ascension',
+  '未解锁：击败第 30 波要塞 BOSS 解锁进阶难度': 'Locked: defeat the Wave 30 Fortress BOSS to unlock Ascension',
+  '已解锁 · 进阶难度': 'Unlocked · Ascension',
+  '已解锁 · 进阶难度 — 在标题界面用 HEAT 调节': 'Unlocked · Ascension — tune HEAT on the title screen',
+  '余烬': 'Ember', '灼热': 'Sear', '淬火': 'Quench', '过载': 'Overload', '断供': 'Shortfall',
+  '锁喉': 'Chokehold', '焦土': 'Scorched', '白热': 'White Heat', '处刑': 'Execution', '熔毁': 'Meltdown',
+  '敌弹速度 +6% · 敌人开火间隔 -4%': 'Enemy bullet speed +6% · Enemy fire interval -4%',
+  '敌人移速 +5% · 每波敌人 +5% · 敌人数量上限每 2 点 Heat +1': 'Enemy move speed +5% · Enemy count +5% · Enemy cap +1 per 2 Heat',
+  '精英保底：每 6 个敌人必有 1 个带词缀（轮换，不耗随机数）· 词缀提前 1 波 · 词缀概率 +10%': 'Elite guarantee: every 6th enemy carries an affix (rotating, no RNG cost) · Affixes start 1 wave earlier · Affix chance +10%',
+  '敌人生命 +8% · 敌方子弹伤害升级提前 4 波': 'Enemy HP +8% · Enemy bullet damage tiers arrive 4 waves earlier',
+  '清波选卡 5→4 张 · BOSS 奖励 3→2 次': 'Card picks 5→4 · BOSS rewards 3→2',
+  '敌人开火间隔再 -5% · 狙击/BOSS 蓄力预警 -10% · 词缀概率 +20%（上限 36%）': 'Enemy fire interval -5% more · Sniper/BOSS charge telegraph -10% · Affix chance +20% (cap 36%)',
+  '取消每 3 波清波回血 · 开局复活次数 -1': 'No heal every 3 waves · Start with 1 fewer spare tank',
+  'BOSS 核心过载阈值 +8% · BOSS 生命 +10%': 'BOSS Core Overload threshold +8% · BOSS HP +10%',
+  '精英保底加密为每 4 个敌人必有 1 个 · BOSS 波额外出现 1 辆带护盾的重装': 'Elite guarantee: every 4th enemy · BOSS waves add 1 shielded Heavy',
+  '敌弹速度再 +8% · 敌人数再 +8% · 敌移速再 +4% · 词缀上限 42% · 要塞波随从系数 0.60→0.80': 'Enemy bullet speed +8% more · Enemy count +8% more · Enemy speed +4% more · Affix cap 42% · Fortress escort multiplier 0.60→0.80',
+  '初燃': 'First Flame',
+  '以 Heat 1 或更高击败任意要塞 BOSS': 'Defeat any Fortress BOSS at Heat 1 or higher',
+  '熔毁行者': 'Meltdown Runner',
+  '以 Heat 10 击败第 20 波要塞 BOSS': 'Defeat the Wave 20 Fortress BOSS at Heat 10',
+  '军械库': 'Armory',
+  '钢铁徽章': 'Iron Badges',
+  '徽章': 'Badges',
+  '已拥有': 'Owned',
+  '解锁': 'Unlock',
+  '徽章不足': 'Not enough badges',
+  '已解锁 · ': 'Unlocked · ',
+  '徽章 +{n}': 'Badges +{n}',
+  '每日挑战完成 · 徽章 +5': 'Daily Challenge complete · Badges +5',
+  '需先拥有「车体·炉心」': 'Requires: Hull · Forgeheart',
+  '需已解锁进阶难度': 'Requires: Ascension unlocked',
+  '需以 Heat 3 击败第 10 波 BOSS': 'Requires: defeat the Wave 10 BOSS at Heat 3 or higher',
+  '涂装·锈金': 'Livery · Rust Gold',
+  '涂装·极光': 'Livery · Aurora',
+  '车体·炉心': 'Hull · Forgeheart',
+  '生命 +2 · 移速 -10% · 余温：每波开始若生命为 1 则回复 1 点': 'HP +2 · Speed -10% · Embers: at wave start, if at 1 HP heal 1',
+  '玻璃大炮': 'Glass Cannon',
+  '伤害 +2 · 生命上限 -1': 'Damage +2 · Max HP -1',
+  '磁轨加速': 'Rail Feed',
+  '弹速 +35% · 穿透 +1 · 射速 -10%': 'Bullet speed +35% · Pierce +1 · Fire rate -10%',
+  '新配色 · 车间可选': 'New livery · selectable in the garage',
+  '炉心': 'Forgeheart',
+  '锈金': 'Rust Gold',
+  '极光': 'Aurora',
+  '生命+2 移速-10% · 余温：每波开始若生命为 1 则回 1 点': 'HP +2 · Speed -10% · Embers: at wave start, if at 1 HP heal 1',
+  '伤害+2 · 生命上限-1': 'Damage +2 · Max HP -1',
+  '弹速+35% · 穿透+1 · 射速-10%': 'Bullet speed +35% · Pierce +1 · Fire rate -10%'
+};
+(function(){ for(const k in EN_V47){ if(Object.prototype.hasOwnProperty.call(EN_V47, k) && !Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = EN_V47[k]; } })();
+let V47_MEM_ONLY = false;            // ?heat=N / ?unlock=asc|meta|all：仅本次加载的内存覆盖，不写盘
+let v47PanelTab = 'ach';             // 成就面板内的 tab：'ach' | 'armory'
+
+/* ---------- Heat 数据：词缀表（表 A-1，每层只写本层「新增」修正）+ 累计表（表 A-2，0..10） ---------- */
+const V47_HEATMAX = 10;
+const V47_HEAT_KEY = 'tincan.asc';
+const V47_HEAT_DEFS = [
+  { n:'余烬', en:'Ember',      d:'敌弹速度 +6% · 敌人开火间隔 -4%', mods:{ bullet:1.06, rateMul:0.96 } },
+  { n:'灼热', en:'Sear',       d:'敌人移速 +5% · 每波敌人 +5% · 敌人数量上限每 2 点 Heat +1', mods:{ spd:1.05, cnt:1.05 } },
+  { n:'淬火', en:'Quench',     d:'精英保底：每 6 个敌人必有 1 个带词缀（轮换，不耗随机数）· 词缀提前 1 波 · 词缀概率 +10%', mods:{ forcedEvery:6, affixStart:-1, affixMul:1.10 } },
+  { n:'过载', en:'Overload',   d:'敌人生命 +8% · 敌方子弹伤害升级提前 4 波', mods:{ hp:1.08, dmgWShift:-4 } },
+  { n:'断供', en:'Shortfall',  d:'清波选卡 5→4 张 · BOSS 奖励 3→2 次', mods:{ cards:4, bossPicks:2 } },
+  { n:'锁喉', en:'Chokehold',  d:'敌人开火间隔再 -5% · 狙击/BOSS 蓄力预警 -10% · 词缀概率 +20%（上限 36%）', mods:{ rateMul:0.95, sniperCharge:0.90, bossCharge:0.90, affixMul:1.20, affixCap:0.36 } },
+  { n:'焦土', en:'Scorched',   d:'取消每 3 波清波回血 · 开局复活次数 -1', mods:{ regen:false, livesPenalty:1 } },
+  { n:'白热', en:'White Heat', d:'BOSS 核心过载阈值 +8% · BOSS 生命 +10%', mods:{ phase2Add:0.08, bossHp:1.10 } },
+  { n:'处刑', en:'Execution',  d:'精英保底加密为每 4 个敌人必有 1 个 · BOSS 波额外出现 1 辆带护盾的重装', mods:{ forcedEvery:4, bossEscort:1 } },
+  { n:'熔毁', en:'Meltdown',   d:'敌弹速度再 +8% · 敌人数再 +8% · 敌移速再 +4% · 词缀上限 42% · 要塞波随从系数 0.60→0.80', mods:{ bullet:1.08, cnt:1.08, spd:1.04, affixCap:0.42, fortressCnt:0.80 } }
+];
+const V47_HEAT_SUM = (function(){            // 启动时折叠好 0..10 的累计表：运行期只读、零分配
+  const out = [ { cnt:1, spd:1, rateMul:1, hp:1, bullet:1, affixStart:0, affixMul:1, affixCap:0.32,
+                  forcedEvery:0, sniperCharge:1, bossCharge:1, phase2Add:0, dmgWShift:0, cards:5, bossPicks:3,
+                  regen:true, livesPenalty:0, bossHp:1, bossEscort:0, fortressCnt:0.60, maxNAdd:0 } ];
+  for(let h=1; h<=V47_HEATMAX; h++){
+    const p = out[h-1], m = V47_HEAT_DEFS[h-1].mods, o = Object.assign({}, p);
+    o.cnt *= (m.cnt || 1); o.spd *= (m.spd || 1); o.rateMul *= (m.rateMul || 1); o.hp *= (m.hp || 1); o.bullet *= (m.bullet || 1);
+    o.affixMul *= (m.affixMul || 1); o.sniperCharge *= (m.sniperCharge || 1); o.bossCharge *= (m.bossCharge || 1); o.bossHp *= (m.bossHp || 1);
+    if(m.affixStart) o.affixStart += m.affixStart;
+    if(m.affixCap) o.affixCap = m.affixCap;
+    if(m.forcedEvery) o.forcedEvery = m.forcedEvery;          // H9 覆盖 H3 的 6 → 4
+    if(m.phase2Add) o.phase2Add += m.phase2Add;
+    if(m.dmgWShift) o.dmgWShift += m.dmgWShift;
+    if(m.cards) o.cards = m.cards;
+    if(m.bossPicks) o.bossPicks = m.bossPicks;
+    if(m.regen === false) o.regen = false;
+    if(m.livesPenalty) o.livesPenalty += m.livesPenalty;
+    if(m.bossEscort) o.bossEscort = m.bossEscort;
+    if(m.fortressCnt) o.fortressCnt = m.fortressCnt;
+    o.maxNAdd = Math.floor(h/2);                               // 通用规则：每 2 点 Heat 敌人数量上限 +1
+    out.push(o);
+  }
+  return out;
+})();
+function heatOn(){ return (typeof S !== 'undefined' && S && !S.isDaily) ? clamp(S.heat|0, 0, V47_HEATMAX) : 0; }
+function heatMods(h){ return V47_HEAT_SUM[(h === undefined) ? heatOn() : clamp(h|0, 0, V47_HEATMAX)]; }
+function v47CardCount(){ return heatMods().cards; }           // H5：清波选卡 5→4（Heat 0 / 每日恒 5）
+
+/* ---------- 确定性规则：精英保底 + BOSS 护卫（只写 spawnQ 条目，不掷骰） ---------- */
+const V47_AFFIX_CYCLE = ['swift','shield','burst','split'];
+function v47AnnotateSpawnQ(list, baseN){
+  const m = heatMods(), fe = m.forcedEvery;
+  if(!fe && !(m.bossEscort > 0)) return;                    // Heat 0：直接返回（零随机、零改动）
+  if(fe){
+    for(let i = 0; i < baseN; i++){
+      const q = list[i];
+      if(!q || q.type === 'boss' || q.affix) continue;      // 不覆盖别人已写的 affix
+      if(i >= fe && i % fe === 0) q.affix = V47_AFFIX_CYCLE[((i / fe) - 1) % 4];
+    }
+  }
+  if(m.bossEscort > 0 && S.wave % BOSS_EVERY === 0){
+    for(let k = 0; k < m.bossEscort; k++) list.push({ type:'heavy', t: 3.2 + k, side: null, far: false, affix:'shield' });
+  }
+}
+
+/* ---------- tincan.asc：Heat 进度 {v, unlocked, sel, best:{h:score}, cleared:{h:1}, flags:{}, seenUnlock} ---------- */
+function v47AscDefaults(){ return { v:1, unlocked:0, sel:0, best:{}, cleared:{}, flags:{}, seenUnlock:0 }; }
+function v47AscLoad(){
+  const o = v47AscDefaults();
+  let raw = '';
+  try{ raw = load(V47_HEAT_KEY) || ''; }catch(e){ raw = ''; }
+  if(!raw) return o;
+  let d = null;
+  try{ d = JSON.parse(raw); }catch(e){ d = null; }
+  if(!d || typeof d !== 'object' || Array.isArray(d)) return o;
+  o.unlocked = d.unlocked ? 1 : 0;
+  o.sel = clamp(parseInt(d.sel, 10) || 0, 0, V47_HEATMAX);
+  if(!o.unlocked) o.sel = 0;
+  if(d.best && typeof d.best === 'object' && !Array.isArray(d.best)){
+    for(let h=1; h<=V47_HEATMAX; h++){ const n = parseInt(d.best[h], 10); if(isFinite(n) && n > 0) o.best[h] = n; }
+  }
+  if(d.cleared && typeof d.cleared === 'object' && !Array.isArray(d.cleared)){
+    for(let h=1; h<=V47_HEATMAX; h++){ if(d.cleared[h]) o.cleared[h] = 1; }
+  }
+  if(d.flags && typeof d.flags === 'object' && !Array.isArray(d.flags)){
+    for(const k in d.flags){ if(Object.prototype.hasOwnProperty.call(d.flags, k) && d.flags[k]) o.flags[k] = 1; }
+  }
+  o.seenUnlock = d.seenUnlock ? 1 : 0;
+  return o;
+}
+let ASC = v47AscLoad();
+function v47AscSave(){ if(V47_MEM_ONLY) return; try{ store(V47_HEAT_KEY, JSON.stringify(ASC)); }catch(e){} }
+function v47AscUnlock(){
+  if(ASC.unlocked) return false;
+  ASC.unlocked = 1;
+  v47AscSave();
+  v46Toast(tr(V47_TXT.ascUnlocked));
+  return true;
+}
+/* 回溯发放：旧战绩 tincan.history 里存在非每日且 wave>=31（证明第 30 波 BOSS 已清）→ 直接解锁 */
+(function(){
+  if(ASC.unlocked) return;
+  let hit = false;
+  try{
+    const hist = v46HistLoad();
+    for(const e of hist){ if(e && e.mode !== 'daily' && (e.wave|0) >= 31){ hit = true; break; } }
+  }catch(e){}
+  if(hit){ ASC.unlocked = 1; ASC.sel = 0; v47AscSave(); v46Toast(tr(V47_TXT.ascUnlocked)); }
+})();
+
+/* ---------- tincan.meta：钢铁徽章 {v, badges, earned, granted:{key:ts}, owned:{id:1}} ---------- */
+const V47_META_KEY = 'tincan.meta';
+const V47_ACH_BADGES = { first_clear:5, no_revive_wave5:10, wave_10:10, boss_first:10, kills_100:10, score_5000:10, cards_5:10, daily_done:5, wave_20:15, asc_first:15, asc_melt:40 };
+/* MVP 货架：2 配色 + 车体·炉心 + 玻璃大炮 + 磁轨加速（合计 95）；按价格升序展示 */
+const V47_SHOP = [
+  { id:'pal_rustgold',    kind:'pal',  price:10, cond:'',            name:V47_TXT.items.pal_rustgold.name,    desc:V47_TXT.items.pal_rustgold.desc },
+  { id:'pal_aurora',      kind:'pal',  price:10, cond:'',            name:V47_TXT.items.pal_aurora.name,      desc:V47_TXT.items.pal_aurora.desc },
+  { id:'card_glass',      kind:'card', price:20, cond:'',            name:V47_TXT.items.card_glass.name,      desc:V47_TXT.items.card_glass.desc },
+  { id:'hull_forgeheart', kind:'hull', price:25, cond:'',            name:V47_TXT.items.hull_forgeheart.name, desc:V47_TXT.items.hull_forgeheart.desc },
+  { id:'card_rail',       kind:'card', price:30, cond:'',            name:V47_TXT.items.card_rail.name,       desc:V47_TXT.items.card_rail.desc }
+];
+function v47MetaDefaults(){ return { v:1, badges:0, earned:0, granted:{}, owned:{} }; }
+function v47MetaLoad(){
+  const o = v47MetaDefaults();
+  let raw = '';
+  try{ raw = load(V47_META_KEY) || ''; }catch(e){ raw = ''; }
+  if(!raw) return { meta:o, existed:false };
+  let d = null;
+  try{ d = JSON.parse(raw); }catch(e){ d = null; }
+  if(!d || typeof d !== 'object' || Array.isArray(d)) return { meta:o, existed:false };
+  const b = Number(d.badges), e = Number(d.earned);
+  o.badges = (isFinite(b) && b > 0) ? Math.floor(b) : 0;
+  o.earned = (isFinite(e) && e > 0) ? Math.floor(e) : 0;
+  if(d.granted && typeof d.granted === 'object' && !Array.isArray(d.granted)){
+    for(const k in d.granted){ if(Object.prototype.hasOwnProperty.call(d.granted, k)) o.granted[k] = d.granted[k]; }
+  }
+  if(d.owned && typeof d.owned === 'object' && !Array.isArray(d.owned)){
+    for(const k in d.owned){ if(Object.prototype.hasOwnProperty.call(d.owned, k) && d.owned[k]) o.owned[k] = 1; }
+  }
+  return { meta:o, existed:true };
+}
+const V47_META_INIT = v47MetaLoad();
+let META = V47_META_INIT.meta;
+function v47MetaSave(){ if(V47_MEM_ONLY) return; try{ store(V47_META_KEY, JSON.stringify(META)); }catch(e){} }
+function v47MetaGrant(key, n, toastTxt){
+  if(!key || !(n > 0)) return false;
+  if(Object.prototype.hasOwnProperty.call(META.granted, key)) return false;   // 幂等台账：每个来源只发一次
+  META.granted[key] = Date.now();
+  META.badges = (META.badges|0) + n;
+  META.earned = (META.earned|0) + n;
+  v47MetaSave();
+  if(toastTxt) v46Toast(String(tr(toastTxt)).replace('{n}', String(n)));
+  return true;
+}
+/* 旧档迁移（仅 tincan.meta 不存在/非法时跑一次；静默入账不弹 toast；按 granted 台账幂等） */
+function v47MetaMigrate(){
+  let any = false;
+  try{
+    const ach = v46AchLoad();
+    for(const id in V47_ACH_BADGES){
+      if(ach && ach.unlocked && ach.unlocked[id] && v47MetaGrant('ach:' + id, V47_ACH_BADGES[id])) any = true;
+    }
+  }catch(e){}
+  try{
+    const hist = v46HistLoad();
+    let b20 = false, b30 = false, w30 = false, w50 = false;
+    for(const e of hist){
+      if(!e) continue;
+      const w = e.wave|0, daily = (e.mode === 'daily');
+      if(!daily && w >= 21) b20 = true;
+      if(!daily && w >= 31) b30 = true;
+      if(w >= 30) w30 = true;
+      if(w >= 50) w50 = true;
+    }
+    if(b20 && v47MetaGrant('boss:20', 15)) any = true;
+    if(b30 && v47MetaGrant('boss:30', 20)) any = true;
+    if(w30 && v47MetaGrant('wave:30', 10)) any = true;
+    if(w50 && v47MetaGrant('wave:50', 25)) any = true;
+  }catch(e){}
+  return any;
+}
+if(!V47_META_INIT.existed) v47MetaMigrate();
+
+/* ---------- 徽章发放钩子（成就 / BOSS / 每日首局 / 到达波次） ---------- */
+function v47MetaOnAch(id){
+  const n = V47_ACH_BADGES[id];
+  if(!n) return false;
+  return v47MetaGrant('ach:' + id, n, null);   // 静默入账：成就解锁自身已有 toast，不再叠一条徽章提示（避免把旧成就 toast 挤出 4 条栈）
+}
+function v47MetaOnBoss(wave, heat){
+  wave = wave|0; heat = heat|0;
+  if(wave >= 20) v47MetaGrant('boss:20', 15, V47_TXT.badgePlus);
+  if(wave >= 30) v47MetaGrant('boss:30', 20, V47_TXT.badgePlus);
+  if(heat >= 5 && wave >= 20) v47MetaGrant('heat5:boss20', 25, V47_TXT.badgePlus);
+}
+function v47MetaOnDaily(date){
+  if(!date) return false;
+  return v47MetaGrant('daily:' + date, 5, V47_TXT.dailyBadge);   // 每日首局结算 +5（按日期幂等）
+}
+function v47MetaOnRunOver(){
+  const w = (typeof S !== 'undefined' && S) ? (S.wave|0) : 0;
+  if(w >= 30) v47MetaGrant('wave:30', 10, V47_TXT.badgePlus);
+  if(w >= 50) v47MetaGrant('wave:50', 25, V47_TXT.badgePlus);
+}
+/* 真实 BOSS 击杀入口（killEnemy 的 boss 分支调用；waveOpt 缺省用 S.wave，供 QA 直接注入） */
+function v47OnBossKilled(e, waveOpt){
+  const wave = (waveOpt === undefined) ? ((typeof S !== 'undefined' && S) ? (S.wave|0) : 0) : (waveOpt|0);
+  const heat = heatOn();
+  if(heat >= 1){
+    v46AchUnlock('asc_first');                                   // 以 Heat>=1 击败任意要塞 BOSS
+    if(heat >= 10 && wave >= 20) v46AchUnlock('asc_melt');      // 以 Heat 10 击败第 20 波要塞 BOSS
+    if(wave >= 30 && !ASC.cleared[heat]){ ASC.cleared[heat] = 1; v47AscSave(); }   // 第 30 波 BOSS 印记
+  }
+  if(heat >= 3 && wave >= 10 && !ASC.flags.h3_boss10){ ASC.flags.h3_boss10 = 1; v47AscSave(); }
+  if(!S.isDaily && wave >= 30) v47AscUnlock();                   // 任意基础难度 · 非每日 · 击败第 30 波 BOSS → 解锁 Heat
+  v47MetaOnBoss(wave, heat);
+}
+
+/* ---------- 解锁物门控（只追加尾部；旧索引恒 owned；未知 id 保留但不生效） ---------- */
+const V47_PART_ITEM = { 'hull:8': 'hull_forgeheart' };
+const V47_PAL_ITEM  = { 10: 'pal_rustgold', 11: 'pal_aurora' };
+const V47_CARD_ITEM = { glass: 'card_glass', rail: 'card_rail' };
+function v47PartOwned(key, i){ const it = V47_PART_ITEM[key + ':' + i]; return it ? !!META.owned[it] : true; }
+function v47PalOwned(i){ const it = V47_PAL_ITEM[i|0]; return it ? !!META.owned[it] : true; }
+function v47CardAllowed(id){ const it = V47_CARD_ITEM[id]; return it ? !!META.owned[it] : true; }
+function v47ItemCond(it){
+  if(!it || !it.cond) return '';
+  if(it.cond === 'forgeheart') return META.owned.hull_forgeheart ? '' : V47_TXT.condForgeheart;
+  if(it.cond === 'asc') return ASC.unlocked ? '' : V47_TXT.condAsc;
+  if(it.cond === 'h3_boss10') return (ASC.unlocked && ASC.flags && ASC.flags.h3_boss10) ? '' : V47_TXT.condH3Boss10;
+  return '';
+}
+function v47ItemState(it){
+  const owned = !!META.owned[it.id];
+  const cond = owned ? '' : v47ItemCond(it);
+  const affordable = (META.badges|0) >= it.price;
+  return { owned: owned, cond: cond, affordable: affordable, canBuy: !owned && !cond && affordable };
+}
+function v47FindItem(id){ for(const it of V47_SHOP) if(it.id === id) return it; return null; }
+let v47ArmoryMsg = '', v47ArmoryMsgUntil = 0;
+function v47ArmorySay(s){ v47ArmoryMsg = String(s || ''); v47ArmoryMsgUntil = Date.now() + 3000; }
+function v47MetaBuy(id){
+  const it = v47FindItem(id);
+  if(!it) return false;
+  if(META.owned[it.id]) return false;                            // 已拥有：no-op，不扣款
+  const cond = v47ItemCond(it);
+  if(cond){ const m = tr(cond); v46Toast(m); v47ArmorySay(m); return false; }
+  if((META.badges|0) < it.price){ const m = tr(V47_TXT.noBadges); v46Toast(m); v47ArmorySay(m); return false; }
+  META.badges = (META.badges|0) - it.price;
+  META.owned[it.id] = 1;
+  v47MetaSave();                                                 // 每次购买写盘 1 次
+  const ok = tr(V47_TXT.unlockedPrefix) + tr(it.name);
+  v46Toast(ok);
+  v47ArmorySay(ok);
+  return true;
+}
+/* 一次性清洗：OPT.load / OPT.col 指向未拥有的新内容（只可能是删档后残留）→ 重置 0；旧索引 0..N-1 原样保留 */
+(function(){
+  let changed = false;
+  try{
+    for(const k of SLOT_KEYS){
+      const li = OPT.load[k] | 0;
+      if(li < 0 || li >= PARTS[k].length || !v47PartOwned(k, li)){ OPT.load[k] = 0; changed = true; }
+    }
+    for(const k of ['hull','turret','track','gadget']){
+      const ci = OPT.col[k] | 0;
+      if(ci < 0 || ci >= PAL.length || !v47PalOwned(ci)){ OPT.col[k] = 0; changed = true; }
+    }
+  }catch(e){}
+  if(changed) saveOpt();
+})();
+
+/* ---------- 标题界面：HEAT 选择器（与「选择起点」同一行靠右；窄屏回退标题右上角；不新增按钮行） ---------- */
+function v47HeatChipLayout(){
+  const S3 = stepperLayout();
+  const h = 34;
+  const right0 = S3.up2.x + S3.up2.w;
+  const avail = W - 16 - right0 - 12;
+  let w = Math.min(214, Math.max(128, Math.round(W*0.20)));
+  if(w > avail){                                              // 窄屏（W<~640）：回退到标题右上角
+    w = Math.min(150, W - 32);
+    return { x: W - 16 - w, y: 10, w: w, h: 30, compact: true };
+  }
+  let y = S3.down2.y;                                         // stepperLayout 返回各矩形（同一 y 行）
+  const cb = camBtns();                                       // 小高度时上移，避免压到镜头档位行
+  const camY = cb.length ? cb[0].y : H;
+  if(y + h + 2 > camY) y = Math.max(4, camY - h - 4);
+  return { x: W - 16 - w, y: y, w: w, h: h, compact: false };
+}
+function v47DrawHeatChip(){
+  const r = v47HeatChipLayout();
+  const T = ART.tok;
+  const unlocked = !!ASC.unlocked;
+  const sel = unlocked ? clamp(ASC.sel|0, 0, V47_HEATMAX) : 0;
+  const aw = 30, vx = r.x + aw, vw = r.w - 2*aw, vh = r.h;
+  const hot = unlocked && sel > 0;
+  // 值框
+  uiPanel(vx, r.y, vw, vh, { fill: hot ? 'rgba(240,169,80,0.14)' : 'rgba(20,24,28,0.88)', main: hot, accent: T.primary,
+    border: hot ? T.primary : (unlocked ? T.border : 'rgba(58,74,82,0.7)'), stripe: hot ? undefined : 0 });
+  if(hot) uiPrimaryLines(vx, r.y, vw, vh, false);
+  const label = unlocked ? ('HEAT ' + sel) : tr(V46_TXT.locked);
+  cnFit(label, vx + vw/2, r.y + vh/2 + 6, Math.min(17, Math.round(vh*0.42)),
+    unlocked ? (hot ? (T.primaryHi || '#FFDFA8') : 'rgba(206,212,220,0.92)') : 'rgba(132,140,152,0.62)', 'center', vw - 8, 'bold');
+  // 两侧箭头
+  const drawArrow = function(x, ch, enabled){
+    const hv = enabled && !touchMode && inRect(mouse, { x:x, y:r.y, w:aw, h:vh });
+    uiPanel(x, r.y, aw, vh, { fill: hv ? 'rgba(42,52,60,0.95)' : 'rgba(20,24,28,0.88)', stripe: 0,
+      border: hv ? T.primaryHi : (enabled ? T.border : 'rgba(58,74,82,0.55)') });
+    txt(ch, x + aw/2, r.y + vh/2 + 6, 18, enabled ? (hv ? T.primaryHi : T.text) : 'rgba(110,118,130,0.42)', 'center');
+  };
+  drawArrow(r.x, '‹', unlocked && sel > 0);
+  drawArrow(r.x + r.w - aw, '›', unlocked && sel < V47_HEATMAX);
+  // 首次解锁提示（有安全空位时才画：不压镜头行；小高度时省略，chip 本身已高亮可用）
+  if(unlocked && !ASC.seenUnlock){
+    const cb = camBtns();
+    const camY = cb.length ? cb[0].y : H;
+    const hy = r.y + r.h + 11;
+    if(hy <= camY - 2) cnFit(tr(V47_TXT.ascHint), W - 16, hy, 11, 'rgba(255,200,150,0.82)', 'right', W - 32, '');
+  }
+}
+function v47ClickHeatChip(p){
+  const r = v47HeatChipLayout();
+  if(!inRect(p, r)) return false;
+  if(!ASC.unlocked){
+    v46Toast(tr(V47_TXT.lockedHeat));                           // 解锁条件提示（标题界面已绘制 toast）
+    return true;
+  }
+  const aw = 30;
+  let sel = clamp(ASC.sel|0, 0, V47_HEATMAX);
+  if(p.x < r.x + aw) sel = clamp(sel - 1, 0, V47_HEATMAX);
+  else if(p.x > r.x + r.w - aw) sel = clamp(sel + 1, 0, V47_HEATMAX);
+  else return true;                                             // 点值框：吞掉，不改值
+  if(sel !== (ASC.sel|0)){
+    ASC.sel = sel;
+    if(sel > 0) ASC.seenUnlock = 1;                             // 第一次调 Heat 后不再显示解锁提示
+    v47AscSave();
+    SFX.ui();
+  }
+  return true;
+}
+/* HUD 徽标：左面板右上角 H{n}（仅本局 Heat>0；每日/Heat 0 不绘制） */
+function v47DrawHeatBadge(){
+  const h = (typeof S !== 'undefined' && S) ? (S.heat|0) : 0;
+  if(h <= 0) return;
+  const uiS = OPT.ui || 1;
+  txt('H' + h, 8 + Math.round(160*uiS) - 8, 29, 16, '#ff9a6a', 'right');
+}
+
+/* ---------- 成就面板 tab：成就 / 军械库 ---------- */
+function v47PanelTabRects(L){
+  const w = Math.min(120, (L.pw - 52) / 2), h = 24, y = L.py + 42;
+  return [
+    { key:'ach',    label: V46_TXT.ach,    x: L.px + 20, y: y, w: w, h: h },
+    { key:'armory', label: V47_TXT.armory, x: L.px + 20 + w + 8, y: y, w: w, h: h }
+  ];
+}
+function v47DrawPanelTabs(L, active){
+  const T = ART.tok;
+  for(const t of v47PanelTabRects(L)){
+    const on = (t.key === active);
+    const hv = !touchMode && inRect(mouse, t);
+    uiPanel(t.x, t.y, t.w, t.h, { fill: on ? 'rgba(240,169,80,0.14)' : (hv ? 'rgba(42,52,60,0.95)' : 'rgba(20,24,28,0.90)'),
+      main: on, accent: T.primary, border: on ? T.primary : (hv ? T.primaryHi : T.border), stripe: on ? undefined : 0 });
+    cnFit(t.label, t.x + t.w/2, t.y + t.h/2 + 5, 13,
+      on ? (T.primaryHi || '#FFDFA8') : (hv ? T.text : 'rgba(200,206,214,0.82)'), 'center', t.w - 10, on ? 'bold' : '');
+  }
+}
+function v47ArmoryLayout(){
+  const L = v46PanelLayout();
+  const x0 = L.px + 20, y0 = L.py + 74, lw = L.pw - 40, lh = L.ph - 74 - 14;
+  const cols = (W >= 700 && lw >= 560) ? 2 : 1;
+  const rows = Math.ceil(V47_SHOP.length / cols);
+  const rowH = lh / rows;
+  const colW = (lw - (cols - 1) * 12) / cols;
+  const cells = [];
+  for(let i=0;i<V47_SHOP.length;i++){
+    const col = Math.floor(i / rows), row = i % rows;
+    cells.push({ it: V47_SHOP[i], x: x0 + col * (colW + 12), y: y0 + row * rowH, w: colW, h: rowH });
+  }
+  return { x0:x0, y0:y0, lw:lw, lh:lh, cols:cols, rows:rows, rowH:rowH, colW:colW, cells:cells };
+}
+function v47DrawArmory(L){
+  const T = ART.tok;
+  const A = v47ArmoryLayout();
+  for(const c of A.cells){
+    const it = c.it, st = v47ItemState(it);
+    const x = c.x, y = c.y, colW = c.w, rowH = c.h;
+    if(x + colW > L.px + L.pw - 6 || y + rowH > L.py + L.ph - 2) v46PanelOverflow = true;
+    ctx.fillStyle = st.owned ? 'rgba(255,214,158,0.075)' : 'rgba(14,18,24,0.55)';
+    ctx.fillRect(x, y + 2, colW, rowH - 4);
+    ctx.fillStyle = st.owned ? (T.accent || '#74CFC6') : (st.canBuy ? (T.primary || '#F0A950') : 'rgba(88,98,108,0.55)');
+    ctx.fillRect(x, y + 2, 3, rowH - 4);
+    const nameFs = clamp(Math.round(rowH * 0.30), 11, 17);
+    const priceFs = clamp(Math.round(rowH * 0.26), 10, 15);
+    const descFs = clamp(Math.round(rowH * 0.22), 9, 13);
+    const left = x + 16, rightX = x + colW - 10;
+    // 右侧状态：已拥有（accent）/ ◆ 价格（可买 primaryHi；不足或条件未满足 灰）
+    let stat = '', statCol = 'rgba(140,148,160,0.62)';
+    if(st.owned){ stat = '✓ ' + tr(V47_TXT.owned); statCol = T.accent || '#74CFC6'; }
+    else { stat = '◆ ' + it.price; statCol = st.canBuy ? (T.primaryHi || '#FFDFA8') : 'rgba(140,148,160,0.62)'; }
+    const statW = Math.min(colW * 0.5, 150);
+    cnFit(stat, rightX, y + rowH * 0.42, priceFs, statCol, 'right', statW, 'bold');
+    cnFit(tr(it.name), left, y + rowH * 0.42, nameFs, st.owned ? (T.primaryHi || '#FFDFA8') : 'rgba(228,224,216,0.92)', 'left', colW - 26 - statW - 8, st.owned ? 'bold' : '');
+    // 第二行：描述（左）+ 解锁/条件标签（右）
+    let tag = '', tagCol = T.accent || '#74CFC6';
+    if(st.cond){ tag = tr(st.cond); tagCol = 'rgba(150,158,168,0.72)'; }
+    else if(!st.owned && st.affordable) tag = tr(V47_TXT.unlock);
+    const tagW = tag ? Math.min(colW * 0.5, 190) : 0;
+    if(tag) cnFit(tag, rightX, y + rowH * 0.76, descFs, tagCol, 'right', tagW, st.cond ? '' : 'bold');
+    cnFit(tr(it.desc), left, y + rowH * 0.76, descFs, st.owned ? 'rgba(228,224,216,0.86)' : 'rgba(176,182,190,0.78)', 'left', colW - 28 - (tag ? tagW + 8 : 0), '');
+  }
+}
+function v47DrawArmoryMsg(L){
+  if(!v47ArmoryMsg) return;
+  const now = Date.now();
+  if(now >= v47ArmoryMsgUntil){ v47ArmoryMsg = ''; return; }
+  const left = v47ArmoryMsgUntil - now;
+  ctx.save();
+  ctx.globalAlpha = clamp(left / 500, 0, 1);
+  cnFit(v47ArmoryMsg, L.px + L.pw/2, L.py + L.ph - 5, 11, ART.tok.accent || '#74CFC6', 'center', L.pw - 60, 'bold');
+  ctx.restore();
+}
+function v47ClickArmory(p){
+  const A = v47ArmoryLayout();
+  for(const c of A.cells){
+    if(inRect(p, c)){ SFX.ui(); v47MetaBuy(c.it.id); return true; }
+  }
+  return false;
+}
+
+/* ---------- QA / 调试钩子（只读查询 + 注入；与 v46 的 window.__v46 并存；增量挂载） ---------- */
+function v47Probe(){
+  const P0 = (typeof P !== 'undefined' && P) || {};
+  const en = [];
+  if(typeof enemies !== 'undefined' && enemies){
+    for(let i=0;i<enemies.length && i<3;i++){ const e = enemies[i]; en.push([e.type, e.affix||'', +(+e.hp).toFixed(3), +(+e.spd).toFixed(3), +(+e.rateMul).toFixed(5)]); }
+  }
+  const sq = [];
+  if(typeof spawnQ !== 'undefined' && spawnQ){
+    for(let i=0;i<spawnQ.length && i<8;i++){ const q = spawnQ[i]; sq.push([q.type, q.affix||'', +(+q.t).toFixed(3)]); }
+  }
+  return {
+    wave: (S.wave|0), score: (S.score|0), kills: (S.kills|0), heat: heatOn(), lives: (S.lives|0),
+    P: { hp:P0.hp, maxhp:P0.maxhp, spd:+(+P0.spd||0).toFixed(4), rate:+(+P0.rate||0).toFixed(4), bspd:+(+P0.bspd||0).toFixed(4), dmg:P0.dmg, shots:P0.shots, pierce:P0.pierce },
+    enemies: en, spawnQ: sq, spawnN: (spawnQ ? spawnQ.length : 0)
+  };
+}
+window.__v47 = window.__v47 || {};
+Object.assign(window.__v47, {
+  heat: function(){ return heatOn(); },
+  asc: function(){ return JSON.parse(JSON.stringify(ASC)); },
+  mods: function(h){ return Object.assign({}, heatMods(h)); },
+  diff: function(){ return Object.assign({}, diffNow()); },
+  setHeat: function(n){ if(!ASC.unlocked) n = 0; ASC.sel = clamp(n|0, 0, V47_HEATMAX); v47AscSave(); return ASC.sel; },
+  unlockAsc: function(){ return v47AscUnlock(); },
+  bossKill: function(wave){ if(wave === undefined) v47OnBossKilled({ type:'boss' }); else v47OnBossKilled({ type:'boss' }, wave|0); },
+  probe: function(){ return v47Probe(); },
+  spawnQ: function(){ return spawnQ.map(function(q){ return { type:q.type, affix:q.affix||'', t:q.t }; }); },
+  rect: function(k){ const r = v47HeatChipLayout(); return { x:r.x, y:r.y, w:r.w, h:r.h, compact:!!r.compact }; },
+  meta: function(){ return JSON.parse(JSON.stringify(META)); },
+  buy: function(id){ return v47MetaBuy(id); },
+  owned: function(){ return Object.keys(META.owned); },
+  partOwned: function(key, i){ return v47PartOwned(key, i); },
+  pickCount: function(){ return v47CardCount(); },
+  /* 以下为测试/截图便利接口（不属于设计契约，可安全忽略） */
+  tab: function(t){ if(t === 'ach' || t === 'armory') v47PanelTab = t; return v47PanelTab; },
+  tabRect: function(k){ const rs = v47PanelTabRects(v46PanelLayout()); for(const r of rs) if(r.key === k) return { x:r.x, y:r.y, w:r.w, h:r.h }; return null; },
+  armoryRect: function(id){ const A = v47ArmoryLayout(); for(const c of A.cells) if(c.it.id === id) return { x:c.x, y:c.y, w:c.w, h:c.h }; return null; },
+  itemState: function(id){ const it = v47FindItem(id); return it ? v47ItemState(it) : null; },
+  armoryCells: function(){ return v47ArmoryLayout().cells.map(function(c){ return { id:c.it.id, x:c.x, y:c.y, w:c.w, h:c.h }; }); },
+  setBadges: function(n){ META.badges = Math.max(0, Math.floor(+n) || 0); v47MetaSave(); return META.badges; },
+  grant: function(key, n){ return v47MetaGrant(key, (n|0) || 0, null); },
+  daily: function(d){ return v47MetaOnDaily(d); },
+  runOver: function(){ v47MetaOnRunOver(); },
+  achUnlock: function(id){ return v46AchUnlock(id); },
+  panelTab: function(){ return v47PanelTab; },
+  texts: function(){ return { txt: V47_TXT, en: EN_V47 }; }
+});
+
 /* 标题界面：俯视 / 等距 一键切换（和 V 键等价，触屏也能点） */
 function viewToggleRect(){
   const CB = camBtns();
@@ -6587,6 +8057,7 @@ function drawTitle(){
     uiPanel(S3.num.x, S3.num.y, S3.num.w, S3.num.h, { fill: 'rgba(240,169,80,0.14)', main: true, border: ART.tok.primary, accent: ART.tok.primary });
     txt(LANG === 'en' ? ('Wave ' + S.sel) : ('第 ' + S.sel + ' 波'), S3.num.x+S3.num.w/2, S3.num.y+S3.num.h/2+8, 18, ART.tok.primaryHi || '#FFDFA8', 'center', 'bold');
   }
+  v47DrawHeatChip();       // v47：标题 HEAT 选择器（与「选择起点」同一行靠右；窄屏回退右上角）
 
   // 镜头档位
   const CB = camBtns();
@@ -6613,7 +8084,11 @@ function drawTitle(){
     uiBtn(b, b.label, { main: b.main, fs: Math.min(24, Math.round(b.h*0.42)) });
   }
   if(B.daily) drawTitleDailyBtn(B.daily);      // v46：每日挑战（主按钮 + 今日最佳小字）
-  txt('BEST '+S.best, W-16, (H < 520 ? H - 5 : H - 14), (H < 520 ? 13 : 16), 'rgba(140,132,170,0.5)','right');   // 小横屏避免压到第二行标题按钮
+  { // v47：标题右下 BEST 行按当前 Heat 选择分档显示（sel>0 → 该档最高分）；小横屏避免压到第二行标题按钮
+    const hs = (!ASC.unlocked) ? 0 : clamp(ASC.sel|0, 0, V47_HEATMAX);
+    const bestLine = hs > 0 ? ('BEST H' + hs + ' ' + ((ASC.best[hs]|0) || 0)) : ('BEST ' + S.best);
+    txt(bestLine, W-16, (H < 520 ? H - 5 : H - 14), (H < 520 ? 13 : 16), 'rgba(140,132,170,0.5)','right');
+  }
   txt(VER, 14, 20, 11, 'rgba(140,132,170,0.35)');
 }
 
@@ -6626,6 +8101,7 @@ function clickTitle(p){
       if(inRect(p,r)){ S.sel = clamp(S.sel + d, 1, 99); SFX.ui(); return; }
     }
   }
+  if(v47ClickHeatChip(p)) return;   // v47：标题 HEAT 选择器（锁定 → 解锁条件 toast；点箭头调 ASC.sel）
   for(const c of camBtns()){
     if(!inRect(p,c)) continue;
     OPT.zoom = c.v; saveOpt(); computeView(); rebuildFilters(); SFX.ui(); return;
@@ -6647,7 +8123,7 @@ function clickTitle(p){
   if(inRect(p, B.garage)){ SFX.ui(); gSlot=0; S.mode='garage'; return; }
   if(inRect(p, B.opt)){ SFX.ui(); settingsFromMenu = true; paused = true; return; }
   if(B.daily && inRect(p, B.daily)){ SFX.pick(); startGame(1, true); return; }   // v46：每日挑战（固定第 1 波/普通难度/日期种子）
-  if(B.ach && inRect(p, B.ach)){ SFX.ui(); v46Panel = 'ach'; return; }           // v46：成就面板
+  if(B.ach && inRect(p, B.ach)){ SFX.ui(); v46Panel = 'ach'; v47PanelTab = 'ach'; return; }   // v46：成就面板（v47：带 成就/军械库 tab）
   if(B.hist && inRect(p, B.hist)){ SFX.ui(); v46Panel = 'hist'; return; }        // v46：战绩面板
 }
 
@@ -6686,7 +8162,13 @@ function drawOver(){
   ctx.save(); ctx.strokeStyle='rgba(58,74,82,0.9)'; ctx.lineWidth=1; ctx.setLineDash([8,6]);
   ctx.beginPath(); ctx.moveTo(W/2-140, Math.round(H*0.512)); ctx.lineTo(W/2+140, Math.round(H*0.512)); ctx.stroke();
   ctx.setLineDash([]); ctx.restore();
-  cnFit(LANG === 'en' ? ('Best ' + S.best + '   ·   Reached wave ' + S.wave) : ('最高 '+S.best+'   ·   撑到第 '+S.wave+' 波'), W/2, Math.round(H*0.548), 18, T.text || '#F0ECE2', 'center', W-60);
+  { // v47：Heat 局结算显示该档最高分（不读/不写 tincan.best）；Heat 0 与每日完全不变
+    const hb = (S.heat|0);
+    const bestLine = hb > 0
+      ? (LANG === 'en' ? ('Best H' + hb + ' ' + ((ASC.best[hb]|0)) + '   ·   Reached wave ' + S.wave) : ('最高 H' + hb + ' ' + ((ASC.best[hb]|0)) + '   ·   撑到第 ' + S.wave + ' 波'))
+      : (LANG === 'en' ? ('Best ' + S.best + '   ·   Reached wave ' + S.wave) : ('最高 '+S.best+'   ·   撑到第 '+S.wave+' 波'));
+    cnFit(bestLine, W/2, Math.round(H*0.548), 18, T.text || '#F0ECE2', 'center', W-60);
+  }
   if(S._newBest){
     // 新纪录：accent 文字 + 1px 下划线（不做循环扫光）
     const ny = Math.round(H*0.578);
@@ -9464,16 +10946,18 @@ function glGadgetSpec(fx, hullL, hullWd, hf, sc, scH, HH){
      不写 FX.parts/pAlp，不新增灯光/阴影 pass；qlt=0 不显示细烟（只保留 3D 装甲本体）。
    - 待 Chief 集成 P1-FX 烟材质后可替换 glBossFx* 的贴图/着色器，BOSS 几何/姿态接口不变。
    ============================================================ */
-function glBossMat(kind){
+function glBossMat(kind, variant){
   if(!GL._bossMats) GL._bossMats = {};
-  if(GL._bossMats[kind]) return GL._bossMats[kind];
+  const vk = (typeof variant === 'string' && BOSS_IRON[variant]) ? (kind + '|' + variant) : kind;   // v47：缓存键扩为 kind+variant；未启用变体沿用原键
+  if(GL._bossMats[vk]) return GL._bossMats[vk];
+  const IRV = (typeof variant === 'string' && BOSS_IRON[variant]) ? BOSS_IRON[variant] : null;
   const S0 = kind === 'trim'
-    ? { hex:'#56768d', metal:0.52, rough:0.50, env:0.72, emi:0.09 }
-    : { hex:'#405b6e', metal:0.32, rough:0.62, env:0.50, emi:0.10 };
+    ? { hex: IRV ? IRV.trim : '#56768d', metal:0.52, rough:0.50, env:0.72, emi:0.09 }
+    : { hex: IRV ? IRV.armor : '#405b6e', metal:0.32, rough:0.62, env:0.50, emi:0.10 };
   const c = new THREE.Color(S0.hex);
   const m = new THREE.MeshStandardMaterial({ color:c.clone(), metalness:S0.metal, roughness:S0.rough, envMapIntensity:S0.env, emissive:c.clone().multiplyScalar(S0.emi) });
   m.userData.cached = true; m.userData.bossEnv = S0.env; m.userData.bossEmi = S0.emi;
-  GL._bossMats[kind] = m;
+  GL._bossMats[vk] = m;
   return m;
 }
 /* 局部坐标：+X 车头 / +Z 画面右侧（车体局部），Y 向上；坐标围绕现有 BOSS（size=1.7, HULLF=1.10）标定 */
@@ -9902,7 +11386,7 @@ function glTankGeo(key, build){
   if(!GL.tankGeo[key]) GL.tankGeo[key] = build();
   return GL.tankGeo[key];
 }
-function glBuildTank(base, look, size, boss, enemy, etype){
+function glBuildTank(base, look, size, boss, enemy, etype, variant){
   const sc = size || 1;
   const hullIdx = look ? (look.hull | 0) : 0;
   const turIdx = look ? (look.turret | 0) : 0;
@@ -10035,12 +11519,14 @@ function glBuildTank(base, look, size, boss, enemy, etype){
 
   // ---------------- 材质与网格（材质：P1b-2 起走 glTankMat） ----------------
   // v44 BOSS：主体替换为深铁/炭黑冷硬外壳（几何/挂点沿用）；普通敌车/玩家原材质不动
+  // v47：启用的主题变体（forge/ruins）按 BOSS_IRON[variant] 取 5 组覆写色；未启用/基线沿用原 5 个 hex
+  const ironHex = (isBoss && typeof variant === 'string' && BOSS_IRON[variant]) ? BOSS_IRON[variant] : null;
   const bossIron = isBoss ? {
-    hull: glTankMat('hull', base.hull, true, false, new THREE.Color('#415c6f')),
-    dark: glTankMat('dark', base.track, true, false, new THREE.Color('#14212b')),
-    turret: glTankMat('turret', base.turret || base.hull, true, true, new THREE.Color('#4a687b')),
-    track: glTankMat('track', base.track, true, false, new THREE.Color('#1b2d38')),
-    barrel: glTankMat('turret', base.turret || base.hull, true, true, new THREE.Color('#456579'))
+    hull: glTankMat('hull', base.hull, true, false, new THREE.Color(ironHex ? ironHex.hull : '#415c6f')),
+    dark: glTankMat('dark', base.track, true, false, new THREE.Color(ironHex ? ironHex.dark : '#14212b')),
+    turret: glTankMat('turret', base.turret || base.hull, true, true, new THREE.Color(ironHex ? ironHex.turret : '#4a687b')),
+    track: glTankMat('track', base.track, true, false, new THREE.Color(ironHex ? ironHex.track : '#1b2d38')),
+    barrel: glTankMat('turret', base.turret || base.hull, true, true, new THREE.Color(ironHex ? ironHex.barrel : '#456579'))
   } : null;
   // 冷灰枪钢层次（仅 BOSS 独有的 overrideColor 缓存材质）：提高漫反射占比、压低过亮镜面 env，主壳成连续中深冷钢体块
   if(bossIron){
@@ -10055,7 +11541,7 @@ function glBuildTank(base, look, size, boss, enemy, etype){
   const mats = [mHull, mDark, mTur, mTrack];
   const flashMats = [mHull, mDark, mTur, mTrack];
   const rimCol = enemy
-    ? (isBoss ? new THREE.Color('#7498b1') : new THREE.Color(base.turret || base.hull).lerp(new THREE.Color(1, 1, 1), 0.72))
+    ? (isBoss ? new THREE.Color(ironHex ? ironHex.trim : '#7498b1') : new THREE.Color(base.turret || base.hull).lerp(new THREE.Color(1, 1, 1), 0.72))
     : new THREE.Color(ART.tok.rim || '#FFF4DC').multiplyScalar(1.35);   // 玩家亮条：P1b-6 1.22→1.35，使三条通道在 H 合成（ACES+白点补偿）后都到 255（此前 B 通道约 251）
   const rimMat = glTankMat('rim', null, false, false, rimCol);
   mats.push(rimMat);
@@ -10103,7 +11589,7 @@ function glBuildTank(base, look, size, boss, enemy, etype){
   // v44 BOSS 装饰装甲（主装甲 layer0 投影/受光；冷钢镶边/罩甲 layer1 仅主场景；无新灯/无新 pass）
   let bossArt = null;
   if(isBoss && G.bossArmor){
-    const mBossArmor = glBossMat('armor'), mBossTrim = glBossMat('trim');
+    const mBossArmor = glBossMat('armor', variant), mBossTrim = glBossMat('trim', variant);
     const armorMesh = addMesh(g, G.bossArmor, mBossArmor, false); armorMesh.name = 'bossArmor';
     const trimMesh = addMesh(g, G.bossTrim, mBossTrim, true); trimMesh.name = 'bossTrim';
     // 两片可动罩甲合并为 1 个 InstancedMesh（2 实例）→ 二阶段含细烟相对 v43 仍 ≤+6 calls
@@ -10128,15 +11614,16 @@ function glBuildTank(base, look, size, boss, enemy, etype){
   let core = null, coreMat = null, coreC1 = null, coreC2 = null, ring = null, ringMat = null;
   if(isBoss && G.core){
     // v44：品红/玫红只留给核心与相位；一阶段柔玫粉呼吸，二阶段过载亮玫红
-    coreC1 = new THREE.Color('#ffb0d0');
-    coreC2 = new THREE.Color('#ff4f9d');
+    const BV = (typeof variant === 'string') ? v47BossById(variant) : null;   // v47：启用变体的核心/旋转环用主题色；基线保留品红
+    coreC1 = new THREE.Color(BV ? BV.col2 : '#ffb0d0');
+    coreC2 = new THREE.Color(BV ? BV.col : '#ff4f9d');
     coreMat = new THREE.MeshStandardMaterial({ color:0x050505, roughness:0.6, metalness:0.0, emissive:coreC1.clone(), emissiveIntensity:0.86 });
     mats.push(coreMat);
     core = new THREE.Mesh(G.core, coreMat);
     core.position.set(-0.5 * sc, TH + 3.4 * sc, 0); core.castShadow = false; core.layers.set(1);
     tg.add(core);
     if(G.ring){
-      ringMat = new THREE.MeshBasicMaterial({ color:new THREE.Color('#ff73ab').multiplyScalar(1.12), transparent:true, opacity:0.70 });
+      ringMat = new THREE.MeshBasicMaterial({ color:new THREE.Color(BV ? BV.col : '#ff73ab').multiplyScalar(1.12), transparent:true, opacity:0.70 });
       mats.push(ringMat);
       ring = new THREE.Mesh(G.ring, ringMat);
       ring.position.set(-0.5 * sc, TH + 3.4 * sc, 0); ring.castShadow = false; ring.layers.set(1);
@@ -10305,7 +11792,7 @@ function glUpdateTanks(){
     let v = GL.tanks.get(e);
     if(!v){
       const look = ENEMY_LOOKS[e.type] || ENEMY_LOOKS.grunt || {};
-      v = glBuildTank({ hull:e.col, turret:e.col2, track:e.dark }, look, e.size || 1, e.type === 'boss', true, e.type);
+      v = glBuildTank({ hull:e.col, turret:e.col2, track:e.dark }, look, e.size || 1, e.type === 'boss', true, e.type, (e.type === 'boss' && v47BossIsVar(e)) ? e.variant : undefined);
       GL.tanks.set(e, v); GL.scene.add(v.group);
     }
     glPoseTank(v, e.x, e.y, e.ang, e.tang, { flash:e.flash > 0, kick:e.fireKick || 0, tread:e.tread || 0, phase2:!!e.phase2, phase2T:e.phase2T || 0, bossActive:!(e.spawn > 0) });
@@ -12688,7 +14175,9 @@ function drawGLOverlay2D(){
 
   // 敌人攻击预警（狙击线 / BOSS 环）
   for(const e of enemies){
-    if(e.spawn > 0 || !(e.charge > 0)) continue;
+    if(e.spawn > 0) continue;
+    if(e.type === 'boss' && v47BossIsVar(e)){ v47BDrawBossTelegraph(e, v47BMapGL, ZS, 1, ZS); continue; }   // v47 变体（蓄力环/扇面/环弹/重炮线）
+    if(!(e.charge > 0)) continue;
     if(e.type === 'sniper'){
       const p0 = { x:e.x + Math.cos(e.tang)*18, y:e.y + Math.sin(e.tang)*18 };
       const q0 = glProjectDevice(p0.x, p0.y, bulletZ3 + 1);
@@ -12722,6 +14211,7 @@ function drawGLOverlay2D(){
       ctx.restore();
     }
   }
+  v47BDrawZones(v47BMapGL, ZS, 1);   // v47 地面区（喷口/落石）叠加预警
   ctx.restore();
 }
 
@@ -12742,7 +14232,7 @@ function draw(){
   ctx.setTransform.apply(ctx, uiTf());
 
   if(PORTRAIT){ drawRotateHint(); return; }
-  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(paused) drawPause(); overlay(); return; }
+  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(paused) drawPause(); if(v46Toasts.length) drawV46Toasts(); overlay(); return; }   // v47：标题界面也绘制 toast（Heat 解锁 / 军械库购买）
   if(S.mode==='garage'){ drawGarage(); if(paused) drawPause(); overlay(); return; }
 
   if(GLMODE){
@@ -13229,6 +14719,20 @@ try{
   {
     const ql = q.get('qlt');
     if(ql !== null && ql !== '' && !isNaN(+ql)) OPT.perf = Math.max(0, Math.min(2, Math.round(+ql)));
+  }
+  /* v47：?unlock=asc|meta|all、?heat=N —— 仅本次加载的内存覆盖（V47_MEM_ONLY：不写盘） */
+  {
+    const uq = q.get('unlock');
+    if(uq === 'asc' || uq === 'meta' || uq === 'all') V47_MEM_ONLY = true;
+    if(uq === 'asc' || uq === 'all') ASC.unlocked = 1;
+    if(uq === 'meta' || uq === 'all'){ for(const it of V47_SHOP) META.owned[it.id] = 1; }
+    const hq = q.get('heat');
+    if(hq !== null && hq !== '' && isFinite(+hq)){
+      V47_MEM_ONLY = true;
+      const hv = Math.max(0, Math.min(V47_HEATMAX, Math.floor(+hq)));
+      if(hv > 0){ ASC.unlocked = 1; ASC.sel = hv; }
+      else if(ASC.unlocked) ASC.sel = 0;
+    }
   }
   if(q.get('demo')){
     demo = true;

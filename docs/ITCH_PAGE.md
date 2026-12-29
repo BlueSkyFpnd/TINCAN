@@ -323,3 +323,50 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 ## 16. 中文速览（内部/可选附注）
 
 **TINCAN《铁罐》** 是一个单文件 HTML 的俯视坦克 Roguelite。没有固定终点：选起点波 → 清波 → 五选一升级卡（免费换一批、最多锁定 5 张）→ 整备 → 下一波；每 5 波轮换主题（荒野/熔炉/泥沼/废墟/砂岩），每 10 波迎战二阶段「核心过载」的要塞 BOSS。8 槽改装车间（车体/炮塔/弹药/装甲/履带/引擎/附件/徽记，69 个选项、10 种配色）、简单/普通/困难三档、低/中/高画质、WebGL 3D + Canvas2D 回退、键鼠 + 横屏触屏、自动存档续玩、PWA 离线（HTTP(S) 下）、全程序化美术与 WebAudio 合成音频、免费且 MIT 开源。v46.0.0 候选新增：简体中文 / English 即时切换（设置→语言，默认中文）、每日挑战（固定普通难度、当日种子、本地今日最佳、独立于普通续玩档/最高分）、9 个成就（解锁 toast + 标题界面面板）、战绩面板（最近 10 局，普通/每日）。当前公开站点在 v46 部署前仍为 v44.1.0。
+
+---
+
+## 17. v47.0.0 上线记录（待核验）
+
+> 状态：**发布中（待补线上核验）** · 目标版本 **v47.0.0**（2026-12-30）· 入口 `index.html` 935,186 字节，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`。
+> 本小节记录 v47.0.0 的 itch 上线要点；线上核验结果由发布负责人（Lead）在核对后补记（见文末待填清单）。
+
+### 17.1 这一版写进页面描述的要点
+
+- **主题专属 BOSS（首批 2 个）**：熔炉·熔渣暴君（第 10、60、110… 波：9 发扇面、炉口喷发地面区、二阶段环形 / 扇面交替）；废墟·残垣炮垒（第 20、70、120… 波：正面重甲 ×0.65 / 背面 ×1.25、绕后打核心、重炮线 P1 2 条 / P2 3 条、落石地面区、keepRange 走位）；其余 3 主题仍为现行要塞巨像（回退）。
+- **波间事件**：第 7 波起每 5 波一次（10 的倍数不触发），纯哈希确定性、不耗主随机流；**补给箱**（抢修 +2 HP / 满血 +100 分；整备强化下一波移速 +12% / 射速 +10% / 无敌 +0.4s；拆解换分 +200）；**祭坛（简化版）**（血祭 maxhp−1 下限 2；财祭扣 clamp(floor(score×0.12),150,500)；血 / 财均给额外 1 次五选一）；精英悬赏（P1）未实装。
+- **Heat 1–10**：任意基础难度非每日局击败第 30 波要塞 BOSS 解锁；H1–H10 累计词缀；每日挑战固定 Heat 0；Heat≥1 最高分写 `tincan.asc.best[h]`，`tincan.best` 语义不变；标题 HEAT 选择器 / HUD / 结算 / 战绩显示。
+- **钢铁徽章 / 军械库（MVP 5 件）**：涂装·锈金 10、涂装·极光 10、玻璃大炮 20、车体·炉心 25（余温：每波开始生命为 1 时回 1 点）、磁轨加速 30（合计 95 徽章）；每日首局 +5；不锁任何现有内容。
+- **成就 9 → 11**：初燃（Heat≥1 击败任意要塞 BOSS）、熔毁行者（Heat 10 击败第 20 波要塞 BOSS）。
+- **存档**：新键 `tincan.asc`、`tincan.meta`；`tincan.run.S` 追加可选字段与顶层 `bossZones`（≤6 条）；旧档兼容、v46.1.0 读新档忽略未知字段。
+
+### 17.2 发布物命名
+
+| 项 | 文件名 / 位置 | 用途 |
+|---|---|---|
+| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.0.0.zip`（`v47/launch/itch-html5-build/`，根目录即游戏根） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 |
+| 离线下载包 | `TINCAN-v47.0.0.zip`（`github-publish/dist/`，即 GitHub Release v47.0.0 资产） | itch 离线下载 + GitHub Release 资产 |
+| 页面描述 | `v47/launch/ITCH_DESCRIPTION_v3.html`（由 `build-itch-description-v3.mjs` 从 v2 派生） | 粘贴到 itch 项目描述（HTML 源模式） |
+| Devlog | `v47/launch/DEVLOG_v47.0.0.md` | itch 公告草稿（英文 + 中文版） |
+
+- 入口：`index.html` = `index.v47.0.0.html`，**935,186 字节**，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`；`dist/TINCAN-v47.0.0.zip` 字节与 SHA 见 `docs/project/RELEASE_RECORD_v47.0.0.md`（占位 `{{ZIP_BYTES}}` / `{{ZIP_SHA256}}`，Lead 替换）与 GitHub Release `v47.0.0`。
+- 保留 v46.1.0 / v46.0.0 / v44.1.0 的旧资产；回退见 `docs/ROLLBACK_v47.0.0.md`。
+- 玩家侧存档按 origin 隔离：itch 页内试玩、离线 ZIP、GitHub Pages 三处记录互不相通；itch 页内试玩为 v47.0.0 后，旧 v46.1.0 的本地记录仍在（同 origin 下键名兼容，旧档可读）。
+
+### 17.3 上线步骤（Lead / 用户执行）
+
+1. 上传 `tincan-html5-v47.0.0.zip` 到 itch HTML5 项目并勾选 browser play，亲自在 itch 页内试玩并通过（标题 `v47.0.0`、HEAT 选择器可见、事件 / 军械库面板可开）。
+2. 上传 `TINCAN-v47.0.0.zip` 作为离线下载，版本号填 `v47.0.0`。
+3. 用 `v47/launch/ITCH_DESCRIPTION_v3.html` 更新页面描述（首行试玩 / 离线 ZIP 提示、New in v47.0.0 段、成就 11、FAQ 同步）。
+4. 发布 Devlog（`v47/launch/DEVLOG_v47.0.0.md` 英文版，中文版可同篇附后或另发），置顶；可选更新短简介。
+5. 核对 GitHub Release v47.0.0 已创建、Pages 线上 `index.html` 哈希与本地一致（见 `docs/project/RELEASE_RECORD_v47.0.0.md` 末尾 `<!-- LEAD-APPEND-VERIFY -->`）。
+
+### 17.4 线上核验（待 Lead 填）
+
+- [ ] itch HTML5 包已上传并页内试玩通过：`tincan-html5-v47.0.0.zip`（975,395 字节，SHA-256 `CDAB49059938D4FD8F6930B09645359C450929EC56FFE3F0C91AB007734B4911`）。
+- [ ] itch 离线包已上传：`TINCAN-v47.0.0.zip`（1,006,478 字节，SHA-256 `DEB20B0FA9094B34A7D3B5C7B4E833C984391D91C15D2D7F93526845EC4A3244`）。
+- [ ] 页面描述已更新为 `ITCH_DESCRIPTION_v3.html`，成就数显示 11。
+- [ ] Devlog 已发布（发布日期 / 链接待填）：<https://cest.itch.io/tincan>。
+- [ ] GitHub Release `v47.0.0` 已创建（发布时间待填）：<https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v47.0.0>。
+- [ ] GitHub Pages 线上入口哈希与本地一致（`77F1F78F…E6FE` / 935,186 字节；核验时间待填）。
+- [ ] 线上真实浏览器冒烟通过（`?auto=1&gl=1&wave=1&seed=43&lang=en`，ver=v47.0.0，无异常）。
