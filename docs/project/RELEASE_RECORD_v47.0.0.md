@@ -1,7 +1,7 @@
 # TINCAN v47.0.0 发布记录
 
 - 生成日期：2026-12-30
-- 状态：**发布中（待补线上核验）**
+- 状态：**已发布（2026-12-30）**
 - 基线：v46.1.0（`index.html` 846,193B `F0C5FD1A…B2FE`；线上 main = `577f2cbf58493c5ece3485cb6406834708d12950`）
   - v46.1.0 入口 SHA-256：`F0C5FD1AADDC7B4DCAC27BA19EAAA0045A594739FFDA4677031F3DCDEC5CB2FE`
 
@@ -72,7 +72,18 @@ node "C:\DSH Game\v47\eng\verify-v47.mjs" "C:\DSH Game\v47\release\index.html"
 3. 线上真实浏览器冒烟（`?auto=1&gl=1&wave=1&seed=43&lang=en`）：mode=play、ver=v47.0.0、Page 无异常。
 4. `gh release create v47.0.0 dist/TINCAN-v47.0.0.zip --notes-file github-publish/docs/RELEASE_NOTES_v47.0.0.md`（draft=false / prerelease=false），核对资产 digest。
 5. itch：上传 `tincan-html5-v47.0.0.zip`（HTML5 试玩，勾选 browser play）与 `TINCAN-v47.0.0.zip`（离线下载），更新页面描述（`ITCH_DESCRIPTION_v3.html`）并发布 Devlog（`DEVLOG_v47.0.0.md`）。
-6. 把线上核验结果补记在本文件末尾 `<!-- LEAD-APPEND-VERIFY -->` 之后，（已填实际值：1006478 / DEB20B0FA9094B34A7D3B5C7B4E833C984391D91C15D2D7F93526845EC4A3244。）
+6. 把线上核验结果补记在本文件末尾 `<!-- LEAD-APPEND-VERIFY -->
+### 发布后核验（2026-12-30，Lead）
+- **发布提交**：848e20ea460b247e646287b35cc0e850904d61b（标题 Release TINCAN v47.0.0: themed bosses + between-wave events + Ascension & Armory；父提交 1a5ecbb）。推送经 Clash 代理 127.0.0.1:7890（第一次推送因 GitHub 凭证刷新超时失败，重试成功）。
+- **GitHub Actions smoke**：run 52631931530 → **success**（head 848e20）。
+- **GitHub Pages**：uilt@a848e20；线上 https://blueskyfpnd.github.io/TINCAN/index.html 返回 200，**935,186 字节**，SHA-256 77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE（与本地一致）；线上 index.v47.0.0.html 200；manifest.json 含 47.0.0；sw.js 缓存名 	incan-v47.0.0、CORE 含 ./index.v47.0.0.html。
+- **线上真实浏览器冒烟**（47/shared/live-check-v47.mjs，https://blueskyfpnd.github.io/TINCAN/?auto=1&gl=1&wave=1&seed=43&lang=en）：mode=play、wave=1、er=v47.0.0、lang=en、	itle=TINCAN v47.0.0、docLang=en、enderGL=true、sw=true、exceptions=[]、consoleErrors=[]；截图 47/shared/live-v47-en.png（822,379 B）。
+- **GitHub Release**：<https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v47.0.0>（tag 47.0.0，target 848e20ea460b247e646287b35cc0e850904d61b，draft=false，prerelease=false）；asset TINCAN-v47.0.0.zip：**1,006,478 字节**，digest sha256:deb20b0fa9094b34a7d3b5c7b4e833c984391d91c15d2d7f93526845ec4a3244（与本地一致）。
+- **仓库描述**已更新为 v47.0.0 口径。
+- **itch**（https://cest.itch.io/tincan，账号 Aurora）：上传 	incan-html5-v47.0.0.zip（953kb Success，勾选「该文件将在浏览器中运行」）与 TINCAN-v47.0.0.zip（983kb Success，Executable for Windows/Linux/macOS，未勾 browser-play）；删除旧 TINCAN-v46.1.0.zip 与 	incan-html5-v46.1.0.zip；刷新编辑页确认标记持久正确。公开页 200（约 44.9 KB）：含 html_embed_widget、描述 New in v47.0.0、TINCAN-v47.0.0.zip 下载区（982 kB，Win/Linux/macOS 图标）、Install instructions 已更新为 v47.0.0。页内实测：点 Run game → 加载出 v47 标题界面（可见 HEAT「未解锁」chip、继续·第1波、开始战斗、每日挑战、改装车间/设置/成就/战绩）→ 确认嵌入包为 v47.0.0。
+- **itch 描述 v3**：通过 Redactor HTML 源模式粘贴 47/launch/ITCH_DESCRIPTION_v3.html（16,784 字符）；安装说明更新为 v47.0.0 口径。
+- **itch Devlog**：已发布 <https://cest.itch.io/tincan/devlog/1935039/tincan-v4700-is-out-two-themed-bosses-between-wave-events-and-ascension>（Post type General Update or Announcement，标题 TINCAN v47.0.0 is out — two themed bosses, between-wave events, and Ascension，cover cover-1200x630.png，评论开启，Published）；匿名 curl 200，<title> 含标题，正文含 Slag Tyrant/Ruin Bastion/Iron Badges/First Flame。itch 无 sticky 选项，未置顶。
+- **回退锚点**：v46.1.0 的最后提交 577f2cb（见 docs/ROLLBACK_v47.0.0.md）；旧入口 index.v46.1.0.html、dist/TINCAN-v46.1.0.zip、Release v46.1.0 均保留。` 之后，（已填实际值：1006478 / DEB20B0FA9094B34A7D3B5C7B4E833C984391D91C15D2D7F93526845EC4A3244。）
 
 ## 已知残余
 
@@ -81,3 +92,14 @@ node "C:\DSH Game\v47\eng\verify-v47.mjs" "C:\DSH Game\v47\release\index.html"
 ## 发布后核验（待 Lead 补记）
 
 <!-- LEAD-APPEND-VERIFY -->
+### 发布后核验（2026-12-30，Lead）
+- **发布提交**：848e20ea460b247e646287b35cc0e850904d61b（标题 Release TINCAN v47.0.0: themed bosses + between-wave events + Ascension & Armory；父提交 1a5ecbb）。推送经 Clash 代理 127.0.0.1:7890（第一次推送因 GitHub 凭证刷新超时失败，重试成功）。
+- **GitHub Actions smoke**：run 52631931530 → **success**（head 848e20）。
+- **GitHub Pages**：uilt@a848e20；线上 https://blueskyfpnd.github.io/TINCAN/index.html 返回 200，**935,186 字节**，SHA-256 77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE（与本地一致）；线上 index.v47.0.0.html 200；manifest.json 含 47.0.0；sw.js 缓存名 	incan-v47.0.0、CORE 含 ./index.v47.0.0.html。
+- **线上真实浏览器冒烟**（47/shared/live-check-v47.mjs，https://blueskyfpnd.github.io/TINCAN/?auto=1&gl=1&wave=1&seed=43&lang=en）：mode=play、wave=1、er=v47.0.0、lang=en、	itle=TINCAN v47.0.0、docLang=en、enderGL=true、sw=true、exceptions=[]、consoleErrors=[]；截图 47/shared/live-v47-en.png（822,379 B）。
+- **GitHub Release**：<https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v47.0.0>（tag 47.0.0，target 848e20ea460b247e646287b35cc0e850904d61b，draft=false，prerelease=false）；asset TINCAN-v47.0.0.zip：**1,006,478 字节**，digest sha256:deb20b0fa9094b34a7d3b5c7b4e833c984391d91c15d2d7f93526845ec4a3244（与本地一致）。
+- **仓库描述**已更新为 v47.0.0 口径。
+- **itch**（https://cest.itch.io/tincan，账号 Aurora）：上传 	incan-html5-v47.0.0.zip（953kb Success，勾选「该文件将在浏览器中运行」）与 TINCAN-v47.0.0.zip（983kb Success，Executable for Windows/Linux/macOS，未勾 browser-play）；删除旧 TINCAN-v46.1.0.zip 与 	incan-html5-v46.1.0.zip；刷新编辑页确认标记持久正确。公开页 200（约 44.9 KB）：含 html_embed_widget、描述 New in v47.0.0、TINCAN-v47.0.0.zip 下载区（982 kB，Win/Linux/macOS 图标）、Install instructions 已更新为 v47.0.0。页内实测：点 Run game → 加载出 v47 标题界面（可见 HEAT「未解锁」chip、继续·第1波、开始战斗、每日挑战、改装车间/设置/成就/战绩）→ 确认嵌入包为 v47.0.0。
+- **itch 描述 v3**：通过 Redactor HTML 源模式粘贴 47/launch/ITCH_DESCRIPTION_v3.html（16,784 字符）；安装说明更新为 v47.0.0 口径。
+- **itch Devlog**：已发布 <https://cest.itch.io/tincan/devlog/1935039/tincan-v4700-is-out-two-themed-bosses-between-wave-events-and-ascension>（Post type General Update or Announcement，标题 TINCAN v47.0.0 is out — two themed bosses, between-wave events, and Ascension，cover cover-1200x630.png，评论开启，Published）；匿名 curl 200，<title> 含标题，正文含 Slag Tyrant/Ruin Bastion/Iron Badges/First Flame。itch 无 sticky 选项，未置顶。
+- **回退锚点**：v46.1.0 的最后提交 577f2cb（见 docs/ROLLBACK_v47.0.0.md）；旧入口 index.v46.1.0.html、dist/TINCAN-v46.1.0.zip、Release v46.1.0 均保留。

@@ -326,10 +326,10 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ---
 
-## 17. v47.0.0 上线记录（待核验）
+## 17. v47.0.0 上线记录（已上线）
 
-> 状态：**发布中（待补线上核验）** · 目标版本 **v47.0.0**（2026-12-30）· 入口 `index.html` 935,186 字节，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`。
-> 本小节记录 v47.0.0 的 itch 上线要点；线上核验结果由发布负责人（Lead）在核对后补记（见文末待填清单）。
+> 状态：**已上线（2026-12-30）** · 版本 **v47.0.0**· 入口 `index.html` 935,186 字节，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`。
+> 本小节记录 v47.0.0 的 itch 上线要点；线上核验结果已由发布负责人（Lead）补记于 §17.4。
 
 ### 17.1 这一版写进页面描述的要点
 
@@ -344,12 +344,12 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 | 项 | 文件名 / 位置 | 用途 |
 |---|---|---|
-| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.0.0.zip`（`v47/launch/itch-html5-build/`，根目录即游戏根） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 |
+| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.0.0.zip`（`v47/launch/itch-html5-build-v47/`，根目录即游戏根） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 |
 | 离线下载包 | `TINCAN-v47.0.0.zip`（`github-publish/dist/`，即 GitHub Release v47.0.0 资产） | itch 离线下载 + GitHub Release 资产 |
 | 页面描述 | `v47/launch/ITCH_DESCRIPTION_v3.html`（由 `build-itch-description-v3.mjs` 从 v2 派生） | 粘贴到 itch 项目描述（HTML 源模式） |
 | Devlog | `v47/launch/DEVLOG_v47.0.0.md` | itch 公告草稿（英文 + 中文版） |
 
-- 入口：`index.html` = `index.v47.0.0.html`，**935,186 字节**，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`；`dist/TINCAN-v47.0.0.zip` 字节与 SHA 见 `docs/project/RELEASE_RECORD_v47.0.0.md`（占位 `{{ZIP_BYTES}}` / `{{ZIP_SHA256}}`，Lead 替换）与 GitHub Release `v47.0.0`。
+- 入口：`index.html` = `index.v47.0.0.html`，**935,186 字节**，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`；`dist/TINCAN-v47.0.0.zip` 字节与 SHA 见 `docs/project/RELEASE_RECORD_v47.0.0.md`（`dist/TINCAN-v47.0.0.zip` 1,006,478 字节 / `DEB20B0F…A3244`）与 GitHub Release `v47.0.0`。
 - 保留 v46.1.0 / v46.0.0 / v44.1.0 的旧资产；回退见 `docs/ROLLBACK_v47.0.0.md`。
 - 玩家侧存档按 origin 隔离：itch 页内试玩、离线 ZIP、GitHub Pages 三处记录互不相通；itch 页内试玩为 v47.0.0 后，旧 v46.1.0 的本地记录仍在（同 origin 下键名兼容，旧档可读）。
 
@@ -363,10 +363,10 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ### 17.4 线上核验（待 Lead 填）
 
-- [ ] itch HTML5 包已上传并页内试玩通过：`tincan-html5-v47.0.0.zip`（975,395 字节，SHA-256 `CDAB49059938D4FD8F6930B09645359C450929EC56FFE3F0C91AB007734B4911`）。
-- [ ] itch 离线包已上传：`TINCAN-v47.0.0.zip`（1,006,478 字节，SHA-256 `DEB20B0FA9094B34A7D3B5C7B4E833C984391D91C15D2D7F93526845EC4A3244`）。
-- [ ] 页面描述已更新为 `ITCH_DESCRIPTION_v3.html`，成就数显示 11。
-- [ ] Devlog 已发布（发布日期 / 链接待填）：<https://cest.itch.io/tincan>。
-- [ ] GitHub Release `v47.0.0` 已创建（发布时间待填）：<https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v47.0.0>。
-- [ ] GitHub Pages 线上入口哈希与本地一致（`77F1F78F…E6FE` / 935,186 字节；核验时间待填）。
-- [ ] 线上真实浏览器冒烟通过（`?auto=1&gl=1&wave=1&seed=43&lang=en`，ver=v47.0.0，无异常）。
+- [x] itch HTML5 包已上传并页内试玩通过（2026-12-30 06:59–07:05，Run game→v47 标题界面可见 HEAT 未解锁 chip；上传标记经刷新确认）：`tincan-html5-v47.0.0.zip`（975,395 字节，SHA-256 `CDAB49059938D4FD8F6930B09645359C450929EC56FFE3F0C91AB007734B4911`）。
+- [x] itch 离线包已上传（2026-12-30 06:59，Win/Linux/macOS 已勾）：`TINCAN-v47.0.0.zip`（1,006,478 字节，SHA-256 `DEB20B0FA9094B34A7D3B5C7B4E833C984391D91C15D2D7F93526845EC4A3244`）。
+- [x] 页面描述已更新为 `ITCH_DESCRIPTION_v3.html`（16,784 字符，含 New in v47.0.0；成就 11），安装说明同步 v47.0.0。
+- [x] Devlog 已发布（2026-12-30 07:0x）：<https://cest.itch.io/tincan/devlog/1935039/tincan-v4700-is-out-two-themed-bosses-between-wave-events-and-ascension>（匿名 200；itch 无 sticky 未置顶）。
+- [x] GitHub Release `v47.0.0` 已创建（2026-12-30，target `a848e20`）：<https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v47.0.0>（asset digest 与本地一致）。
+- [x] GitHub Pages 线上入口哈希与本地一致（`77F1F78F…E6FE` / 935,186 字节；2026-12-30 06:57 核验，Pages built@a848e20）。
+- [x] 线上真实浏览器冒烟通过（2026-12-30 06:58：`mode=play / wave=1 / ver=v47.0.0 / lang=en / renderGL=true / sw=true / exceptions=0 / consoleErrors=0`；截图 `v47/shared/live-v47-en.png`）。
