@@ -1,5 +1,7 @@
 # TINCAN — itch.io 页面文案包（v46 发布用）
 
+> **已上线（2026-12-30）**：https://cest.itch.io/tincan （免费下载 TINCAN-v46.1.0.zip；最终素材与文案见 v46.1/itch_assets/ITCH_PAGE_FINAL.md）。
+
 > 使用说明（内部）：本文件是 **itch.io 草稿文案**，不是已发布页面。英文为主，末尾附中文速览。
 > 现状（v46.0.0 已发布，2026-12-30）：英文化、每日挑战、成就、战绩、性能修复均已上线（GitHub Release v46.0.0 / Pages / `dist/TINCAN-v46.0.0.zip`）；`[PENDING]` 仅剩 itch.io 账号上传、页面 URL、封面与 GIF 制作等需用户本人完成的事项。
 > 所有事实基于 v44.1.0 公开仓库文档与 v46.0.0 候选代码核对（`README.md`、`docs/GAMEPLAY_zh.md`、`docs/RELEASE_NOTES_v44.1.0.md`、`v46/release/index.html`）；不包含任何评价、销量、媒体引用或未验证数据。
@@ -204,10 +206,10 @@ Terrain, sprites, lighting, tanks, boss, UI and audio are generated at runtime: 
 | Play in browser (GitHub Pages) | https://blueskyfpnd.github.io/TINCAN/ |
 | Source code (GitHub) | https://github.com/BlueSkyFpnd/TINCAN |
 | GitHub release package (v46.0.0) | https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v46.0.0 或仓库 `dist/TINCAN-v46.0.0.zip` |
-| itch.io page | `[PENDING — 由用户本人登录 itch.io 后创建，填入最终 URL]` |
-| Download from itch | `[PENDING — 上传 v46 包后填入]` |
+| itch.io page | https://cest.itch.io/tincan |
+| Download from itch | https://cest.itch.io/tincan （页面内「下载」按钮获取 TINCAN-v46.1.0.zip） |
 
-> 注意：GitHub Pages 已部署 v46.0.0（在线试玩中/英双语）；itch 页面创建后请把本节两个 PENDING 填上即可。
+> 注意：GitHub Pages 已部署 v46.1.0（在线试玩中/英双语）；itch 页面已上线 https://cest.itch.io/tincan （2026-12-30，免费下载 TINCAN-v46.1.0.zip）。
 
 ---
 

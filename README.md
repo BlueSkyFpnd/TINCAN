@@ -8,6 +8,7 @@ TINCAN 是一个以“装一辆自己的坦克、在随机波次里活下去”�
 ## 立即游玩
 
 - **在线试玩（GitHub Pages）**：<https://blueskyfpnd.github.io/TINCAN/>（根 `index.html`，支持中文 / English）。
+- **itch.io 页面**：<https://cest.itch.io/tincan>（可免费下载 TINCAN-v46.1.0.zip，附封面、2 张 GIF 与 9 张截图）。
 - **下载正式包**：`dist/TINCAN-v46.1.0.zip`（字节数与 SHA-256 见 [docs/project/RELEASE_RECORD_v46.1.0.md](docs/project/RELEASE_RECORD_v46.1.0.md) 与 GitHub Release `v46.1.0`）。解压后打开 `index.v46.1.0.html` 即可。
 - **仓库内直接打开**：`index.v46.1.0.html`（与 `index.html` 相同字节；**846,193 字节**，SHA-256 `F0C5FD1AADDC7B4DCAC27BA19EAAA0045A594739FFDA4677031F3DCDEC5CB2FE`）。
 - **本地 HTTP 服务（推荐，支持 PWA/离线缓存）**：
@@ -94,7 +95,7 @@ docs/                             发布文档、玩法说明、限制与回退�
   GAMEPLAY_zh.md                  玩法说明（含 v46 新功能）
   perf/PERF_REPORT_v46.md         60s live 性能尖峰剖析与修复验证
   screenshots/                    中英界面截图
-  ITCH_PAGE.md                    itch.io 页面文案包（草稿，待用户本人上传）
+  ITCH_PAGE.md                    itch.io 页面文案与发布记录（已上线 https://cest.itch.io/tincan）
   project/                        发布记录、路线图、历史 QA/审阅
   qa/                             历史 QA 摘要（v44.1.0）
 README.en.md                      English README

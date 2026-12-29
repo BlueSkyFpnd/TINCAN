@@ -8,6 +8,7 @@ TINCAN is a top-down tank roguelite about "building your own tank and surviving 
 ## Play now
 
 - **Play in your browser (GitHub Pages)**: <https://blueskyfpnd.github.io/TINCAN/> — serves `index.html` (v46.1.0, Chinese + English; switch via Settings → Language).
+- **itch.io page**: <https://cest.itch.io/tincan> — free download of the same v46.1.0 build (plus cover, gameplay GIFs and screenshots).
 - **Download the release package**: [`dist/TINCAN-v46.1.0.zip`](dist/TINCAN-v46.1.0.zip) — size and SHA-256 are recorded in the GitHub Release `v46.1.0` and in `docs/project/RELEASE_RECORD_v46.1.0.md`. Extract and open `index.v46.1.0.html`. The previous package `dist/TINCAN-v44.1.0.zip` (541,510 bytes, SHA-256 `EB446D7A389408E7B1F072DDADCF9EDB181C8EA1D35E0E673DCB5D02A7ADEF42`, 14 entries) is kept for rollback.
 - **Run from the repository**: open `index.html` directly, or serve the repository over HTTP for PWA/offline caching:
 
@@ -111,7 +112,7 @@ The English dictionary is inlined into `index.html` (no extra network asset). It
   - language switch via a real click on the Settings row: immediate, persisted in `localStorage['tincan.lang']`, `document.title` and `<html lang>` updated; switching back to Chinese restores the Chinese UI;
   - Chinese mode title text set identical to the unmodified v46.1.0 candidate; normal mode `?auto=1&gl=1&wave=1&seed=43` enters `play` with zero errors in both Chinese and English, and the default (no stored language) is Chinese.
 - Release-owner steps completed for v46.1.0: `manifest.json` / `sw.js` bumped to v46.1.0 (cache `tincan-v46.1.0`, start URL `./index.html`), `dist/TINCAN-v46.1.0.zip` assembled, GitHub Pages updated, GitHub Release `v46.1.0` published with the zip asset, and `tools/ci-smoke.mjs` expected version / SHA-256 / byte count updated to v46.1.0.
-- Not done (needs the owner's account): uploading the itch.io page (copy is in `docs/ITCH_PAGE.md`; cover art, GIF and the itch page URL remain for the owner to add).
+- The itch.io page is live: https://cest.itch.io/tincan (free download of TINCAN-v46.1.0.zip).
 
 **v44.1.0 (previous public release, 2026-12-20)**
 
