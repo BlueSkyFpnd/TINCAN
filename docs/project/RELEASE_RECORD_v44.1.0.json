@@ -1,0 +1,41 @@
+﻿{
+    "version":  "v44.1.0",
+    "status":  "RELEASED",
+    "releaseDate":  "2026-12-20",
+    "go":  "Lead",
+    "zip":  {
+                "path":  "dist/TINCAN-v44.1.0.zip",
+                "bytes":  541510,
+                "sha256":  "EB446D7A389408E7B1F072DDADCF9EDB181C8EA1D35E0E673DCB5D02A7ADEF42",
+                "entries":  14
+            },
+    "entry":  {
+                  "path":  "index.v44.1.0.html",
+                  "rootCurrent":  "index.v44.html",
+                  "bytes":  790615,
+                  "sha256":  "90D6815AE456EBB670482EDBEEF648FCF331CAF556AF98AAE7DD4419E7A9777F"
+              },
+    "baseV4401":  {
+                      "zip":  "dist/TINCAN-v44.0.1.zip",
+                      "zipSha256":  "B30CD97DF4866D69EB35009077465695AC874F3119F4DB98F32D1E5A9AC27D3F",
+                      "entrySha256":  "92B6A96B75E3AB5D1DD0BD78A8B5D59A6547F3AD53CE4210C390A17F597C7BEF",
+                      "frozen":  true
+                  },
+    "rootManifestSha256":  "6FD9316A2FC169AEB7802214884B14E6D8BCA8C4968DE1DB3796B0099D68E958",
+    "rootSwSha256":  "867935EAC6D231D132B4C0F7C41ACFF42F9881F49A377F3CA39A87450A50E21C",
+    "approvals":  {
+                      "sentryFinal":  "5757E777994D30EF5FB47B3E93F08A7D3B6213CE7F189B4C6034C9CB43AC0792",
+                      "rustArtReview01":  "19B7DDD1DF119DD8C9057872AB37CA839EE39676AB0426D11B195585D07F2521",
+                      "sentryIntegrated":  "47F1B32A58DF9377F4A5B2405F3DED3511B5363BA0F3BD056DC83CB4B8DAF2A1",
+                      "treadWarm":  "CFE6FCA061DFE201B128CFF31A9A40C298966E006FECBE19D6495F737274CC71",
+                      "tread96":  "27BA44D1181AAC7FF66DF0631B21123444A83F0AD1F384A9F3350A0F3F9DC40C"
+                  },
+    "budget":  {
+                   "final":  "hard T0+2240/C0+4 (all-open)",
+                   "commonClaimed":  false,
+                   "observedDeltaCalls":  "-2 (\u003c=+1)",
+                   "observedDeltaTri":  "244..302 (peak 302 \u003c=512 hard)",
+                   "resourcesDelta":  "program+2 / geometry+2 / texture0"
+               },
+    "residualWarn":  "documented in RELEASE_RECORD_v44.1.0.md and package docs; not all independent; no all-green claim"
+}

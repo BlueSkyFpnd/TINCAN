@@ -1,0 +1,100 @@
+{
+  "schema": "tincan-v441-release-evidence-summary-v1",
+  "status": "RELEASED v44.1.0 · release date 2026-12-20 · final zip SHA recorded externally by Lead",
+  "version": "v44.1.0",
+  "base": {
+    "zip": "dist/TINCAN-v44.0.1.zip",
+    "bytes": 545712,
+    "sha256": "B30CD97DF4866D69EB35009077465695AC874F3119F4DB98F32D1E5A9AC27D3F",
+    "entry": "index.v44.0.1.html",
+    "entrySha": "92B6A96B75E3AB5D1DD0BD78A8B5D59A6547F3AD53CE4210C390A17F597C7BEF"
+  },
+  "candidate": {
+    "entry": "index.v44.1.0.html",
+    "bytes": 790615,
+    "sha256": "90D6815AE456EBB670482EDBEEF648FCF331CAF556AF98AAE7DD4419E7A9777F",
+    "integratedSha": "196C6B6400EA5D61109233030105656E2220BA3887A6629744FA763486CF5A6D"
+  },
+  "budget": {
+    "final": "hard T0+2240/C0+4 (all-open)",
+    "commonNotUniversallyClaimed": true,
+    "observedCallDelta": -2,
+    "observedTriRange": [
+      244,
+      302
+    ],
+    "hardTriLimit": 512,
+    "resourceDelta": {
+      "programs": 2,
+      "geometries": 2,
+      "textures": 0
+    }
+  },
+  "evidence": {
+    "sentinelIndependent": {
+      "file": "reports/v441/qa/integrated_v441_v1_independent.md",
+      "bytes": 7476,
+      "sha256": "47F1B32A58DF9377F4A5B2405F3DED3511B5363BA0F3BD056DC83CB4B8DAF2A1",
+      "result": "PASS WITH NOTES hard"
+    },
+    "artIntegration": {
+      "file": "docs/V441_INTEGRATION_ART_REVIEW_01.md",
+      "bytes": 11154,
+      "sha256": "19B7DDD1DF119DD8C9057872AB37CA839EE39676AB0426D11B195585D07F2521",
+      "result": "PASS WITH NOTES candidate-level + STRESS_TREAD96 addendum passed; current includes addendum"
+    },
+    "integrationReport": {
+      "file": "reports/v441/integration/INTEGRATION_v1_REPORT.md",
+      "bytes": 20309,
+      "sha256": "3087E4223DAFBBF242F7A8AF19F2BF01855D6E1CE73EC059018D14653C9935ED"
+    },
+    "warmSupplement": {
+      "file": "reports/v441/qa/tread_warm_pixel/tread_warm_pixel_report.md",
+      "bytes": 8086,
+      "sha256": "CFE6FCA061DFE201B128CFF31A9A40C298966E006FECBE19D6495F737274CC71",
+      "notIndependentRerun": true
+    }
+  },
+  "residuals": [
+    "w12/w17/w27 only all_on",
+    "natural long-run/multi-round first-use/36run not all closed",
+    "historical 1LSB"
+  ],
+  "releaseDate": "2026-12-20",
+  "stressTread96": {
+    "reportBytes": 6957,
+    "reportSha": "27BA44D1181AAC7FF66DF0631B21123444A83F0AD1F384A9F3350A0F3F9DC40C",
+    "rawBytes": 105545,
+    "rawSha": "87DAB9684CF100D3B33E49B8F9CB7FFA3295268723C6FF2BC24BE2B84D7E1976",
+    "status": "worker supplement non-independent; art addendum passed; not in visual_pack_v1",
+    "d96": {
+      "written": 96,
+      "count": 96,
+      "overwritten": 0,
+      "triDrawn": 192
+    },
+    "d100": {
+      "written": 96,
+      "count": 96,
+      "spawned": 100,
+      "overwritten": 4,
+      "triDrawn": 192
+    },
+    "deltaCalls": 1,
+    "deltaTris": 192,
+    "diffGt1": 31419,
+    "bbox": [
+      398,
+      456,
+      1271,
+      499
+    ],
+    "maxDiff": 50
+  },
+  "artIntegration": {
+    "file": "docs/V441_INTEGRATION_ART_REVIEW_01.md",
+    "bytes": 11154,
+    "sha256": "19B7DDD1DF119DD8C9057872AB37CA839EE39676AB0426D11B195585D07F2521",
+    "result": "PASS WITH NOTES candidate-level + stress addendum passed"
+  }
+}

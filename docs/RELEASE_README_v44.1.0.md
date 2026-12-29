@@ -1,0 +1,23 @@
+> 状态：**RELEASED v44.1.0 · 发布日期 2026-12-20**；最终zip SHA由Lead外部发布记录，文档不自含zip hash。
+
+> 状态：**RELEASED v44.1.0 · 发布日期 2026-12-20**；正式发布记录/最终zip SHA见外部发行记录（文档不自含zip hash）。
+
+# TINCAN · 铁罐 — v44.1.0
+
+> 发布正式入口790,615B SHA-256 90D6815AE456EBB670482EDBEEF648FCF331CAF556AF98AAE7DD4419E7A9777F。
+
+## 包含
+muzzle v1短促暖桃热芯；damage F422受损短羽烟；dash FA565 fast冷灰短尘线；tread v1e玩家暖灰褐履带压印；继承v44.0.1稳态3D底/BOSS/地标/onboarding。
+
+## 包结构
+index.v44.1.0.html、manifest.json、sw.js、README.md、README为顶层README.md（不在docs/）；docs/仅RELEASE_NOTES、CHANGELOG、KNOWN_LIMITATIONS、ROLLBACK、ACCEPTANCE v44.1.0共五件、reports/v441/release/EVIDENCE_SUMMARY_v44.1.0.json、icons、vendor。
+
+
+## v44.1.0 事实表
+- 发布正式入口 index.v44.1.0.html：790,615B，SHA-256 90D6815AE456EBB670482EDBEEF648FCF331CAF556AF98AAE7DD4419E7A9777F（=release_v44.1.0_v1，仅title/VER两行异于integrated196C6B64…）。
+- 基线v44.0.1 zip B30CD97D…/入口92B6A96B…；四stretch输入muzzle 3B00E813…、damage F422EE29…、dash FA565971…、tread 65D84120…均CLOSED。
+- **预算最终hard T0+2240/C0+4(all-open)；common T0+1984/C0+3不普遍成立，不作发布主张；低活动受控样本仅观察。** 独立重活动样本Δcall=−2≤+1、Δtri244→302≤512；资源相对基program+2/geometry+2/texture0。
+- 哨兵独立 integrated_v441_v1_independent.md 7,476B 47F1B32A… 整件独立PASS WITH NOTES(hard)；锈笔集成视觉审01 19B7DDD1DF119DD8C9057872AB37CA839EE39676AB0426D11B195585D07F2521 集成视觉PASS WITH NOTES。
+- 继承WARN：muzzle documented（首用min14.7/p50 14.8/p95-max16.3ms余量约0.4ms、program+1）；damage F422 PWS（cb0/base8、eff范围、部分ROI仅目检/协测、历史1LSB）；dash FA565（tb0===0零call、慢行可能不可见、eff .0186–.2711等、资源绝对值按场景）；tread v1e（warm瞬态+1call/+2tri零像素非稳态、焊工直接像素0差协补非独立、启动约+562.8ms单次样本/切档约+100ms、prog+1/geo+1、首可见≈OFF）。
+- 残余：tread96压力帧未纳入visual_pack_v1（已由焊工STRESS_TREAD96协补，非独立）、泥沼/废墟/荒野仅all_on未逐项isolated、自然长局/多轮首用/warm/完整UI/36run/四底混战ROI等交final；旧1LSB保留。当前正式发布版，发布日期2026-12-20。
+
