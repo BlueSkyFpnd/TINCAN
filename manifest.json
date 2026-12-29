@@ -1,7 +1,7 @@
 {
-  "name": "TINCAN · 铁罐 v46.0.0",
+  "name": "TINCAN · 铁罐 v46.1.0",
   "short_name": "TINCAN",
-  "description": "正交3D俯视坦克 Roguelite：v46.0.0（中英双语、每日挑战、成就、战绩）。",
+  "description": "正交3D俯视坦克 Roguelite：v46.1.0（中英双语、每日挑战、成就、战绩；性能优化）。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",

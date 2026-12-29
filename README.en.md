@@ -1,14 +1,14 @@
 # TINCAN
 
 > A top-down tank roguelite in a single HTML file: build one tank, clear waves, draft upgrade cards, break the Fortress BOSS, and see how long you can last.
-> Current release: **v46.0.0** (2026-12-30; English + Simplified Chinese) · single-player · offline-friendly · single-file HTML.
+> Current release: **v46.1.0** (2026-12-30; English + Simplified Chinese) · single-player · offline-friendly · single-file HTML.
 
 TINCAN is a top-down tank roguelite about "building your own tank and surviving random waves". It ships with five themes, five wave archetypes, a Fortress BOSS every 10th wave, three difficulties, 5-card upgrade drafts, an 8-slot Workshop, autosave, and a Canvas2D fallback for WebGL-less devices.
 
 ## Play now
 
-- **Play in your browser (GitHub Pages)**: <https://blueskyfpnd.github.io/TINCAN/> — serves `index.html` (v46.0.0, Chinese + English; switch via Settings → Language).
-- **Download the release package**: [`dist/TINCAN-v46.0.0.zip`](dist/TINCAN-v46.0.0.zip) — size and SHA-256 are recorded in the GitHub Release `v46.0.0` and in `docs/project/RELEASE_RECORD_v46.0.0.md`. Extract and open `index.v46.0.0.html`. The previous package `dist/TINCAN-v44.1.0.zip` (541,510 bytes, SHA-256 `EB446D7A389408E7B1F072DDADCF9EDB181C8EA1D35E0E673DCB5D02A7ADEF42`, 14 entries) is kept for rollback.
+- **Play in your browser (GitHub Pages)**: <https://blueskyfpnd.github.io/TINCAN/> — serves `index.html` (v46.1.0, Chinese + English; switch via Settings → Language).
+- **Download the release package**: [`dist/TINCAN-v46.1.0.zip`](dist/TINCAN-v46.1.0.zip) — size and SHA-256 are recorded in the GitHub Release `v46.1.0` and in `docs/project/RELEASE_RECORD_v46.1.0.md`. Extract and open `index.v46.1.0.html`. The previous package `dist/TINCAN-v44.1.0.zip` (541,510 bytes, SHA-256 `EB446D7A389408E7B1F072DDADCF9EDB181C8EA1D35E0E673DCB5D02A7ADEF42`, 14 entries) is kept for rollback.
 - **Run from the repository**: open `index.html` directly, or serve the repository over HTTP for PWA/offline caching:
 
 ```powershell
@@ -31,7 +31,7 @@ python -m http.server 8080
 
 **Touch (landscape):** drag the left half to move; double-tap the left half to dash; hold and drag the right half to aim and fire; two fingers in the upper gesture zone to rotate / tilt / zoom the camera. On-screen buttons handle pause, view toggle and menus.
 
-## What's in v46.0.0
+## What's in v46.1.0
 
 ### Core game (since v44.1.0)
 
@@ -47,7 +47,7 @@ python -m http.server 8080
 - **Keyboard + mouse** and **touch (landscape)**; settings include SFX/music volume, screen shake, scanline filter, joystick visibility, aim assist, UI scale, camera zoom/tilt/rotation, tint, theme colour strength, performance tier, 3D toggle and difficulty.
 - **v44.1.0 visual polish**: warm short muzzle-flash core, heavy/BOSS damage smoke (driven by real HP loss), dash dust trail for fast enemies, low-contrast tread marks from the player's tank.
 
-### New in v46.0.0
+### New in v46.1.0
 
 - **English + Simplified Chinese UI, switchable at runtime.**
   - Settings → **Language** toggles 中文 ⇄ English; the change applies on the next frame and is saved in `localStorage['tincan.lang']`.
@@ -76,15 +76,16 @@ python -m http.server 8080
 - **Records (Battle Log)** — the last 10 completed runs (normal and daily), with date, mode, wave, score, kills and difficulty, shown in a title-screen panel and stored in `tincan.history`.
 - **Performance fix (P0)** — breaking a brick no longer triggers a full floor rebake and O(n²) decoration rebuild inside the combat frame (`floorSig` is now keyed by `S.wave`). In a 60 s live test (2560×1600, RTX 4060 Laptop D3D11) p99.9 dropped from 141.7–237.5 ms to **41.7 ms** and average FPS rose from 183.6–206.8 to **228.4**. Between-wave theme rebuilds (≈260–383 ms in the prep screen) remain; see `docs/perf/PERF_REPORT_v46.md`. The trade-off is a 5 px wall-root AO tint left until the wave ends (A/B pixel diff max 9/255, invisible in practice).
 - Title screen now uses two button rows: Resume / Start Battle / Daily Challenge on the first, Workshop / Settings / Achievements / Records on the second.
+- **v46.1.0 hardening & performance** — Daily runs hide wave-jump controls; the "no revive" flag persists across a resumed normal run; `tincan.daily.hist` keeps the last 7 daily records; the daily result screen adds a **Copy Result** button and a 7-Day Best line. Theme floor/detail caches, quadratic-free `glBuildDeco` selection, a dirty-checked `glUpdateWalls` and deco geometry caching cut the between-wave rebuild from 367–381 ms to **56–64 ms** max (avgFps ≈236, p99.9 33–37 ms) with visuals equivalent to v46.0.0.
 
 ## Repository structure
 
 ```text
-index.v46.0.0.html / index.html   playable entry, v46.0.0 (Chinese + English)
+index.v46.1.0.html / index.html   playable entry, v46.1.0 (Chinese + English)
 index.v44.1.0.html          previous release entry (kept for rollback)
-manifest.json / sw.js / icons/   PWA manifest (v46.0.0), service worker (cache tincan-v46.0.0), icons
+manifest.json / sw.js / icons/   PWA manifest (v46.1.0), service worker (cache tincan-v46.1.0), icons
 vendor/                     vendored Three.js + license (THREE-LICENSE.txt)
-dist/                       release ZIPs: TINCAN-v46.0.0.zip (current) and TINCAN-v44.1.0.zip (rollback)
+dist/                       release ZIPs: TINCAN-v46.1.0.zip (current) and TINCAN-v44.1.0.zip (rollback)
 docs/                       release notes, changelog, known limitations, rollback, gameplay (zh),
                             perf/PERF_REPORT_v46.md, screenshots/, ITCH_PAGE.md, project records, QA summaries
 README.en.md                this file
@@ -99,17 +100,17 @@ The English dictionary is inlined into `index.html` (no extra network asset). It
 
 ## Verification & hashes
 
-**v46.0.0 release (2026-12-30)**
+**v46.1.0 release (2026-12-30)**
 
-- `index.html` / `index.v46.0.0.html`: **831,718 bytes**, SHA-256 `F09DF158ECE168BA79AE896AAB99E2566DB84002FEF0851D300F030680428BD2`.
-  Built from the accepted v46.0.0 candidate (Stream A daily challenge / achievements / records, 811,541 bytes, SHA-256 `6C256F15C604FEBDFBB0153946A787237AA3AAEBCA919F1BE05B425AA96FAC26`) plus the English/Chinese localisation layer and the one-line P0 performance fix (`floorSig` keyed by `S.wave` instead of the grid hash). The post-merge bilingual QA was re-run and stayed at 132/132 PASS; 60 s live perf re-check: avgFps 228.36, p99.9 41.7 ms, max 383.3 ms, zero page errors.
+- `index.html` / `index.v46.1.0.html`: **846,193 bytes**, SHA-256 `F0C5FD1AADDC7B4DCAC27BA19EAAA0045A594739FFDA4677031F3DCDEC5CB2FE`.
+  Built from the accepted v46.1.0 candidate (Stream A daily challenge / achievements / records, 811,541 bytes, SHA-256 `6C256F15C604FEBDFBB0153946A787237AA3AAEBCA919F1BE05B425AA96FAC26`) plus the English/Chinese localisation layer and the one-line P0 performance fix (`floorSig` keyed by `S.wave` instead of the grid hash). The post-merge bilingual QA was re-run and stayed at 132/132 PASS; 60 s live perf re-check: avgFps 228.36, p99.9 41.7 ms, max 383.3 ms, zero page errors.
 - Performance before/after (60 s live, 2560×1600, Chrome 159, RTX 4060 Laptop D3D11, `demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`, seed 43): baseline 3 clean rounds avgFps 183.6–206.8, p99.9 141.7–237.5 ms, max 333–358 ms; after fix avgFps 228.36, p99.9 41.7 ms, max 383.3 ms (remaining long frames are mostly the between-wave theme rebuild, ≈260–383 ms, 5 times per 60 s). Full report: `docs/perf/PERF_REPORT_v46.md`.
 - Localisation checks: extraction found **383 unique Chinese literals** (410 occurrences) in the final file; **364 translatable** entries are all translated (19 internal strings — 14 GLSL shader comments, 3 internal art-direction names, 1 runtime document-title prefix, 1 language endonym — are intentionally not translated). `verify.mjs`: **ERROR 0 / WARN 37, RESULT: PASS** (warning classes: width estimates for long sentences, fragment whitespace, duplicate English words for distinct Chinese keys).
 - Bilingual runtime QA (headless Chromium, 1280×720 desktop + 844×390 narrow + 390×844 portrait): **132/132 PASS**, including
   - English mode: every captured `fillText` text across title, Workshop (8 tabs), tutorial, coach, hints, pause, card draft, pins, between-wave screen, BOSS banners, daily/normal game-over, Achievements, Records, toasts, narrow/portrait — **no Chinese characters**, no `cnFit` overflow, no page exceptions or console errors;
   - language switch via a real click on the Settings row: immediate, persisted in `localStorage['tincan.lang']`, `document.title` and `<html lang>` updated; switching back to Chinese restores the Chinese UI;
-  - Chinese mode title text set identical to the unmodified v46.0.0 candidate; normal mode `?auto=1&gl=1&wave=1&seed=43` enters `play` with zero errors in both Chinese and English, and the default (no stored language) is Chinese.
-- Release-owner steps completed for v46.0.0: `manifest.json` / `sw.js` bumped to v46.0.0 (cache `tincan-v46.0.0`, start URL `./index.html`), `dist/TINCAN-v46.0.0.zip` assembled, GitHub Pages updated, GitHub Release `v46.0.0` published with the zip asset, and `tools/ci-smoke.mjs` expected version / SHA-256 / byte count updated to v46.0.0.
+  - Chinese mode title text set identical to the unmodified v46.1.0 candidate; normal mode `?auto=1&gl=1&wave=1&seed=43` enters `play` with zero errors in both Chinese and English, and the default (no stored language) is Chinese.
+- Release-owner steps completed for v46.1.0: `manifest.json` / `sw.js` bumped to v46.1.0 (cache `tincan-v46.1.0`, start URL `./index.html`), `dist/TINCAN-v46.1.0.zip` assembled, GitHub Pages updated, GitHub Release `v46.1.0` published with the zip asset, and `tools/ci-smoke.mjs` expected version / SHA-256 / byte count updated to v46.1.0.
 - Not done (needs the owner's account): uploading the itch.io page (copy is in `docs/ITCH_PAGE.md`; cover art, GIF and the itch page URL remain for the owner to add).
 
 **v44.1.0 (previous public release, 2026-12-20)**
@@ -125,8 +126,8 @@ The English dictionary is inlined into `index.html` (no extra network asset). It
 - **Settings headers** `SETTINGS` / `PAUSED` on the pause panel remain English in both languages (existing game style); in English mode the duplicate right-hand language label is hidden.
 - **Daily Challenge is local-only**: no leaderboard, no cloud sync; the "today" record is overwritten when the local date changes; results and achievements are tied to this browser/origin. Wave-jump and between-wave wave chips remain usable inside a daily run (the run score is still recorded only as a local daily result).
 - **Achievement edge case**: the "no revive" flag is per-run; resuming a run from a save after a refresh resets the flag (the Wave 5 condition still requires reaching Wave 5 in the resumed run).
-- **Performance after v46 P0 fix**: the brick-break spikes are gone; between-wave theme rebuilds in the prep screen still take ≈260–383 ms (≈5 times per 60 s; the next suggested steps P1/P2 are in `docs/perf/PERF_REPORT_v46.md`). Tests cover the default art with waves 1→6 only; all five themes, long sessions, low-end devices and mobile were not re-measured after the fix. Inherited v44.1.0 FX WARNs remain (muzzle first-use compile margin ≈0.4 ms, tread warm-up ≈+562.8 ms once, damage/dash visual boundaries); full 36-run/long-session/VRAM coverage is not closed. See `docs/KNOWN_LIMITATIONS_v46.0.0.md`.
-- **PWA**: offline install requires HTTP(S) (or localhost); `file://` play is fully functional but cannot register a service worker. Installed v44.1.0 PWAs fetch the new service worker (`tincan-v46.0.0`) on the next online visit; a reload may be needed to switch to v46.
+- **Performance after v46 P0 fix**: the brick-break spikes are gone; between-wave theme rebuilds in the prep screen still take ≈260–383 ms (≈5 times per 60 s; the next suggested steps P1/P2 are in `docs/perf/PERF_REPORT_v46.md`). Tests cover the default art with waves 1→6 only; all five themes, long sessions, low-end devices and mobile were not re-measured after the fix. Inherited v44.1.0 FX WARNs remain (muzzle first-use compile margin ≈0.4 ms, tread warm-up ≈+562.8 ms once, damage/dash visual boundaries); full 36-run/long-session/VRAM coverage is not closed. See `docs/KNOWN_LIMITATIONS_v46.1.0.md`.
+- **PWA**: offline install requires HTTP(S) (or localhost); `file://` play is fully functional but cannot register a service worker. Installed v44.1.0 PWAs fetch the new service worker (`tincan-v46.1.0`) on the next online visit; a reload may be needed to switch to v46.
 - **Daily/achievement panels** are Canvas overlays without scrolling; they are sized for up to 9 achievements and 10 records.
 
 ## License

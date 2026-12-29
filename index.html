@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="TINCAN"/>
-<title>TINCAN · 铁罐 v46.0.0</title>
+<title>TINCAN · 铁罐 v46.1.0</title>
 <style>
   html,body{margin:0;height:100%;background:#08070c;overflow:hidden;touch-action:none;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -40,7 +40,7 @@ let ctx = cv.getContext('2d', { alpha:true });
 const T = 30;                       // 瓦片边长（逻辑单位）
 const GH_MIN = 14, GH_MAX = 21;     // 纵向行数允许范围
 let W = 960, H = 540, GW = 32, GH = 18;   // 世界尺寸随屏幕比例变化
-const VER = 'v46.0.0';
+const VER = 'v46.1.0';
 /* ===== i18n (v46 线路 B): 运行时语言切换 + 内联英文词典 ===== */
 function i18nBootLang(){
   const q = (function(){ try{ return new URLSearchParams(location.search).get('lang'); }catch(e){ return null; } })();
@@ -412,7 +412,12 @@ const EN = {
   "狙击车开火前会显示蓄力瞄准线；看到后横移或冲刺躲避。": "Snipers show a charge-up aim line before firing. Strafe or dash out of it.",
   "重装装甲": "Heavy Armor",
   "重装车正面减伤 65%；绕到侧面或后方攻击更有效。": "Heavy tanks take 65% less damage from the front. Flank them or hit from behind.",
-  "语言": "Language"
+  "语言": "Language",
+  "近 7 日最佳 {n}": "7-Day Best {n}",
+  "复制成绩": "Copy Result",
+  "已复制成绩文案": "Result copied",
+  "复制失败，请手动记录分数": "Copy failed — please note your score manually",
+  "TINCAN 每日挑战 {date} · 第 {wave} 波 · 得分 {score} · 今日最佳 {best} · {url}": "TINCAN Daily Challenge {date} · Wave {wave} · Score {score} · Best {best} · {url}"
 };
 function tr(s){
   if (LANG !== 'en' || typeof s !== 'string') return s;
@@ -573,6 +578,7 @@ function remapGrid(oldGrid, oldGW, oldGH){
   }
   for(let x=0;x<GW;x++){ grid[x]=STEEL; grid[(GH-1)*GW+x]=STEEL; }
   for(let y=0;y<GH;y++){ grid[y*GW]=STEEL; grid[y*GW+GW-1]=STEEL; }
+  mapVer++;   /* v46.1 perf P2：重映射后通知 glUpdateWalls 重建 */
   return { sx:(nx0-ox)*T, sy:(ny0-oy)*T };
 }
 function clearSafeZone(r){
@@ -642,6 +648,7 @@ function fit(){
     GW = gw; GH = gh;
     W = GW*T; H = GH*T;
     grid  = new Uint8Array(GW*GH);
+    mapVer++;   /* v46.1 perf P2：世界尺寸变化后通知 glUpdateWalls 重建 */
     shade = new Float32Array(GW*4*GH*4);
     for(let i=0;i<shade.length;i++) shade[i] = grnd();
     onWorldResized(oldGrid, oldGW, oldGH);
@@ -1065,9 +1072,10 @@ const SFX = {
 let grid = new Uint8Array(GW*GH);
 const BRICK=1, STEEL=2, GRASS=3, WATER=4;
 let flowDirty = true, flowT = 0, flowDist = null, flowDirX = null, flowDirY = null;
+let mapVer = 0;   /* v46.1 perf P2：网格变更计数（setTile / remapGrid / fit / newGrid 递增），供 glUpdateWalls 脏检查 */
 const FLOW_DIRS = [[1,0,10],[-1,0,10],[0,1,10],[0,-1,10],[1,1,14],[1,-1,14],[-1,1,14],[-1,-1,14]];
 function setTile(gx,gy,v){
-  if(gx>=0&&gy>=0&&gx<GW&&gy<GH && grid[gy*GW+gx]!==v){ grid[gy*GW+gx]=v; flowDirty=true; }
+  if(gx>=0&&gy>=0&&gx<GW&&gy<GH && grid[gy*GW+gx]!==v){ grid[gy*GW+gx]=v; flowDirty=true; mapVer++; }
 }
 function tileIdx(gx,gy){ if(gx<0||gy<0||gx>=GW||gy>=GH) return STEEL; return grid[gy*GW+gx]; }
 function tileAt(x,y){ return tileIdx((x/T)|0, (y/T)|0); }
@@ -1075,6 +1083,7 @@ function solidTile(gx,gy){ const t=tileIdx(gx,gy); return t===BRICK||t===STEEL; 
 
 function newGrid(){
   grid.fill(0);
+  mapVer++;
   for(let x=0;x<GW;x++){ setTile(x,0,STEEL); setTile(x,GH-1,STEEL); }
   for(let y=0;y<GH;y++){ setTile(0,y,STEEL); setTile(GW-1,y,STEEL); }
 }
@@ -1947,8 +1956,10 @@ cv.addEventListener('pointerdown', e=>{
   if(S.mode==='between'){ clickBetween(p); return; }
   if(S.mode==='over'){
     if(S.isDaily){
-      if(inRect(p, overBtn(0))){ SFX.pick(); startGame(1, true); return; }       // v46：重开今日挑战
-      if(inRect(p, overBtn(1))){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
+      const OL = v46OverDailyLayout();     // v46.1：每日结算三按钮（重开今日挑战 / 复制成绩 / 返回标题）
+      if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true); return; }
+      if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }               // 仅复制文案：不改 mode / 波次 / 分数
+      if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
       return;
     }
     if(inRect(p, overBtn(0))){ retryWave(true); return; }
@@ -3278,12 +3289,14 @@ function retryWave(resetLives){
 }
 
 function jumpTo(n){
+  if(S.isDaily) return false;        // v46.1：每日挑战禁止跳波（点击 / 芯片 / 任何调用路径都不改波次）
   n = Math.max(1, Math.min(99, n|0));
   bullets=[]; enemies=[]; parts=[]; pops=[]; cards=[]; spawnQ=[];
   P.hp = P.maxhp; P.inv = 2.6; P.flash = 0; P.vx=0; P.vy=0;
   S.wave = n - 1;
   S.banner = 'WAVE ' + n; S.bannerT = 1.2;
   nextWave();
+  return true;
 }
 
 /* ---------- 断点续玩存档（localStorage: tincan.run） ---------- */
@@ -3324,7 +3337,8 @@ function saveRun(){
       tutState:{version:TUT_VERSION, active:!!TUT.active, step:(TUT.active ? TUT.step : TUT_STEP_DONE), replay:false},
       S:{ wave:S.wave, score:S.score, lives:S.lives, sel:S.sel, startWave:S.startWave, theme:S.theme,
           waveType:S.waveType, kills:S.kills, noKillT:S.noKillT, stall:S.stall, waveT:S.waveT,
-          runPicks:S.runPicks, runPickShown:S.runPickShown, combo:S.combo, comboT:S.comboT },
+          runPicks:S.runPicks, runPickShown:S.runPickShown, combo:S.combo, comboT:S.comboT,
+          usedRevive:!!S._usedRevive },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）
       P:Object.assign({}, P),
       taken:Object.assign({}, taken),
       enemies: JSON.parse(JSON.stringify(enemies)),
@@ -3347,6 +3361,7 @@ function restoreRun(){
     for(const k of ['wave','score','lives','sel','startWave','theme','waveType','kills','noKillT','stall','waveT','runPicks','runPickShown','combo','comboT']){
       if(k in s0) S[k] = s0[k];
     }
+    S._usedRevive = !!s0.usedRevive;   // v46.1：恢复复活标记（旧档无 usedRevive 字段 → false）
     if(d.P){
       for(const k in d.P){
         if(Object.prototype.hasOwnProperty.call(P, k)) P[k] = d.P[k];
@@ -5843,7 +5858,8 @@ function betweenLayout(){
   ].map((b,i)=>({ id:b.id, label:b.label, main:!!b.main, x: x+i*(bw+16), y: by, w:bw, h:bh }));
   const cw = Math.max(48, Math.min(92, Math.floor((w-(WAVES_TO.length-1)*12)/WAVES_TO.length)));
   const total = WAVES_TO.length*cw + (WAVES_TO.length-1)*12;
-  const chips = WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 }));
+  // v46.1：每日挑战不生成波次芯片（隐藏 + 不可点）；普通模式不变
+  const chips = S.isDaily ? [] : WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 }));
   return {w:w, x:x, btns:btns, chips:chips};
 }
 
@@ -5874,7 +5890,7 @@ function drawBetween(){
     txt(st[i][1], cxi+colW-10, cyi, 18, '#ffd79a', 'right');
   }
 
-  cn('前往', W/2, Math.round(H*0.605), 15, 'rgba(255,200,150,0.7)', 'center');
+  if(L.chips.length) cn('前往', W/2, Math.round(H*0.605), 15, 'rgba(255,200,150,0.7)', 'center');   // v46.1：每日局无芯片，标签一并隐藏
   for(const c of L.chips){
     const hv = inRect(mouse,c) && !touchMode;
     const cur = (c.n === S.wave);
@@ -5897,7 +5913,7 @@ function clickBetween(p){
     else { v46ExitDaily(); v46Panel=null; S.mode='title'; }
     return;
   }
-  for(const c of L.chips){
+  if(!S.isDaily) for(const c of L.chips){       // v46.1：每日挑战不可用芯片改波次（jumpTo 内亦有兜底）
     if(!inRect(p,c)) continue;
     SFX.pick();
     jumpTo(c.n);
@@ -6129,7 +6145,13 @@ const V46_TXT = {
   overDailyBtn1: '重开今日挑战',
   overDailyBtn2: '返回标题',
   overDailyHint: '每日挑战每天 0 点刷新 · 固定普通难度',
-  toastPrefix: '成就解锁 · '
+  toastPrefix: '成就解锁 · ',
+  /* v46.1 加固包新增文案（英文见内联 EN 词典同名键） */
+  overDailyWeek: '近 7 日最佳 {n}',
+  copyBtn: '复制成绩',
+  copyOk: '已复制成绩文案',
+  copyFail: '复制失败，请手动记录分数',
+  copyShare: 'TINCAN 每日挑战 {date} · 第 {wave} 波 · 得分 {score} · 今日最佳 {best} · {url}'
 };
 const V46_ACH = [
   { id:'first_clear',      name:'首战告捷', desc:'首次清空一整波敌人' },
@@ -6146,6 +6168,9 @@ const V46_DAILY_KEY = 'tincan.daily';
 const V46_ACH_KEY = 'tincan.ach';
 const V46_HIST_KEY = 'tincan.history';
 const V46_HIST_MAX = 10;
+const V46_DAILY_HIST_KEY = 'tincan.daily.hist';   // v46.1：每日挑战往期记录（最多 7 天）
+const V46_DAILY_HIST_MAX = 7;
+const V46_SITE_URL = 'https://blueskyfpnd.github.io/TINCAN/';
 let v46Panel = null;             // 'ach' | 'hist' | null（标题界面上的浮层面板）
 let v46PanelOverflow = false;    // 绘制自检：列表是否溢出面板（QA 用）
 let v46DateOverride = '';        // 测试注入用 YYYYMMDD；空串 = 真实本地日期
@@ -6166,17 +6191,50 @@ function v46TimeStr(ts){
   return v46Pad2(d.getMonth()+1) + '-' + v46Pad2(d.getDate()) + ' ' + v46Pad2(d.getHours()) + ':' + v46Pad2(d.getMinutes());
 }
 
-/* ---------- 每日挑战存档 tincan.daily：{date:'YYYYMMDD', best, runs, lastScore} ---------- */
+/* ---------- 每日挑战存档 tincan.daily：{date:'YYYYMMDD', best, runs, lastScore}
+   v46.1：跨日时先把旧记录归档进 tincan.daily.hist（最多 7 条），再重置今日 ---------- */
+function v46DailyHistLoad(){
+  let a = null;
+  try{ a = JSON.parse(load(V46_DAILY_HIST_KEY) || 'null'); }catch(e){ a = null; }
+  if(!Array.isArray(a)) return [];                     // v46.0.0 旧档无此键 → 按空数组处理
+  const out = [];
+  for(const x of a){
+    if(!x || typeof x !== 'object' || typeof x.date !== 'string' || !/^\d{8}$/.test(x.date)) continue;
+    out.push({ date: x.date, best: parseInt(x.best, 10) || 0, runs: parseInt(x.runs, 10) || 0, lastScore: parseInt(x.lastScore, 10) || 0 });
+  }
+  return out.slice(-V46_DAILY_HIST_MAX);
+}
+function v46DailyHistSave(a){ store(V46_DAILY_HIST_KEY, JSON.stringify(a.slice(-V46_DAILY_HIST_MAX))); }
+function v46DailyArchive(d){
+  // 把旧的一天写入历史：runs>0 或 best>0 才记；同日去重（新值覆盖）；按日期升序、只留最近 7 条
+  const runs = parseInt(d && d.runs, 10) || 0, best = parseInt(d && d.best, 10) || 0;
+  let hist = v46DailyHistLoad().filter(function(x){ return x.date !== d.date; });
+  if(runs > 0 || best > 0){
+    hist.push({ date: d.date, best: best, runs: runs, lastScore: parseInt(d.lastScore, 10) || 0 });
+    hist.sort(function(x, y){ return x.date < y.date ? -1 : (x.date > y.date ? 1 : 0); });
+    hist = hist.slice(-V46_DAILY_HIST_MAX);
+  }
+  v46DailyHistSave(hist);
+  return hist;
+}
+function v46DailyWeekBest(db){
+  // 近 7 日最佳 = 今日最佳 ∪ 历史 7 天里的 best
+  let b = (db && db.best) || 0;
+  for(const h of v46DailyHistLoad()) if((h.best | 0) > b) b = h.best | 0;
+  return b;
+}
 function v46DailyLoad(){
   const today = v46DateStr();
   let d = null;
   try{ d = JSON.parse(load(V46_DAILY_KEY) || 'null'); }catch(e){ d = null; }
   const ok = !!(d && typeof d === 'object' && d.date === today);
-  const out = { date: today,
-                best: ok ? (parseInt(d.best, 10) || 0) : 0,
-                runs: ok ? (parseInt(d.runs, 10) || 0) : 0,
-                lastScore: ok ? (parseInt(d.lastScore, 10) || 0) : 0 };
-  if(!ok) store(V46_DAILY_KEY, JSON.stringify(out));   // 跨日：旧日期数据不沿用为今日最佳，自动重置为今日空档
+  if(ok){
+    return { date: today, best: parseInt(d.best, 10) || 0, runs: parseInt(d.runs, 10) || 0, lastScore: parseInt(d.lastScore, 10) || 0 };
+  }
+  // 跨日：旧日期数据不沿用为今日最佳 —— 先归档旧的一天（有合法 date 且与今日不同），再重置今日空档
+  if(d && typeof d === 'object' && typeof d.date === 'string' && d.date !== today) v46DailyArchive(d);
+  const out = { date: today, best: 0, runs: 0, lastScore: 0 };
+  store(V46_DAILY_KEY, JSON.stringify(out));
   return out;
 }
 function v46DailySave(d){
@@ -6272,6 +6330,58 @@ function v46ExitDaily(){
   S.isDaily = false;
   if(typeof S._dailyPrevDiff === 'number'){ OPT.diff = S._dailyPrevDiff; S._dailyPrevDiff = null; }
   grndRestore();
+}
+
+/* ---------- v46.1：每日结算布局（重开今日挑战 / 复制成绩 / 返回标题 三按钮，不挤压提示行） ---------- */
+function v46OverDailyLayout(){
+  const w = Math.min(340, W - 120);
+  const h = clamp(Math.round(H * 0.088), 30, 56);
+  const gap = Math.round(H * 0.014);
+  const y0 = Math.round(H * 0.578);
+  const x = (W - w) / 2;
+  const mk = function(i, key){ return { key:key, x:x, y: y0 + i * (h + gap), w:w, h:h }; };
+  return { reset: mk(0, 'reset'), copy: mk(1, 'copy'), home: mk(2, 'home'),
+           titleY: Math.round(H * 0.33), scoreY: Math.round(H * 0.452), divY: Math.round(H * 0.472),
+           tagY: Math.round(H * 0.512), newY: Math.round(H * 0.545),
+           hintY: Math.min(H - 8, y0 + 3 * h + 2 * gap + Math.round(H * 0.05)) };
+}
+/* v46.1：复制成绩文案（中/英走 tr 词典；占位符 {date}{wave}{score}{best}{url}） */
+function v46ShareText(){
+  const db = v46DailyLoad();
+  return tr(V46_TXT.copyShare)
+    .replace('{date}', String(S.dailyDate || v46DateStr()))
+    .replace('{wave}', String(S.wave | 0))
+    .replace('{score}', String(S.score | 0))
+    .replace('{best}', String(db.best | 0))
+    .replace('{url}', V46_SITE_URL);
+}
+/* v46.1：旧式复制兜底 —— 隐藏 textarea + execCommand('copy')（clipboard API 不可用/被拒时） */
+function v46LegacyCopy(text){
+  let ta = null;
+  try{
+    ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    const ok = document.execCommand('copy');
+    return !!ok;
+  }catch(e){ return false; }
+  finally{ if(ta && ta.parentNode) ta.parentNode.removeChild(ta); }
+}
+/* v46.1：复制成绩 —— navigator.clipboard.writeText 优先，失败走 execCommand 兜底，最终失败弹提示 */
+function v46CopyResult(){
+  const text = v46ShareText();
+  const done = function(ok){ v46Toast(ok ? tr(V46_TXT.copyOk) : tr(V46_TXT.copyFail)); };
+  try{
+    if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(v46LegacyCopy(text)); });
+      return;
+    }
+  }catch(e){}
+  done(v46LegacyCopy(text));
 }
 
 /* ---------- 标题：每日挑战按钮（主按钮 + 今日最佳小字） ---------- */
@@ -6421,6 +6531,9 @@ window.__v46 = {
   setDate: function(s){ v46DateOverride = (typeof s === 'string' && /^\d{8}$/.test(s)) ? s : ''; return v46DateStr(); },
   seed: function(){ return v46DateSeed(); },
   daily: function(){ return v46DailyLoad(); },
+  dailyHist: function(){ return v46DailyHistLoad(); },
+  dailyWeekBest: function(){ return v46DailyWeekBest(v46DailyLoad()); },
+  shareText: function(){ return v46ShareText(); },
   ach: function(){ return v46AchLoad(); },
   hist: function(){ return v46HistLoad(); },
   state: function(){ return { mode:S.mode, wave:S.wave, score:S.score, kills:S.kills, best:S.best, isDaily:!!S.isDaily,
@@ -6546,29 +6659,45 @@ function overBtn(i){
 function drawOver(){
   const T = ART.tok;
   ctx.fillStyle='rgba(10,13,16,0.86)'; ctx.fillRect(0,0,W,H);
+  if(S.isDaily){
+    // v46.1：每日结算 —— 三按钮（重开今日挑战 / 复制成绩 / 返回标题）+ 今日最佳 + 近 7 日最佳
+    const L = v46OverDailyLayout();
+    const db = v46DailyLoad();
+    txt('GAME OVER', W/2, L.titleY, 62, T.danger || '#FF5A5F', 'center');
+    txt(String(S.score), W/2, L.scoreY, 40, T.primaryHi || '#FFDFA8', 'center');
+    ctx.save(); ctx.strokeStyle='rgba(58,74,82,0.9)'; ctx.lineWidth=1; ctx.setLineDash([8,6]);
+    ctx.beginPath(); ctx.moveTo(W/2-140, L.divY); ctx.lineTo(W/2+140, L.divY); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+    cnFit(tr(V46_TXT.overDailyTag) + '  ·  ' + v46Fmt(V46_TXT.overDailyBest, db.best) + '  ·  ' + v46Fmt(V46_TXT.overDailyWeek, v46DailyWeekBest(db)), W/2, L.tagY, 18, T.accent || '#74CFC6', 'center', W-60, 'bold');
+    if(S._newBest){
+      cnFit(V46_TXT.overDailyNew, W/2, L.newY, 15, T.accent || '#74CFC6', 'center', W-80, 'bold');
+      ctx.fillStyle = T.accent || '#74CFC6'; ctx.fillRect(W/2 - 26, L.newY + 4, 52, 1);
+    }
+    uiBtn(L.reset, V46_TXT.overDailyBtn1, { main: true,  fs: Math.min(24, Math.round(L.reset.h * 0.42)) });
+    uiBtn(L.copy,  V46_TXT.copyBtn,       { main: false, fs: Math.min(22, Math.round(L.copy.h * 0.42)) });
+    uiBtn(L.home,  V46_TXT.overDailyBtn2, { main: false, fs: Math.min(22, Math.round(L.home.h * 0.42)) });
+    cnFit(V46_TXT.overDailyHint, W/2, L.hintY, 15, 'rgba(167,178,184,0.72)', 'center', W - 40);
+    return;
+  }
+  // —— 以下为普通模式结算，保持原样 ——
   txt('GAME OVER', W/2, Math.round(H*0.37), 62, T.danger || '#FF5A5F', 'center');
   txt(String(S.score), W/2, Math.round(H*0.492), 40, T.primaryHi || '#FFDFA8', 'center');
   // U3：虚线分割线（rgba(58,74,82,0.9)）
   ctx.save(); ctx.strokeStyle='rgba(58,74,82,0.9)'; ctx.lineWidth=1; ctx.setLineDash([8,6]);
   ctx.beginPath(); ctx.moveTo(W/2-140, Math.round(H*0.512)); ctx.lineTo(W/2+140, Math.round(H*0.512)); ctx.stroke();
   ctx.setLineDash([]); ctx.restore();
-  if(S.isDaily){
-    // v46：每日挑战结算可见反馈 —— 标注「每日挑战」与今日最佳
-    cnFit(tr(V46_TXT.overDailyTag) + '  ·  ' + v46Fmt(V46_TXT.overDailyBest, v46DailyLoad().best), W/2, Math.round(H*0.548), 18, T.accent || '#74CFC6', 'center', W-60, 'bold');
-  } else {
-    cnFit(LANG === 'en' ? ('Best ' + S.best + '   ·   Reached wave ' + S.wave) : ('最高 '+S.best+'   ·   撑到第 '+S.wave+' 波'), W/2, Math.round(H*0.548), 18, T.text || '#F0ECE2', 'center', W-60);
-  }
+  cnFit(LANG === 'en' ? ('Best ' + S.best + '   ·   Reached wave ' + S.wave) : ('最高 '+S.best+'   ·   撑到第 '+S.wave+' 波'), W/2, Math.round(H*0.548), 18, T.text || '#F0ECE2', 'center', W-60);
   if(S._newBest){
     // 新纪录：accent 文字 + 1px 下划线（不做循环扫光）
     const ny = Math.round(H*0.578);
-    cnFit(S.isDaily ? V46_TXT.overDailyNew : '新纪录', W/2, ny, 15, T.accent || '#74CFC6', 'center', W-80, 'bold');
+    cnFit('新纪录', W/2, ny, 15, T.accent || '#74CFC6', 'center', W-80, 'bold');
     ctx.fillStyle = T.accent || '#74CFC6'; ctx.fillRect(W/2 - 26, ny + 4, 52, 1);
   }
-  const labels = S.isDaily ? [V46_TXT.overDailyBtn1, V46_TXT.overDailyBtn2] : [LANG === 'en' ? ('Resume  Wave ' + S.wave) : ('继续  第 '+S.wave+' 波'), '返回选关'];
+  const labels = [LANG === 'en' ? ('Resume  Wave ' + S.wave) : ('继续  第 '+S.wave+' 波'), '返回选关'];
   for(let i=0;i<2;i++){
     uiBtn(overBtn(i), labels[i], { main: i===0, fs: 24 });
   }
-  cn(S.isDaily ? V46_TXT.overDailyHint : '继续会保留已获得的升级', W/2, Math.round(H*0.90), 16, 'rgba(167,178,184,0.72)', 'center');
+  cn('继续会保留已获得的升级', W/2, Math.round(H*0.90), 16, 'rgba(167,178,184,0.72)', 'center');
 }
 
 /* ---------- 暂停 / 设置 ---------- */
@@ -6631,6 +6760,7 @@ function pauseLayout(){
     acts = defs.map((a,i)=>({ id:a.id, label:a.label, main:!!a.main,
         x: px+28+i*(bw+16), y: by, w: bw, h: bh }));
   }
+  const showJump = !S.isDaily;              // v46.1：每日挑战暂停菜单不提供跳波（不绘制、不可点）
   const jumpH = compact ? 24 : 30, jGap = 6, jAw = 34, jw = 84;
   const jumpY = by + bh + (compact ? 5 : 9);
   const jnw = Math.min(200, inner - 4*jAw - 5*jGap - jw);
@@ -6643,11 +6773,11 @@ function pauseLayout(){
   jump.u2 = {x:jcx, y:jumpY, w:jAw, h:jumpH};
   jump.go = {x: px+28+inner-jw, y:jumpY, w:jw, h:jumpH};
 
-  const sy0 = jumpY + jumpH + (compact ? 6 : 10);
+  const sy0 = (showJump ? (jumpY + jumpH) : (by + bh)) + (compact ? 6 : 10);   // 每日局隐藏跳转行后设置行上移
   const bottomPad = compact ? 10 : 20;
   const rh = Math.max(compact ? 16 : 21, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内
   const rows = ROWDEF.map((d,i)=>({ def:d, id:d.id, label:d.label, x:px+28, y: sy0+i*rh, w: inner, h: rh }));
-  return {px,py,pw,ph,acts,rows,rh,jump:jump,compact,titleY:py + (compact ? 26 : Math.round(ph*0.10))};
+  return {px,py,pw,ph,acts,rows,rh,jump:jump,compact,showJump:showJump,titleY:py + (compact ? 26 : Math.round(ph*0.10))};
 }
 
 function sliderCtl(r){
@@ -6711,7 +6841,7 @@ function clickPause(p){
     else { paused=false; settingsFromMenu=false; v46ExitDaily(); v46Panel=null; S.mode='title'; }
     SFX.ui(); return;
   }
-  {
+  if(L.showJump){                             // v46.1：每日挑战无跳波入口（jumpTo 内亦有 isDaily 兜底）
     const J = L.jump;
     const map = [[J.d2,-10],[J.d1,-1],[J.u1,1],[J.u2,10]];
     for(const [r,d] of map){
@@ -6767,7 +6897,7 @@ function drawPause(){
     uiBtn(a, a.label, { main: a.main, fs: Math.min(22, Math.round(a.h*0.40)) });
   }
 
-  {
+  if(L.showJump){                             // v46.1：每日挑战暂停菜单隐藏跳波控件；普通模式不变
     const J = L.jump;
     const arrows = [[J.d2,'«'],[J.d1,'‹'],[J.u1,'›'],[J.u2,'»']];
     for(const [r,lab] of arrows){
@@ -8291,10 +8421,15 @@ function surfBuildDetailCanvas(theme){
   return c;
 }
 /* 地面烘焙：主题底色/纹色 + 颗粒噪点 + 墙根接触暗带 + 网格线 + 油渍 */
-function buildArtFloorCanvas(th){
+/* v46.1 perf P2：buildArtFloorCanvas 拆为「主题静态底」buildArtFloorBase + 合成器 buildArtFloorCanvas（见函数后）
+   - 静态底只依赖 W/H/theme/ART_KEY/floorCells（不依赖本波 grid），按主题缓存，每主题只烘焙一次（含 getImageData/putImageData 颗粒）；
+   - 潮痕/墙根 AO/格线仍逐波按当前 grid 重画，绘制顺序与旧版完全一致。 */
+function buildArtFloorBase(th){
   const K = ART_KEY;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
+  /* v46.1 perf P2：静态底每主题只构建一次，用 CPU 后备画布（willReadFrequently）让颗粒 getImageData 不再走 GPU→CPU 同步回读（实测 ~220ms → 数 ms）；
+     该画布只在缓存未命中时构建/读回，后续每波由 buildArtFloorCanvas 用 drawImage 合成本波贴图。像素结果与默认 GPU 画布一致（verify-equiv 逐像素哈希校验）。 */
+  const g = c.getContext('2d', { willReadFrequently: true });
   g.fillStyle = th.base; g.fillRect(0, 0, W, H);
   // v44 P0-03a（面工）：forge 画风的熔炉(1)/荒野(0) 取消整格双色/数码迷彩方块，改连续非对齐低频磨损+主题污渍；其余主题暂走 v43 原路径
   const _surfNew = surfFloorForgeBase(g, th, S.theme | 0);
@@ -8407,7 +8542,32 @@ function buildArtFloorCanvas(th){
       g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 48, 30, 0, 0, TAU); g.fill();
     }
   }
-  // v44 P0-03c：水格外侧地面潮痕/苔/砂沉积（仅 forge 五主题；烘进既有地面贴图）
+  c._surfNew = !!_surfNew;
+  c._v461base = true;
+  return c;
+}
+/* v46.1 perf P2：地面贴图合成器 = 静态底（按主题缓存）+ 本波 grid 相关层（潮痕 / 墙根接触暗带 AO / 格线）。
+   输出与旧版 buildArtFloorCanvas 逐像素一致：drawImage(静态底) 后再依原顺序执行潮痕→AO→格线。 */
+const _floorBaseCache = new Map();
+function buildArtFloorCanvas(th){
+  const K = ART_KEY;
+  // 非 forge 画风（gilded/steel）的静态底会用到 floorCells 斑块（每波由 grnd 重建），把它的内容哈希放进 key；forge 五主题不使用 floorCells
+  let fcH = 0;
+  if(K !== 'forge' && floorCells){
+    for(let i = 0; i < floorCells.length; i++){ const fc = floorCells[i]; fcH = (fcH * 31 + (fc.n ? 1 : 0) + ((fc.x | 0) << 2) + ((fc.y | 0) >> 1)) | 0; }
+  }
+  const key = W + 'x' + H + '|' + (S.theme | 0) + '|' + K + '|' + fcH;
+  let base = _floorBaseCache.get(key);
+  if(!base || base._v461base !== true){
+    base = buildArtFloorBase(th);
+    _floorBaseCache.set(key, base);
+    while(_floorBaseCache.size > 6){ _floorBaseCache.delete(_floorBaseCache.keys().next().value); }
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.drawImage(base, 0, 0);
+  const _surfNew = base._surfNew;
+  // v44 P0-03c：水格外侧地面潮痕/苔/砂沉积（仅 forge 五主题；依赖本波 grid 水格，逐波重画）
   surfPaintWaterTide(g, th, S.theme | 0);
   // 墙根接触暗带（Cheap AO；A 方向 0.20）
   {
@@ -8426,6 +8586,33 @@ function buildArtFloorCanvas(th){
   g.stroke();
   if(_surfNew) g.globalAlpha = 1;
   return c;
+}
+/* v46.1 perf P1/P2：加载阶段一次性预热「其余主题」的地面静态底 + 细节贴图。
+   动机：buildArtFloorBase 每主题首次构建含一次昂贵的 getImageData/CPU 栅格（主题1 首次实测 267–290ms；暖态仅 ~55ms），
+   若不预热，首次切主题（wave5→6，主题0→1）会在战斗/选卡帧内同步支付 300–480ms。
+   这里把每主题一次的构建成本前移到加载阶段；对局中换波/换主题只做本波 AO/潮痕合成 + 纹理上传。像素结果不变（verify-equiv 校验）。
+   仅 forge 画风启用：gilded/steel 的静态底含 floorCells（随波次变化）缓存不命中，预热无意义。 */
+function _prewarmThemeCaches(){
+  const curTh = S.theme | 0;
+  try{
+    GL.floorDetailCache = GL.floorDetailCache || {};
+    for(let t = 0; t < THEMES.length; t++){
+      const key = W + 'x' + H + '|' + t + '|' + ART_KEY + '|0';
+      if(!_floorBaseCache.has(key)){
+        S.theme = t;
+        _floorBaseCache.set(key, buildArtFloorBase(TH(t)));
+      }
+      const dk = t + '|' + ART_KEY;
+      if(!GL.floorDetailCache[dk]){
+        const dt = new THREE.CanvasTexture(buildFloorDetailCanvas(t));
+        dt.wrapS = THREE.RepeatWrapping; dt.wrapT = THREE.RepeatWrapping;
+        dt.magFilter = THREE.LinearFilter; dt.minFilter = THREE.LinearMipmapLinearFilter;
+        dt.anisotropy = 4;
+        GL.floorDetailCache[dk] = dt;
+      }
+    }
+  }catch(e){ /* 预热失败不致命：对局中按原路径惰性构建 */ }
+  finally{ S.theme = curTh; }
 }
 /* 坦克共享磨损贴图（乘在车体/炮塔基色上）：暗斑 + 划痕；强度由 ART.mat.wear 控制 */
 /* 高度画布（灰度）→ 法线贴图（Sobel，平铺） */
@@ -8639,7 +8826,7 @@ function glBuildDeco(theme){
   if(!GL) return;
   if(GL.deco && GL.deco.mesh){
     try{
-      GL.scene.remove(GL.deco.mesh); GL.deco.mesh.geometry.dispose(); GL.deco.mesh.material.dispose();
+      GL.scene.remove(GL.deco.mesh); GL.deco.mesh.material.dispose();   /* v46.1 perf P2：几何体按主题缓存复用（GL.decoGeoCache），不再逐波 dispose */
       if(GL.deco.shadow){ GL.scene.remove(GL.deco.shadow); GL.deco.shadow.geometry.dispose(); GL.deco.shadow.material.map.dispose(); GL.deco.shadow.material.dispose(); }
       if(GL.deco.glow){ GL.scene.remove(GL.deco.glow); GL.deco.glow.material.dispose(); }
     }catch(e){}
@@ -8661,7 +8848,9 @@ function glBuildDeco(theme){
   const colMap = { 0:cfgMap[0].col, 1:cfgMap[1].col, 2:cfgMap[2].col, 3:cfgMap[3].col, 4:cfgMap[4].col };
   const strong = (theme === 1 || theme === 4);
   const fxOn = (OPT.perf | 0) >= 1;   // 红线：qlt=0 不新增接触影/发光芯 draw call（D0 低档保持原装饰数量与单网格）
-  const geo = buildDecoGeo(theme);
+  GL.decoGeoCache = GL.decoGeoCache || {};
+  let geo = GL.decoGeoCache[theme];
+  if(!geo){ geo = buildDecoGeo(theme); GL.decoGeoCache[theme] = geo; }   /* v46.1 perf P2：合并几何体按主题缓存（纯主题相关，与 grid 无关） */
   const mat = new THREE.MeshStandardMaterial({ color:new THREE.Color(cfg.col), roughness:cfg.rough, metalness:cfg.metal, envMapIntensity:cfg.env });
   const mesh = new THREE.InstancedMesh(geo, mat, n);
   mesh.frustumCulled = false; mesh.count = 0; mesh.castShadow = false; mesh.receiveShadow = true; mesh.layers.set(1);
@@ -8743,30 +8932,38 @@ function glBuildDeco(theme){
     chosen[i] = 'anchor'; anchorIdx.push(i);
   }
   // 其余实例：最远点采样（FPS）——每一步选「到已选集合最小距离」最大的候选，并强制最小间距 ≥2.0T（不足时退化为纯最远点）
-  const minSep = T * 2.0;
-  const minDistToChosen = (c) => {
-    let md = 1e9;
-    for(let j = 0; j < cand.length; j++){
-      if(chosen[j] === undefined) continue;
-      const dd = Math.hypot(c.px - cand[j].px, c.py - cand[j].py);
-      if(dd < md) md = dd;
+  /* v46.1 perf P2：FPS 最远点采样提速（结果与旧 minDistToChosen 逐点等价）
+     - 旧：每步对每个候选再遍历全部已选点做 Math.hypot → O(n_cand² · n_chosen)（实测 90–110ms/次）
+     - 新：候选坐标放 Float64Array；维护 nearSq[i] = 到已选集合的最小「平方距离」，每选 1 点只 O(n_cand) 更新一次 → 总计 O(n_cand²)；
+       比较改用平方距离（sqrt 单调，顺序/阈值 |d|≥minSep ⇔ d²≥minSep² 等价；严格 > 平局取低索引不变），不调用 Math.hypot。 */
+  const minSep = T * 2.0, minSepSq = minSep * minSep;
+  const nCand = cand.length;
+  const cxs = new Float64Array(nCand), cys = new Float64Array(nCand);
+  for(let i = 0; i < nCand; i++){ cxs[i] = cand[i].px; cys[i] = cand[i].py; }
+  const nearSq = new Float64Array(nCand); nearSq.fill(1e18);
+  const updNear = (idx) => {
+    const qx = cxs[idx], qy = cys[idx];
+    for(let i = 0; i < nCand; i++){
+      if(chosen[i] !== undefined) continue;
+      const dx = cxs[i] - qx, dy = cys[i] - qy, d = dx * dx + dy * dy;
+      if(d < nearSq[i]) nearSq[i] = d;
     }
-    return md;
   };
+  for(let a = 0; a < anchorIdx.length; a++) updNear(anchorIdx[a]);
   let filled = anchorIdx.length;
   while(filled < n){
     let best = -1, bestMd = -1, bestAll = -1, bestAllMd = -1;
-    for(let i = 0; i < cand.length; i++){
+    for(let i = 0; i < nCand; i++){
       if(chosen[i] !== undefined) continue;
-      const c = cand[i];
-      const mdAll = minDistToChosen(c);
-      if(mdAll > bestAllMd){ bestAllMd = mdAll; bestAll = i; }
-      if(mdAll < minSep) continue;                        // 与所有已选实例保持 ≥2.0T；不足时下方退化为纯最远点
-      if(mdAll > bestMd){ bestMd = mdAll; best = i; }
+      const md = nearSq[i];
+      if(md > bestAllMd){ bestAllMd = md; bestAll = i; }
+      if(md < minSepSq) continue;                         // 与所有已选实例保持 ≥2.0T；不足时下方退化为纯最远点
+      if(md > bestMd){ bestMd = md; best = i; }
     }
     const pick = best >= 0 ? best : bestAll;
     if(pick < 0) break;
     chosen[pick] = 'ambient'; filled++;
+    updNear(pick);
   }
   // 输出顺序：锚点在前（索引小），其余按 FPS 选择顺序
   const order = anchorIdx.slice(); for(let i = 0; i < cand.length; i++) if(chosen[i] === 'ambient') order.push(i);
@@ -8805,7 +9002,7 @@ function glBuildDeco(theme){
     if(fxOn && glowMesh.count > 0){ glowMesh.instanceMatrix.needsUpdate = true; GL.scene.add(glowMesh); }
     GL.deco = { mesh:mesh, shadow:shadowMesh, glow:glowMesh, n:k, anchor:anchorIdx.length, anchors:anchors, quads:quads, minPair:(k > 1 ? +minPair.toFixed(1) : null), candidates:cand.length, halfW:+halfW.toFixed(1), halfH:+halfH.toFixed(1), viewW:+(W / zDef).toFixed(0), viewH:+(H / zDef).toFixed(0), extraCalls:(fxOn ? (glowMesh.count > 0 ? 2 : 1) : 0), fxOn:fxOn, colMap:colMap[theme], accent:cfg.glow || null, tier:strong ? 'strong' : 'subtle', cfg:cfg };
   }
-  else { try{ geo.dispose(); mat.dispose(); shGeo.dispose(); shTex.dispose(); shMat.dispose(); if(glowMat) glowMat.dispose(); }catch(e){} }
+  else { try{ mat.dispose(); shGeo.dispose(); shTex.dispose(); shMat.dispose(); if(glowMat) glowMat.dispose(); }catch(e){} }
 }
 
 function glEnsureTextures(){
@@ -8834,32 +9031,44 @@ function glEnsureTextures(){
     GL.treadTex = tt;
   }
   if(!GL.grainCv && A.post.grain > 0) GL.grainCv = buildGrainCanvas();
-  // 地面（F1/F2：地图 grid 变化也重建烘焙底色 + 平铺细节 + W3 装饰）
-  let gridH = 0; for(let i = 0; i < grid.length; i++) gridH = (gridH * 31 + grid[i]) | 0;
+  // 地面（F1/F2：换波/换主题时重建烘焙底色 + 平铺细节 + W3 装饰）
   /* v46 perf P0：地面烘焙签名改用波次代次 S.wave，碎砖不再触发整图重烘焙（原先同一帧内 O(n²) 装饰重排放大 125–270ms 长帧）；被毁砖块的 5px 墙根 AO 残留至本波结束，A/B 实测最大 Δ9/255、肉眼不可见 */
+  /* v46.1 perf P2：删除每帧无用的 gridH 哈希循环；重建时地面静态底/细节贴图改走缓存（见 buildArtFloorCanvas / GL.floorDetailCache），仅本波 AO/潮痕重画 */
   const floorSig = W + 'x' + H + '|' + S.theme + '|' + ART_KEY + '|' + (floorCells ? floorCells.length : 0) + '|' + 'wave' + S.wave;
   if(GL.floorSig !== floorSig){
     GL.floorSig = floorSig;
+    const _hadFloorMap = !!GL.floorTex;
     const c = buildArtFloorCanvas(th);
     if(GL.floorTex) GL.floorTex.dispose();
     GL.floorTex = new THREE.CanvasTexture(c);
     GL.floorTex.magFilter = THREE.LinearFilter; GL.floorTex.minFilter = THREE.LinearMipmapLinearFilter;
     GL.floorTex.anisotropy = 4;
-    GL.floorMat.map = GL.floorTex; GL.floorMat.needsUpdate = true;
-    // F2 平铺细节贴图（1 张 = 120 世界 px = 4 格；乘在烘焙底色上，zoom 1.4 / 1.0 都有清晰纹理）
-    if(GL.floorDetailTex) GL.floorDetailTex.dispose();
-    GL.floorDetailTex = new THREE.CanvasTexture(buildFloorDetailCanvas(S.theme | 0));
-    GL.floorDetailTex.wrapS = THREE.RepeatWrapping; GL.floorDetailTex.wrapT = THREE.RepeatWrapping;
-    GL.floorDetailTex.magFilter = THREE.LinearFilter; GL.floorDetailTex.minFilter = THREE.LinearMipmapLinearFilter;
-    GL.floorDetailTex.anisotropy = 4;
+    GL.floorMat.map = GL.floorTex;
+    if(!_hadFloorMap) GL.floorMat.needsUpdate = true;   // 首次挂 map 需重编 shader（USE_MAP）；之后只换贴图对象，uniform 自动更新，无需逐波 needsUpdate
+    // F2 平铺细节贴图（1 张 = 120 世界 px = 4 格；乘在烘焙底色上）——纯主题相关，按 theme|ART_KEY 缓存 CanvasTexture 复用，不再逐波 new/dispose/重编
+    GL.floorDetailCache = GL.floorDetailCache || {};
+    const _dkey = (S.theme | 0) + '|' + ART_KEY;
+    let _dtex = GL.floorDetailCache[_dkey];
+    if(!_dtex){
+      _dtex = new THREE.CanvasTexture(buildFloorDetailCanvas(S.theme | 0));
+      _dtex.wrapS = THREE.RepeatWrapping; _dtex.wrapT = THREE.RepeatWrapping;
+      _dtex.magFilter = THREE.LinearFilter; _dtex.minFilter = THREE.LinearMipmapLinearFilter;
+      _dtex.anisotropy = 4;
+      GL.floorDetailCache[_dkey] = _dtex;
+    }
+    GL.floorDetailTex = _dtex;
     if(GL.floorMat.userData.detail){ GL.floorMat.userData.detail.t.value = GL.floorDetailTex; GL.floorMat.userData.detail.rep.value.set(W / 120, H / 120); }
-    GL.floorMat.needsUpdate = true;
     if(!GL.wallRustMat.map) { GL.wallRustMat.map = buildRustBandTex(); GL.wallRustMat.needsUpdate = true; }
     glBuildDeco(S.theme | 0);
     GL.floorMat.color.setRGB((OPT.perf | 0) === 0 ? 1.5 : 1.0, (OPT.perf | 0) === 0 ? 1.5 : 1.0, (OPT.perf | 0) === 0 ? 1.5 : 1.0);
     GL.baseMat.color.set(th.base); GL.scene.background.set(th.base);
     GL.floorMesh.scale.set(W, H, 1); GL.baseMesh.scale.set(W+700, H+700, 1);
     GL.floorMesh.visible = true;
+  }
+  /* v46.1 perf P1/P2：首次进入 glEnsureTextures 后，一次性预热其余主题的静态底/细节贴图（见 _prewarmThemeCaches；仅 forge 画风） */
+  if(!GL.themeCachesWarmed){
+    GL.themeCachesWarmed = true;
+    if(ART_KEY === 'forge') _prewarmThemeCaches();
   }
   // 焦痕（M5：Standard + polygonOffset，随光照不再自发光）
   if(!GL.decalsMesh && scorchSprite){
@@ -8978,6 +9187,12 @@ function glUpdateDecals(){
 }
 
 function glUpdateWalls(){
+  if(!GL) return;
+  /* v46.1 perf P2：脏检查——仅在网格(mapVer)/世界尺寸/主题/画质/画风变化时重建墙体+水面实例；
+     原先每帧全量扫描 ~2600 格并重写全部 InstancedMesh（常态帧成本主项之一）。主题进签名是因为废墟主题会把部分砖墙改画为钢/旧钢包覆，且墙根锈带概率随主题变化。 */
+  const _wsig = mapVer + '|' + GW + 'x' + GH + '|' + (S.theme | 0) + '|' + (OPT.perf | 0) + '|' + ART_KEY + '|' + (GL.wallsSteelGlow ? 1 : 0) + (GL.wallRust ? 1 : 0);
+  if(GL.wallsSig === _wsig) return;
+  GL.wallsSig = _wsig;
   const dummy = GL.dummy;
   if(!GL.wallCol) GL.wallCol = new THREE.Color();
   const setOff = (geo, idx, v) => {
@@ -9027,7 +9242,9 @@ function glUpdateWalls(){
           dummy.position.set(rx0, rh2 * 0.5, pz + T * 0.5 + 0.35); dummy.rotation.set(0, 0, 0); dummy.scale.set(rw2, rh2, 1); dummy.updateMatrix();
           const rb = 0.30 + 0.62 * _ar(gx * 4.13 + gy * 7.37 + 2.2);
           GL.wallRust.setMatrixAt(nr, dummy.matrix);
-          if(GL.wallRust.setColorAt){ if(!GL.wallRustCol) GL.wallRustCol = new THREE.Color(); GL.wallRustCol.setRGB(rb, rb, rb); GL.wallRust.setColorAt(nr, GL.wallRustCol); }
+          /* v46.1 perf 修复（wallRust 渲染差异）：不写 per-instance 颜色、不创建 instanceColor。
+             v46.0.0 基线运行时实际渲染为「未乘实例色」的均匀锈带（rb 变量在基线画面中不生效）；候选若乘实例色（rb 0.30–0.92）锈带会暗约 30%。
+             为与 v46.0.0 画面逐像素一致，这里保持与基线相同的渲染路径（rb 仍计算但不再写入；去掉此行可恢复「明暗变化」的未发布观感）。 */
           nr++;
         }
       }
