@@ -16,7 +16,7 @@ python -m http.server 8080
 # 然后访问 http://127.0.0.1:8080/index.v44.1.0.html
 ```
 
-- 启用 GitHub Pages 后，可直接访问 `https://<owner>.github.io/<repo>/`（根 `index.html` 为同一入口）。在线地址以仓库 Pages 设置为准。
+- **在线试玩（GitHub Pages）**：<https://blueskyfpnd.github.io/TINCAN/>（根 `index.html` 为同一入口）。
 
 ## 操作
 
