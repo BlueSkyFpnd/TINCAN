@@ -1,0 +1,58 @@
+name: smoke
+
+# TINCAN CI 无头冒烟：本地静态服务 + headless Chrome（cdp-lite.mjs）打开 index.html?auto=1&gl=1&wave=1&seed=43
+# 断言：版本/哈希锚点、title、无 page exception / console error、S.mode==='play'、S.wave===1、rAF 渲染循环存活。
+# 注意：必须用 windows runner —— tools/cdp-lite.mjs 的 findBrowser() 只列 Windows 路径且带 --use-angle=d3d11。
+# v46 发布时需同步更新 tools/ci-smoke.mjs 顶部常量 EXPECTED_VERSION / EXPECTED_INDEX_SHA256 / EXPECTED_INDEX_BYTES。
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Show browser / node environment
+        shell: pwsh
+        run: |
+          node -v
+          $cands = @(
+            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+            "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+            "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+            "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
+          )
+          foreach ($c in $cands) { if (Test-Path $c) { Write-Host "browser: $c"; & $c --version 2>$null | Out-Host } }
+
+      - name: Headless smoke (local http + headless Chrome via cdp-lite)
+        shell: pwsh
+        run: node tools/ci-smoke.mjs
+        env:
+          CI_SMOKE_SHOT: ci-smoke.png
+
+      - name: Upload smoke screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-smoke-screenshot
+          path: ci-smoke.png
+          if-no-files-found: ignore
+          retention-days: 7

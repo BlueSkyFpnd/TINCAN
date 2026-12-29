@@ -1,0 +1,475 @@
+{
+  "meta": {
+    "schema": "tincan-perf-spike-round-v1",
+    "tag": "relcheck",
+    "round": 1,
+    "startedAt": "2026-12-29T16:05:32.057Z",
+    "elapsedSec": 67.97,
+    "loadMs": 5201,
+    "url": "http://127.0.0.1:56156/index.html?demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge&_=1798560332506",
+    "config": {
+      "rounds": 1,
+      "sec": 60,
+      "warm": 2,
+      "seed": 43,
+      "width": 2560,
+      "height": 1600,
+      "dsf": 1,
+      "profile": true,
+      "samplingUs": 1000,
+      "outDir": "C:\\DSH Game\\v46\\C\\perf\\raw",
+      "tag": "relcheck",
+      "indexOverride": "C:\\DSH Game\\v46\\release\\index.html",
+      "urlQuery": "demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge",
+      "startRound": 1
+    },
+    "browser": {
+      "exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "version": "Chrome/159.0.8154.113",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+    },
+    "hw": {
+      "cores": 24,
+      "memGB": 32
+    },
+    "gpu": {
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "finalState": {
+      "mode": "play",
+      "wave": 6,
+      "kills": 31,
+      "score": 737,
+      "simT": 61.4,
+      "title": "TINCAN · 铁罐 v46.0.0",
+      "hidden": false,
+      "innerW": 2560,
+      "innerH": 1600,
+      "dpr": 1,
+      "gl": {
+        "hdrEnabled": true,
+        "hdrForcedOff": false,
+        "glFilter": "none",
+        "cssFilter": "none",
+        "programs": 34,
+        "geometries": 71,
+        "textures": 35,
+        "shadowEnabled": true,
+        "shadowAutoUpdate": false,
+        "pixelRatio": 1,
+        "size": [
+          2560,
+          1600
+        ]
+      },
+      "cv": {
+        "w": 2560,
+        "h": 1600
+      },
+      "perfOpt": 2,
+      "art": "A"
+    },
+    "profileSampled": true
+  },
+  "summary": {
+    "frames": 13728,
+    "sampledMs": 60114.8,
+    "windowSec": 60,
+    "avgFpsDuringSampling": 228.36,
+    "dt": {
+      "p50": 4.2,
+      "p95": 4.3,
+      "p99": 8.3,
+      "p999": 41.7,
+      "max": 383.3
+    },
+    "work": {
+      "mean": 1.99,
+      "p50": 1.8,
+      "p99": 3.4,
+      "p999": 39.4,
+      "max": 381.7
+    },
+    "gap": {
+      "mean": 2.38,
+      "p50": 2.5,
+      "p99": 3.6,
+      "p999": 6.1,
+      "max": 118.1
+    },
+    "counts": {
+      "over8": 164,
+      "over12": 23,
+      "over167": 20,
+      "over25": 19,
+      "over334": 18,
+      "over50": 10,
+      "over100": 7
+    },
+    "longFrameTotalMs": 1983.7,
+    "longFrameWorkSharePct": 1.08,
+    "modeMs": {
+      "play": 53798.90000000001,
+      "cards": 30.39999999999418,
+      "between": 6221.499999999997
+    },
+    "wavesSeen": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "longFrames50": [
+      {
+        "i": 1,
+        "start": 67.8,
+        "dt": 62.6,
+        "gapBefore": 0.9,
+        "work": 2.7,
+        "outside": 59.9,
+        "calls": 52,
+        "tri": 7096,
+        "ctx": {
+          "mode": "play",
+          "wave": 1,
+          "en": 3,
+          "sq": 0,
+          "b": 10,
+          "parts": 89,
+          "kills": 0,
+          "hp": 4,
+          "paused": false
+        }
+      },
+      {
+        "i": 34,
+        "start": 426.3,
+        "dt": 225.1,
+        "gapBefore": 0.2,
+        "work": 1.8,
+        "outside": 223.3,
+        "calls": 69,
+        "tri": 9176,
+        "ctx": {
+          "mode": "play",
+          "wave": 1,
+          "en": 3,
+          "sq": 0,
+          "b": 10,
+          "parts": 106,
+          "kills": 0,
+          "hp": 4,
+          "paused": false
+        }
+      },
+      {
+        "i": 343,
+        "start": 1846.9,
+        "dt": 120.8,
+        "gapBefore": 118.1,
+        "work": 2.3,
+        "outside": 118.5,
+        "calls": 73,
+        "tri": 9606,
+        "ctx": {
+          "mode": "play",
+          "wave": 1,
+          "en": 2,
+          "sq": 0,
+          "b": 10,
+          "parts": 122,
+          "kills": 1,
+          "hp": 4,
+          "paused": false
+        }
+      },
+      {
+        "i": 1214,
+        "start": 5818.2,
+        "dt": 262.6,
+        "gapBefore": 2.8,
+        "work": 2,
+        "outside": 260.6,
+        "calls": 44,
+        "tri": 5272,
+        "ctx": {
+          "mode": "play",
+          "wave": 2,
+          "en": 0,
+          "sq": 4,
+          "b": 0,
+          "parts": 8,
+          "kills": 3,
+          "hp": 3,
+          "paused": false
+        }
+      },
+      {
+        "i": 2869,
+        "start": 13023.3,
+        "dt": 262.5,
+        "gapBefore": 1.7,
+        "work": 1.8,
+        "outside": 260.7,
+        "calls": 44,
+        "tri": 5358,
+        "ctx": {
+          "mode": "play",
+          "wave": 3,
+          "en": 0,
+          "sq": 6,
+          "b": 0,
+          "parts": 6,
+          "kills": 7,
+          "hp": 3,
+          "paused": false
+        }
+      },
+      {
+        "i": 4123,
+        "start": 18341.7,
+        "dt": 58.3,
+        "gapBefore": 0.5,
+        "work": 2.9,
+        "outside": 55.4,
+        "calls": 83,
+        "tri": 10984,
+        "ctx": {
+          "mode": "play",
+          "wave": 3,
+          "en": 4,
+          "sq": 0,
+          "b": 9,
+          "parts": 129,
+          "kills": 9,
+          "hp": 3,
+          "paused": false
+        }
+      },
+      {
+        "i": 5676,
+        "start": 25116.8,
+        "dt": 287.6,
+        "gapBefore": 1.7,
+        "work": 1.5,
+        "outside": 286.1,
+        "calls": 44,
+        "tri": 5266,
+        "ctx": {
+          "mode": "play",
+          "wave": 4,
+          "en": 0,
+          "sq": 6,
+          "b": 0,
+          "parts": 9,
+          "kills": 13,
+          "hp": 4,
+          "paused": false
+        }
+      },
+      {
+        "i": 7762,
+        "start": 34108.9,
+        "dt": 258.4,
+        "gapBefore": 1.8,
+        "work": 1.2,
+        "outside": 257.2,
+        "calls": 44,
+        "tri": 5222,
+        "ctx": {
+          "mode": "play",
+          "wave": 5,
+          "en": 0,
+          "sq": 7,
+          "b": 0,
+          "parts": 8,
+          "kills": 19,
+          "hp": 4,
+          "paused": false
+        }
+      },
+      {
+        "i": 9787,
+        "start": 42771,
+        "dt": 62.5,
+        "gapBefore": 0.4,
+        "work": 2.8,
+        "outside": 59.7,
+        "calls": 69,
+        "tri": 9106,
+        "ctx": {
+          "mode": "play",
+          "wave": 5,
+          "en": 2,
+          "sq": 0,
+          "b": 11,
+          "parts": 140,
+          "kills": 24,
+          "hp": 3,
+          "paused": false
+        }
+      },
+      {
+        "i": 10912,
+        "start": 47842,
+        "dt": 383.3,
+        "gapBefore": 3,
+        "work": 2.5,
+        "outside": 380.8,
+        "calls": 62,
+        "tri": 10650,
+        "ctx": {
+          "mode": "play",
+          "wave": 6,
+          "en": 0,
+          "sq": 9,
+          "b": 0,
+          "parts": 7,
+          "kills": 26,
+          "hp": 4,
+          "paused": false
+        }
+      }
+    ],
+    "longtasks": 9,
+    "longtasksList": [
+      {
+        "at": 200.5,
+        "dur": 225,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 5554.3,
+        "dur": 263,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 12758.4,
+        "dur": 264,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 18283.2,
+        "dur": 58,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 24829,
+        "dur": 287,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 33849.4,
+        "dur": 259,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 41778.3,
+        "dur": 51,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 42707.6,
+        "dur": 63,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      },
+      {
+        "at": 47457.3,
+        "dur": 384,
+        "name": "self",
+        "attr": [
+          {
+            "containerType": "window",
+            "containerName": "",
+            "containerId": "",
+            "containerSrc": ""
+          }
+        ]
+      }
+    ],
+    "heap": {
+      "samples": 297,
+      "minMB": 12.83,
+      "maxMB": 33.77,
+      "firstMB": 19.1,
+      "lastMB": 21.05,
+      "dropEventsOver2MB": 96,
+      "dropBytesTotalMB": 554.06,
+      "maxDropMB": 19.94
+    },
+    "pageErrors": [],
+    "probeErrors": [],
+    "ltErr": null,
+    "memErr": null,
+    "memErrType": true,
+    "profStart": 67.7
+  }
+}

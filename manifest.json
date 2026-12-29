@@ -1,9 +1,9 @@
 {
-  "name": "TINCAN · 铁罐 v44.1.0",
+  "name": "TINCAN · 铁罐 v46.0.0",
   "short_name": "TINCAN",
-  "description": "正交3D俯视坦克 Roguelite：v44.1.0 RC候选（四stretch FX并入v44.0.1稳态）。",
+  "description": "正交3D俯视坦克 Roguelite：v46.0.0（中英双语、每日挑战、成就、战绩）。",
   "lang": "zh-CN",
-  "start_url": "./index.v44.1.0.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
   "display_override": [

@@ -1,0 +1,323 @@
+# TINCAN — itch.io 页面文案包（v46 发布用）
+
+> 使用说明（内部）：本文件是 **itch.io 草稿文案**，不是已发布页面。英文为主，末尾附中文速览。
+> 现状（v46.0.0 已发布，2026-12-30）：英文化、每日挑战、成就、战绩、性能修复均已上线（GitHub Release v46.0.0 / Pages / `dist/TINCAN-v46.0.0.zip`）；`[PENDING]` 仅剩 itch.io 账号上传、页面 URL、封面与 GIF 制作等需用户本人完成的事项。
+> 所有事实基于 v44.1.0 公开仓库文档与 v46.0.0 候选代码核对（`README.md`、`docs/GAMEPLAY_zh.md`、`docs/RELEASE_NOTES_v44.1.0.md`、`v46/release/index.html`）；不包含任何评价、销量、媒体引用或未验证数据。
+
+---
+
+## 1. Title / Tagline
+
+- **Title**: `TINCAN`
+- **Subtitle (optional)**: `铁罐` · Top-down tank roguelite
+- **Tagline (short, 1 line)**: `Refit. Roll out. Survive the next wave.`
+- **Tagline (alt)**: `One hull. Five battlefields. No finish line.`
+
+---
+
+## 2. Short description (itch "Short description" / social meta)
+
+> A single-file, offline-friendly top-down tank roguelite. Build your hull in the Workshop, clear rotating waves, draft upgrade cards, and break the Fortress BOSS every tenth wave.
+
+（≈ 170 chars；可作为 itch 项目页的项目简介。）
+
+---
+
+## 3. Long description (main page body — English)
+
+**TINCAN is a top-down tank roguelite about one hull, a workshop bench, and the next wave.**
+
+There is no story mode and no finish line. You pick a starting wave, roll out in a tank you assembled yourself, clear the wave, choose one of five upgrade cards, refit, and go again. Every fifth wave the battlefield changes. Every tenth wave, a Fortress BOSS rolls in. Survive as long as you can and leave a score worth beating.
+
+It runs as a single HTML file: no install, no account, no launcher. WebGL 3D (Three.js) is used by default, with an automatic Canvas2D fallback. Serve it over HTTP(S) and it becomes an installable offline PWA.
+
+### The loop
+
+1. **Pick a starting wave** on the title screen (`« ‹ › »`). If a run is saved, a `Resume · Wave N` button appears.
+2. **Fight.** Move, aim, fire; clear every enemy in the wave. Dash gives a brief window of invulnerability — and lets you pass through bullets.
+3. **Draft an upgrade card** — one of five, every cleared wave. Reroll as often as you like for free. Pin the cards you want.
+4. **Refit** on the between-wave screen: check your stats, then hit `Next Wave`. Jump ahead using the wave chips if you want a different starting point.
+5. **Every 10th wave is a Fortress wave.** Break the BOSS, then draft three upgrade cards in a row. The next wave is waiting.
+
+On the title screen you can also jump into the **Daily Challenge** (fixed Normal difficulty, one seeded run per day) and open **Achievements** and **Records** — or switch the interface between **中文 and English** in Settings → Language.
+
+### New in v46
+
+**Two languages, one switch**
+The whole interface — title, Workshop, tutorial, cards, BOSS banners, results, Daily Challenge, Achievements, Records — is available in **Simplified Chinese and English**. Settings → **Language** toggles 中文 ⇄ English instantly and remembers the choice; Chinese stays the default. For testing or direct links, `?lang=en` or `?lang=zh` overrides the language for that page load.
+
+**Daily Challenge**
+A separate run every day: always Wave 1, fixed **Normal** difficulty, seeded by the local date so the same day gives the same battlefield. The game tracks **Today's Best**, runs and last score locally (no leaderboard, no account). A daily run never touches your normal resume save or your all-time best. When you fall, the result screen shows Today's Best, a **New Daily Record** badge if you beat it, and **Restart Today's Challenge / Back to Title**. The daily record resets when your local date changes.
+
+**Achievements (9)**
+Unlock badges as you play; each unlock shows a small toast in the top-left and is kept permanently in this browser.
+*First Victory* — clear a full wave for the first time · *Iron Wall Recruit* — reach Wave 5 without using a revive · *Ten-Wave Veteran* — reach Wave 10 · *Fortress Breaker* — defeat a BOSS for the first time · *Century Slayer* — defeat 100 enemies in total · *Full Firepower* — score 5000 in a single run · *Refit Master* — collect 5 upgrade cards in a single run · *Daily Routine* — complete a Daily Challenge · *Twenty-Wave Ace* — reach Wave 20.
+
+**Records (Battle Log)**
+The title-screen Records panel lists your last **10** completed runs (normal and daily) with date, mode, wave, score, kills and difficulty.
+
+### What's in the game
+
+**Five battlefields, one rotation**
+Every five waves the theatre changes: **Wilds → Forge → Mire → Ruins → Sandstone**, then back to Wilds. Each theme has its own palette, atmosphere, terrain layout and hazards. Water slows regular tracks; hover tracks don't care.
+
+**Five wave archetypes — plus the Fortress**
+Normal, **Rush**, **Siege**, **Sniper**, and **Heavy** waves rotate in a five-wave cycle, changing enemy mix and how they enter the field (one-sided rushes, corner spawns, long-range snipers, armoured pushes). Every tenth wave a **Fortress BOSS** joins the field.
+
+**Fortress BOSS, two phases**
+The Fortress BOSS charges before every volley — red charge lines and ground telegraphs give you time to move. When its core drops below the difficulty's threshold, it pauses for a **Core Overload**, then alternates ring barrages with fan volleys while its side turrets keep firing independently.
+Core Overload threshold: **Easy 40% / Normal 50% / Hard 60%** HP.
+
+**Upgrade cards: five at a time, pick one**
+- **18 upgrade lines**, each stackable up to **Lv 13** — extra projectiles, fire rate, bullet speed, damage, crits, pierce, bounces, ricochet, muzzle blast, tighter spread, speed, max HP, phase shield, field repair, scavenging, spare tanks, shockwave, slowing rounds.
+- **Reroll ("Reroll")** the five cards for free, as many times as you like — it doesn't use up your pick.
+- **Lock (pin)** up to **5** cards with the small square in a card's top-right corner. Locked cards are guaranteed to appear in your future drafts until you unpin them or they reach max level.
+- When the pool can't fill five slots, filler cards appear: **Loot** (+150 score) and **Repair Kit** (restore HP to full).
+- After a Fortress BOSS wave you draft **three times** in a row.
+
+**The Workshop: eight slots, your tank**
+Before a run (and between runs), open the **Workshop** and build your tank from 8 slots — **Hull, Turret, Ammo, Armor, Tracks, Engine, Gadget, Decal**. Slots include stock/no-part choices; there are **69 options** in total plus **10 paint colours** for the colour-capable slots. Every part changes real stats: HP, move speed, fire rate, projectile patterns, water handling, ramming, side guns, drones, shields, radar, wing revives and more. The live preview shows exactly what will roll out.
+
+**Revives & continuing**
+You start with **3 spare tanks** (revives). Parts and upgrades such as *Wings of Freedom* can add more. When HP hits zero with a spare tank left, you revive in place at full HP with a brief invulnerability window. Run out and the run ends — the game-over screen offers:
+- **Resume Wave N** — resets the current wave, restores HP, keeps your upgrades and score, and grants 2 revives.
+- **Back to Title**.
+The pause menu's **Restart Wave** resets the current wave's enemies and refills your HP while keeping your revives and upgrades.
+
+**Three difficulties, three performance tiers**
+- **Easy / Normal / Hard** change enemy count, speed, fire rate, HP, bullet speed, how early affixed enemies appear, charge timings, and the BOSS's Core Overload threshold.
+- **Low / Medium / High** performance tiers scale effects, lighting, shadows and post-processing. 3D rendering (WebGL) can be toggled at any time and the game remembers your choice. If WebGL is unavailable, it falls back to **Canvas2D 2D** automatically — full gameplay and hit logic, simpler visuals.
+
+**Autosave & resume**
+Progress is saved in your browser (`localStorage`, key `tincan.run`) at the start of each wave, when you draft or finish drafting, when you enter the refit screen, and roughly every two seconds during a fight. Close the tab and come back: the title screen will offer **Resume · Wave N**, restoring the wave, draft and refit state you left. Starting a new run or getting a game over clears the run save. Old-version saves are read automatically.
+
+**Play it your way**
+- Desktop: keyboard + mouse.
+- Touch: landscape mode, dual-zone controls, two-finger camera gestures.
+- Settings: SFX/music volume, screen shake, scanline filter, joystick visibility, aim assist, UI scale, camera zoom, camera tilt/rotation, tint (cool↔warm), theme colour strength, performance tier, 3D toggle, difficulty.
+- Pause menu: resume, restart wave, back to menu, and a **wave jump** (1–99) for practice.
+
+**Offline & single-file**
+Download the ZIP, extract it, double-click the HTML: it plays from `file://` with no server and no network. For offline installation as a PWA, serve the folder over HTTP(S) (GitHub Pages or a local static server), open it once so the service worker can cache the app shell, then install it from the browser menu.
+
+**All procedural, no asset packs**
+Terrain, sprites, lighting, tanks, boss, UI and audio are generated at runtime: geometries and procedural textures on WebGL, pre-baked canvas sprites on 2D; sound effects and the adaptive music are synthesised with WebAudio. The only vendored library is Three.js (r147).
+
+---
+
+## 4. Controls (itch "Controls" / page section)
+
+| Action | Keyboard + mouse | Touch (landscape) |
+|---|---|---|
+| Move | `W A S D` or arrow keys | Drag on the left half |
+| Aim / fire | Mouse aim, hold **left button** | Hold and drag on the right half |
+| Dash (brief invulnerability, passes through bullets) | `Shift` or **right mouse button** (≈1.15s cooldown) | Double-tap the left half |
+| Toggle view (top-down ↔ isometric) | `V` | On-screen Top-Down / Isometric button on the title screen; view toggle available in-game via camera controls |
+| Pause / Settings | `P` or `Esc` (or the pause button at the top of the HUD) | Pause button at the top of the HUD |
+| Scanline filter | `C` | Settings |
+| Fullscreen | `F` | — (use browser/PWA fullscreen) |
+| Camera | — | Two fingers in the upper gesture zone: twist = rotate, drag up/down = tilt, pinch = zoom; HUD `−/+` zoom |
+| Start / confirm on title | `Space` / `Enter` | On-screen buttons |
+
+*Technical details for the picky*: dash has a 0.18s duration and a 1.15s cooldown; the internal logic resolution is 960×540 with 30px tiles.
+
+---
+
+## 5. Features (compact bullet list for itch sidebar / highlights)
+
+- Single-player, endless **top-down tank roguelite** in one HTML file
+- **5 themes** on a 5-wave rotation: Wilds, Forge, Mire, Ruins, Sandstone
+- **5 wave archetypes**: Normal, Rush, Siege, Sniper, Heavy
+- **Fortress BOSS every 10 waves**, with a **two-phase Core Overload** fight (40% / 50% / 60% by difficulty)
+- **3 difficulties**: Easy, Normal, Hard
+- **Simplified Chinese + English UI**, switchable live in Settings → Language (v46; default Chinese)
+- **Daily Challenge**: fixed Normal, Wave 1, date-seeded, local Today's Best (v46)
+- **9 achievements** with unlock toasts and a title-screen panel (v46)
+- **Records (Battle Log)**: last 10 runs, normal and daily (v46)
+- **5-card draft, pick 1**; free unlimited **Reroll**; **lock up to 5** cards to force them into future drafts; 18 upgrade lines up to Lv 13
+- **8-slot Workshop**: Hull, Turret, Ammo, Armor, Tracks, Engine, Gadget, Decal — 69 options, 10 paint colours, live preview
+- **Spare tanks** (revives), continue-wave option, practice wave jump
+- **Autosave & resume** in the browser (`localStorage`), old saves compatible
+- **PWA offline** install when served over HTTP(S); plays directly from `file://`
+- **WebGL 3D (Three.js)** by default, automatic **Canvas2D fallback**, 3 performance tiers
+- **Keyboard + mouse** and **touch (landscape)**
+- Fully procedural art & synthesised audio; **no runtime network, accounts or telemetry**
+- **Free and open source (MIT)** — full source on GitHub
+
+---
+
+## 6. Technical notes
+
+- **Format**: single self-contained HTML entry (`index.html`; v44.1.0 was `index.v44.1.0.html`). v46.0.0: **831,718 bytes**, SHA-256 `F09DF158ECE168BA79AE896AAB99E2566DB84002FEF0851D300F030680428BD2` (English dictionary inlined; no extra asset). The ZIP also carries `vendor/three.min.js` (Three.js r147, MIT), `manifest.json`, `sw.js`, icons and docs.
+- **Rendering**: WebGL 3D via vendored Three.js r147 with procedural geometry, canvas textures, HDR/bloom/water reflection/FXAA post stack (tier-dependent); Canvas2D fallback shares the full gameplay and hit logic. `?gl=0` forces 2D, `?gl=1` forces 3D.
+- **Audio**: WebAudio synthesis only (SFX + procedural music); no audio files.
+- **Saves**: browser `localStorage` only — `tincan.opt` (settings/workshop loadout), `tincan.run` (normal resume save), `tincan.pins` (locked cards), `tincan.best` (best score), `tincan.lang` (language; default Chinese), `tincan.daily` (today's Daily Challenge best/runs/last score), `tincan.ach` (achievements + lifetime kills), `tincan.history` (last 10 runs). Daily runs do not touch `tincan.run` / `tincan.best`. Data is per browser and per origin (`http://127.0.0.1:port` and `file://` do not share data). No cloud sync.
+- **PWA**: service worker caches the app shell after the first HTTP(S) visit; installable from the browser menu. `file://` play does not register the service worker (no PWA install), but the game is fully playable.
+- **URL parameters**: `?lang=en|zh` forces the UI language for that page load (does not overwrite the saved preference), `?auto=1&wave=N` start immediately, `?gl=0/1`, `?tut=1` replay tutorial, `?seed=N` fixed RNG stream, `?art=forge|gilded|steel` switch visual art direction, `?perf=N` frame-time probe.
+- **Browsers**: developed and QA'd primarily in Chromium-based browsers; Canvas2D fallback covers WebGL-less environments. Other modern desktop/mobile browsers are expected to work but have not been exhaustively tested.
+- **Code & license**: MIT (© 2026 BlueSkyFpnd). Three.js: MIT (© 2010–2022 three.js authors, `vendor/THREE-LICENSE.txt`).
+
+---
+
+## 7. Run length, difficulty & accessibility
+
+- **Length**: no fixed endpoint. Waves are short, the loop is bite-sized, and autosave means you can stop after any wave. The first Fortress BOSS arrives at wave 10; the themes rotate every 5 waves; the score is yours to chase.
+- **Daily Challenge**: a separate local daily run (fixed Normal, Wave 1, date-seeded); Today's Best resets at local midnight; no leaderboard or accounts. Daily runs never overwrite the normal resume save or all-time best.
+- **Difficulty**: Easy / Normal / Hard, switchable in Settings at any time (the choice applies to the current run's rules from then on). Shared rules: dash is always 0.18s / 1.15s cooldown; Core Overload thresholds are 40% / 50% / 60%. Hard adds affixed enemies earlier (wave 6 vs 9 on Easy, 7 on Normal).
+- **Accessibility & comfort**: UI scale, aim assist, screen-shake toggle, scanline toggle, tint/theme-colour strength, camera tilt/rotation/zoom, joystick visibility, separate SFX/music volume, 3D toggle and performance tiers. No text-to-speech, no remappable keys beyond the listed controls, no colour-blind modes — if you need those, they are not in v44.1.0.
+- **Content**: stylised tank combat with small geometric enemies and explosions; no blood or gore.
+
+---
+
+## 8. Changelog (as shown on itch)
+
+**v44.1.0 — 2026-12-20 (previous build)**
+- Built on the stable v44.0.1 3D base (Fortress BOSS, landmarks and onboarding).
+- Four visual FX passes: a short warm muzzle-flash core for the player's gun; brief heavy/BOSS damage smoke driven only by real HP loss; a cool grey-blue dash dust trail for fast enemies; low-contrast warm tread marks left by the player's tank on passable ground.
+- No gameplay-rule changes in this update.
+
+**v44.0.1** — stable 3D base, Fortress BOSS, landmarks and onboarding. `[可补充：以仓库 RELEASE_NOTES 为准]`
+
+**v46.0.0 — 2026-12-30 (current build)**
+- **English + Simplified Chinese interface**, switchable instantly in Settings → Language and remembered between visits (Chinese remains the default). Every screen was localised, including tutorial/coach overlays, cards, Workshop, BOSS banners, results, hints, toasts and the new v46 panels.
+- **Daily Challenge**: fixed Normal difficulty, starts at Wave 1, seeded by the local date; tracks Today's Best/runs/last score locally; separate result screen with Restart Today's Challenge / Back to Title; never touches normal resume save or best score.
+- **Achievements**: 9 badges with unlock toasts and a title-screen panel.
+- **Records (Battle Log)**: last 10 runs (normal & daily) with date, mode, wave, score, kills, difficulty.
+- **Performance fix**: breaking bricks no longer triggers a full floor rebake + O(n²) decoration rebuild in the combat frame — 60 s live p99.9 141.7–237.5 ms → 41.7 ms, avgFps 183.6–206.8 → 228.4 (between-wave theme rebuilds of ≈260–383 ms remain).
+- Layout accommodations for the longer English text (Workshop description area, tutorial footer, small-screen BEST label, settings row height, toast/hint stacking) — no gameplay or balance changes in the localisation pass.
+
+---
+
+## 9. Credits
+
+- **TINCAN Team** — design, programming, art direction, procedural art and synthesised audio. GitHub: [BlueSkyFpnd](https://github.com/BlueSkyFpnd)
+- **License**: MIT © 2026 BlueSkyFpnd. Free to use, copy, modify, merge, publish, distribute, sublicense and/or sell, provided the copyright and permission notice are kept.
+- **Three.js** r147 — MIT © 2010–2022 three.js authors (see `vendor/THREE-LICENSE.txt`).
+- No third-party art, audio or font assets.
+
+---
+
+## 10. Links
+
+| Purpose | URL |
+|---|---|
+| Play in browser (GitHub Pages) | https://blueskyfpnd.github.io/TINCAN/ |
+| Source code (GitHub) | https://github.com/BlueSkyFpnd/TINCAN |
+| GitHub release package (v46.0.0) | https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v46.0.0 或仓库 `dist/TINCAN-v46.0.0.zip` |
+| itch.io page | `[PENDING — 由用户本人登录 itch.io 后创建，填入最终 URL]` |
+| Download from itch | `[PENDING — 上传 v46 包后填入]` |
+
+> 注意：GitHub Pages 已部署 v46.0.0（在线试玩中/英双语）；itch 页面创建后请把本节两个 PENDING 填上即可。
+
+---
+
+## 11. FAQ
+
+**Q: Is TINCAN free?**
+A: Yes. The game is free and the full source is open under the MIT license. The itch download is the same build as the public repository.
+
+**Q: What platforms does it run on?**
+A: Any modern browser on desktop or mobile. It is a single HTML file; desktop keyboard + mouse is the primary way to play, and touch screens are supported in landscape. On itch you can download the ZIP and open the HTML directly, or play in the browser via GitHub Pages.
+
+**Q: Does it work offline?**
+A: Yes. Extract the ZIP and open the HTML from disk — it runs entirely offline. For an installable PWA with offline caching, serve the folder over HTTP(S) or localhost, open it once, and install it from the browser menu.
+
+**Q: Does the game collect data or need an account?**
+A: No accounts, no ads, no analytics, no network calls at runtime. Settings, saves, locked cards and best score live only in your browser's `localStorage`. Clearing site data or switching browser/device loses them; there is no cloud sync.
+
+**Q: I closed the tab mid-run — did I lose my run?**
+A: Not usually. TINCAN autosaves to `tincan.run` at wave start, on card drafts, in the refit screen, and about every two seconds in combat. Reopen the game and choose `Resume · Wave N` on the title screen. Starting a new run or getting a game over clears the run save.
+
+**Q: How long is a run? Is there an ending?**
+A: There is no ending. The game is endless: keep clearing waves and improving your best score. The first Fortress BOSS appears at wave 10, and themes rotate every five waves.
+
+**Q: Is the interface in English?**
+A: Yes — from v46.0.0 the interface is available in **Simplified Chinese and English**. Switch in **Settings → Language** (instant, remembered); Chinese is the default. You can also force a language for one page load with `?lang=en` or `?lang=zh`.
+
+**Q: What is the Daily Challenge?**
+A: A separate run for each day: always Wave 1, fixed Normal difficulty, seeded by your local date. It keeps a local Today's Best (plus runs and last score) that resets when the date changes; there is no leaderboard. Daily runs do not overwrite your normal resume save or all-time best. On the daily game-over screen you can Restart Today's Challenge or go Back to Title.
+
+**Q: What are Achievements and Records?**
+A: Achievements are 9 local badges (first wave cleared, reaching waves 5/10/20, first BOSS kill, 100 total kills, 5000 score in a run, 5 cards in a run, first Daily Challenge). Unlocks show a toast and are listed in the Achievements panel on the title screen. Records (the BATTLE LOG panel) lists your last 10 finished runs — normal or daily — with date, mode, wave, score, kills and difficulty. Everything is stored in your browser only.
+
+**Q: What is the difference between the Workshop and upgrade cards?**
+A: The Workshop is your permanent-for-the-run loadout: 8 slots (Hull, Turret, Ammo, Armor, Tracks, Engine, Gadget, Decal) chosen before a run, with 69 options and 10 colours. Upgrade cards are drafted during a run (one of five per wave) and stack up to Lv 13.
+
+**Q: Why does it fall back to 2D?**
+A: The default renderer is WebGL 3D via Three.js. If WebGL is unavailable, TINCAN automatically uses the Canvas2D renderer, which keeps all gameplay and hit logic. You can also force 2D with `?gl=0` or toggle 3D in Settings.
+
+**Q: I found a bug / have feedback.**
+A: Open an issue on the GitHub repository (https://github.com/BlueSkyFpnd/TINCAN/issues). Please include your browser, OS and, if possible, the wave number and whether 3D or 2D was active.
+
+**Q: How was it made? Is the source available?**
+A: TINCAN is built as one HTML file with hand-written JavaScript, procedural canvas textures, Three.js for 3D, and WebAudio-synthesised sound. The full source (index, manifest, service worker, vendor Three.js, docs, QA tooling) is in the GitHub repository under MIT.
+
+---
+
+## 12. Social / short copy
+
+**A. X / Bluesky (≈ 240 chars)**
+> TINCAN is out: a top-down tank roguelite in a single HTML file. Build your hull in the Workshop, draft upgrade cards, and break a two-phase Fortress BOSS every 10 waves. 5 themes, 3 difficulties, now in English + 中文 with a Daily Challenge, achievements and run records. Offline PWA. Free & MIT. Play: https://blueskyfpnd.github.io/TINCAN/
+
+**B. Reddit / community post (r/roguelites, r/WebGames, etc.)**
+> **TINCAN – a free, open-source top-down tank roguelite that runs from one HTML file**
+> I play a lot of twin-stick roguelites, so I built one around a simple hook: one tank, an 8-slot Workshop, and a run that never ends. Clear a wave → pick 1 of 5 upgrade cards (free rerolls, lock up to 5) → refit → next wave. Every 5 waves the theme rotates (Wilds, Forge, Mire, Ruins, Sandstone), and every 10th wave a Fortress BOSS drops in with a two-phase Core Overload fight.
+> It's free and MIT-licensed, runs offline from a single HTML file (3D WebGL by default, 2D Canvas fallback), works on desktop with mouse+keyboard and on touch in landscape, and installs as a PWA when served over HTTP(S).
+> Play in the browser: https://blueskyfpnd.github.io/TINCAN/ · Source: https://github.com/BlueSkyFpnd/TINCAN
+> Feedback welcome — especially balance notes from wave 10 onward.
+
+**C. itch announcement / devlog one-liner**
+> TINCAN is live: a single-file tank roguelite with 8-slot tank building, 5-card drafts, five rotating battlefields, and a two-phase Fortress BOSS every tenth wave — now in English and 中文, with a Daily Challenge, 9 achievements and run records. Free, MIT, offline-ready.
+
+**D. 中文一条（微博/群聊）**
+> TINCAN《铁罐》是一个单文件 HTML 的俯视坦克 Roguelite：8 槽改装车间、五选一升级卡（可锁定/免费换一批）、5 个主题轮换、每 10 波要塞 BOSS 二阶段；v46 起支持简体中文/英文即时切换、每日挑战（固定普通难度、当日种子、本地今日最佳）、9 个成就与最近 10 局战绩；3D WebGL + 2D 回退，离线可玩，免费 MIT。在线试玩：https://blueskyfpnd.github.io/TINCAN/
+
+---
+
+## 13. Suggested itch tags / fields
+
+- **Tags（建议挑 10–15 个）**: `Roguelite`, `Twin Stick Shooter`, `Top-down Shooter`, `Bullet Hell`, `Tank`, `Arcade`, `Score Attack`, `Procedural Generation`, `Singleplayer`, `3D`, `2D`, `WebGL`, `HTML5`, `Open Source`, `Offline`, `Short Sessions`, `Free`（如 itch 标签库有 `Achievements` / `Daily Challenge` 可加）
+- **Genre**: Action / Roguelite (itch "Action" + "Shooter" clusters)
+- **Made with**: HTML5, JavaScript, Three.js, WebAudio, Canvas
+- **Input**: Keyboard + Mouse, Touch (landscape)
+- **Average session**: a few minutes to a long run; wave-based, autosaves every wave
+- **Languages**: English, Simplified Chinese（默认中文；`?lang=en|zh` 仅覆盖单次加载）
+- **Price**: Free（MIT；若 Lead 想开 "pay what you want" 小费，可选但不影响下载；本包默认写 Free）
+- **Mobile friendly**: Yes（landscape touch controls）
+- **Accessibility notes**: 见 §7（可粘贴到 itch "Accessibility" 栏）
+
+---
+
+## 14. Required assets（素材清单，发布前准备）
+
+| 素材 | itch 规格建议 | 内容建议 | 状态 |
+|---|---|---|---|
+| Cover image | **630 × 500** px（itch 封面标准尺寸；同图可做 1200×630 社交卡） | 主视觉：TINCAN 标题字 + 玩家坦克（琥珀）+ 要塞 BOSS 或弹幕剪影；深色钢灰底 + 余烬橙点光；避免小字 | `[PENDING — 需用真实游戏截图/渲染制作]` |
+| Screenshots | 3–5 张，1280×720 或 1920×1080（16:9 PNG） | ① 标题界面（TINCAN 大标题 + 坦克）；② 升级卡五选一（含锁定方块与换一批）；③ 改装车间（8 页签 + 成品预览）；④ 要塞 BOSS 战（红色蓄力预警 / 核心过载横幅）；⑤ 整备界面或主题差异（熔炉/泥沼） | 英文版候选已就绪：仓库 `docs/screenshots/`（title-en / cards-en / garage-en / boss-en / settings-en / achievements-en / records-en / daily-over-en 等）；按 itch 要求裁剪尺寸后上传 |
+| GIF | 单张 ≤ 5 MB（itch 上限 5MB 动图；建议 640–960 宽，8–12 秒，循环） | ① 清波 + 选卡（含换一批）8s；② 冲刺穿弹幕 + 坦克压轨痕迹 6s；③ 要塞 BOSS 二阶段环形弹幕 8s | `[PENDING — 用英文版录制]` |
+| Icon / capsule | 512×512 图标（已有 `icons/icon-512.png` 可复用）；itch 可选 cover 变体 | 品牌统一 | 已有 192/512 图标可复用 |
+| Upload package | ZIP（v46 最终入口 `index.html` + `vendor/` + `manifest.json` + `sw.js` + `icons/` + `LICENSE` + `README.md` + `docs/`） | 已组装：`dist/TINCAN-v46.0.0.zip`；入口 831,718 B，SHA-256 `F09DF158ECE168BA79AE896AAB99E2566DB84002FEF0851D300F030680428BD2`；ZIP 的 SHA-256 见 GitHub Release v46.0.0 / `docs/project/RELEASE_RECORD_v46.0.0.md` | 已完成（可直接上传） |
+
+> 截图/GIF 必须来自实际游戏画面（不要合成假 UI、不要放未实现功能）；英文版截图在阶段二 QA 通过后截取。
+
+---
+
+## 15. Publishing checklist（itch.io）
+
+- [ ] **itch.io 账号需要用户本人登录**（本线/代理不代为登录、不创建账号；账号、邮箱验证、二步验证由用户完成）。
+- [x] v46.0.0 已发布（GitHub Release + Pages + `dist/TINCAN-v46.0.0.zip`）；本文件中剩余 `[PENDING]` 仅为 itch 账号/页面 URL/下载链接/封面与 GIF 等需用户本人处理的事项。
+- [ ] 创建新项目：Kind of project = **Downloadable**（可加"HTML playable"嵌入，见下）；Title `TINCAN`；分类 Action / Roguelite（或 Shooter）；Price **Free**（或按 Lead 决策）。
+- [ ] 粘贴 §2 短简介、§3 详细描述、§4 Controls、§5 Features、§8 Changelog、§9 Credits、§11 FAQ 到对应字段；Tags 用 §13。
+- [ ] 上传 cover（630×500）、3–5 张截图、1–3 个 GIF、上传 v46 ZIP（填版本号与平台：Windows/macOS/Linux/Web 皆可，因为是 HTML）。
+- [ ] 上传包内包含 `LICENSE` 与第三方许可（`vendor/THREE-LICENSE.txt`）；在页面注明 MIT 与源码链接。
+- [ ] 若启用 **itch HTML5 embed**：需上传一个含 `index.html`（v46 入口）与 `vendor/`、`manifest.json`、`sw.js`、`icons/` 的 ZIP 到 HTML 项目；itch 的嵌入 iframe 行为与 PWA 注册可能受限——**上线前实测**；否则以"下载 ZIP + GitHub Pages 在线试玩"为主。
+- [ ] 页面语言标注：Languages = English, Simplified Chinese（v46 上线后）；若 v46 未上线则写 Simplified Chinese 并在 FAQ 说明英文版计划。
+- [ ] 预览页面（桌面 & 移动宽度），确认 FAQ/Controls 表格显示正常、无死链。
+- [ ] 发布后把 itch URL 填回 §10、`REPORT.md` 与仓库 README（由发布负责人）。
+- [ ] 不改 `github-publish` 历史；不打 git tag/push（本线）。
+
+---
+
+## 16. 中文速览（内部/可选附注）
+
+**TINCAN《铁罐》** 是一个单文件 HTML 的俯视坦克 Roguelite。没有固定终点：选起点波 → 清波 → 五选一升级卡（免费换一批、最多锁定 5 张）→ 整备 → 下一波；每 5 波轮换主题（荒野/熔炉/泥沼/废墟/砂岩），每 10 波迎战二阶段「核心过载」的要塞 BOSS。8 槽改装车间（车体/炮塔/弹药/装甲/履带/引擎/附件/徽记，69 个选项、10 种配色）、简单/普通/困难三档、低/中/高画质、WebGL 3D + Canvas2D 回退、键鼠 + 横屏触屏、自动存档续玩、PWA 离线（HTTP(S) 下）、全程序化美术与 WebAudio 合成音频、免费且 MIT 开源。v46.0.0 候选新增：简体中文 / English 即时切换（设置→语言，默认中文）、每日挑战（固定普通难度、当日种子、本地今日最佳、独立于普通续玩档/最高分）、9 个成就（解锁 toast + 标题界面面板）、战绩面板（最近 10 局，普通/每日）。当前公开站点在 v46 部署前仍为 v44.1.0。

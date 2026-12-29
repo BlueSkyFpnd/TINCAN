@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="TINCAN"/>
-<title>TINCAN · 铁罐 v44.1.0</title>
+<title>TINCAN · 铁罐 v46.0.0</title>
 <style>
   html,body{margin:0;height:100%;background:#08070c;overflow:hidden;touch-action:none;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -40,7 +40,398 @@ let ctx = cv.getContext('2d', { alpha:true });
 const T = 30;                       // 瓦片边长（逻辑单位）
 const GH_MIN = 14, GH_MAX = 21;     // 纵向行数允许范围
 let W = 960, H = 540, GW = 32, GH = 18;   // 世界尺寸随屏幕比例变化
-const VER = 'v44.1.0';
+const VER = 'v46.0.0';
+/* ===== i18n (v46 线路 B): 运行时语言切换 + 内联英文词典 ===== */
+function i18nBootLang(){
+  const q = (function(){ try{ return new URLSearchParams(location.search).get('lang'); }catch(e){ return null; } })();
+  if(q === 'en' || q === 'zh') return q;   // ?lang=en|zh 仅覆盖本次运行，不写盘
+  try{ return load('tincan.lang') === 'en' ? 'en' : 'zh'; }catch(e){ return 'zh'; }
+}
+let LANG = i18nBootLang();
+const EN = {
+  "低": "Low",
+  "高": "High",
+  "中": "Medium",
+  "简单": "Easy",
+  "普通": "Normal",
+  "困难": "Hard",
+  "  ·  BOSS 奖励 ": "  ·  BOSS REWARD ",
+  " 波是要塞 BOSS；残血触发「核心过载」：简单 ": " waves: Fortress BOSS. Low HP triggers Core Overload: Easy ",
+  "每 ": "Every ",
+  " / 困难 ": " / Hard ",
+  " / 普通 ": " / Normal ",
+  "（本局 ": " (this run: ",
+  "荒野": "Wilds",
+  "熔炉": "Forge",
+  "泥沼": "Mire",
+  "废墟": "Ruins",
+  "砂岩": "Sandstone",
+  "常规": "Normal",
+  "突袭": "Rush",
+  "围城": "Siege",
+  "狙击": "Sniper",
+  "重装": "Heavy",
+  "要塞": "Fortress",
+  "标准车体": "Standard Hull",
+  "均衡": "Balanced",
+  "生命+2 移速-12%": "+2 HP -12% Speed",
+  "重装车体": "Heavy Hull",
+  "轻骑车体": "Light Hull",
+  "生命-1 移速+15%": "-1 HP +15% Speed",
+  "堡垒车体": "Fortress Hull",
+  "生命+4 移速-25%": "+4 HP -25% Speed",
+  "掠袭车体": "Raider Hull",
+  "生命-2 移速+28%": "-2 HP +28% Speed",
+  "步兵车体": "Infantry Hull",
+  "生命+1 移速+2%": "+1 HP +2% Speed",
+  "生命+3 移速-8%": "+3 HP -8% Speed",
+  "犀牛车体": "Rhino Hull",
+  "生命-1 移速+20%": "-1 HP +20% Speed",
+  "幽灵车体": "Ghost Hull",
+  "标准炮塔": "Standard Turret",
+  "弹丸+1 射速-25%": "+1 Shot -25% Fire Rate",
+  "双联炮塔": "Twin Turret",
+  "弹速+30% 穿透+1": "+30% Bullet Spd +1 Pierce",
+  "长管炮塔": "Long Barrel",
+  "弹丸+3 近距散射": "+3 Shots Close Spread",
+  "散弹炮塔": "Scatter Turret",
+  "磁轨炮塔": "Railgun Turret",
+  "弹速+90% 穿透+2 射速-45%": "+90% BSpd +2 Pierce -45% Rate",
+  "镰刀炮塔": "Scythe Turret",
+  "三管散射 弹丸+1": "Triple Spread +1 Shot",
+  "弹丸+4 射速-25% 散射大": "+4 Shots -25% Rate (Wide)",
+  "四联炮塔": "Quad Turret",
+  "弹速+25% 穿透+2 射速-25%": "+25% BSpd +2 Pierce -25% Rate",
+  "重炮塔": "Heavy Turret",
+  "标准弹": "Standard Rounds",
+  "反弹+3": "+3 Bounces",
+  "跳弹": "Ricochet",
+  "穿甲弹": "AP Rounds",
+  "穿透+1 弹速+15%": "+1 Pierce +15% Bullet Spd",
+  "爆破弹": "HE Rounds",
+  "命中爆炸 射速-20%": "Explode on hit, Rate -20%",
+  "命中后持续燃烧": "Burns targets on hit",
+  "燃烧弹": "Incendiary",
+  "爆炸范围更大 弹速-20%": "Bigger blast -20% Bullet Spd",
+  "碎甲弹": "Shrapnel",
+  "伤害+1 射速-15% 弹速-10%": "+1 Dmg -15% Rate -10% BSpd",
+  "重载弹": "Heavy Rounds",
+  "弹跳+2 命中爆炸 弹速-15%": "+2 Bounces Explode -15% BSpd",
+  "跳爆弹": "Bouncing HE",
+  "轻装上路": "Travel Light",
+  "无装甲": "No Armor",
+  "反应装甲": "Reactive Armor",
+  "生命+2": "+2 HP",
+  "受伤后无敌+0.8s": "0.8s Invuln. After Hit",
+  "相位护盾": "Phase Shield",
+  "每波开始回复1点生命": "Heal 1 HP Each Wave",
+  "自修复": "Self-Repair",
+  "棱镜装甲": "Prism Armor",
+  "受击反弹伤害": "Reflects damage when hit",
+  "每波开始回复2点生命": "Heal 2 HP Each Wave",
+  "纳米装甲": "Nano Armor",
+  "反射装甲": "Reflective Armor",
+  "生命+1 无敌时间+0.4s": "+1 HP +0.4s Invuln.",
+  "蜂巢装甲": "Hive Armor",
+  "生命+2 受击反弹": "+2 HP Reflect on Hit",
+  "标准履带": "Standard Tracks",
+  "宽履带": "Wide Tracks",
+  "生命+1 移速-6%": "+1 HP -6% Speed",
+  "竞速履带": "Racing Tracks",
+  "移速+18%": "+18% Speed",
+  "水面不减速 移速+6%": "No Water Slow +6% Speed",
+  "悬浮履带": "Hover Tracks",
+  "履带齿刺": "Spiked Tracks",
+  "碾过敌人造成伤害": "Rams enemies for damage",
+  "生命+2 移速-10%": "+2 HP -10% Speed",
+  "双排履带": "Double Tracks",
+  "浮空滑板": "Hoverboard",
+  "水面不减速 移速+22% 生命-1": "No Water Slow +22% Spd -1 HP",
+  "生命+2 可碾压敌人": "+2 HP Can Crush Enemies",
+  "重型履带": "Heavy Tracks",
+  "标准引擎": "Standard Engine",
+  "柴油重机": "Diesel Heavy",
+  "移速+12% 射速-8%": "+12% Speed -8% Fire Rate",
+  "燃气轮机": "Gas Turbine",
+  "射速+20% 移速-10%": "+20% Fire Rate -10% Speed",
+  "推进器": "Thruster",
+  "移速+30% 生命-1": "+30% Speed -1 HP",
+  "双联引擎": "Twin Engine",
+  "移速+15% 射速+10%": "+15% Speed +10% Fire Rate",
+  "核动力引擎": "Nuclear Engine",
+  "射速+18% 移速+8% 生命-1": "+18% Rate +8% Speed -1 HP",
+  "脉冲引擎": "Pulse Engine",
+  "移速+20% 射速-5%": "+20% Speed -5% Fire Rate",
+  "轻装": "Light Load",
+  "无附件": "No Gadget",
+  "涡轮增压": "Turbocharger",
+  "移速+18% 尾焰": "+18% Speed Exhaust Flame",
+  "背后额外炮击": "Extra rear-firing cannon",
+  "外附炮筒": "Side Cannons",
+  "弹跳减震": "Bounce Springs",
+  "反弹+2 震开敌人": "+2 Bounces Knockback",
+  "复活+1 移速+10%": "+1 Revive +10% Speed",
+  "自由之翼": "Wings of Freedom",
+  "外附装甲": "Extra Plating",
+  "反应堆": "Reactor",
+  "射速+25% 生命-1": "+25% Fire Rate -1 HP",
+  "每 32 秒回复 1 点生命": "Heal 1 HP every 32s",
+  "维修无人机": "Repair Drone",
+  "能量护盾": "Energy Shield",
+  "生命+2 护盾发生器": "+2 HP  Shield Generator",
+  "雷达阵列": "Radar Array",
+  "移速+8% 雷达扫描": "+8% Speed Radar Scan",
+  "双联涡轮": "Twin Turbo",
+  "移速+22% 射速-5%": "+22% Speed -5% Fire Rate",
+  "箭头": "Arrow",
+  "骷髅": "Skull",
+  "双条纹": "Twin Stripes",
+  "无徽记": "None",
+  "交叉刀痕": "Crossed Slash",
+  "铆钉条": "Rivet Strip",
+  "星徽": "Star",
+  "火焰": "Flame",
+  "棋格": "Checkers",
+  "闪电": "Bolt",
+  "十字": "Cross",
+  "琥珀": "Amber",
+  "青瓷": "Celadon",
+  "猩红": "Crimson",
+  "苔绿": "Moss",
+  "靛蓝": "Indigo",
+  "钛白": "Titanium",
+  "紫晶": "Amethyst",
+  "墨黑": "Ink Black",
+  "珊瑚": "Coral",
+  "湖蓝": "Lake Blue",
+  "车体": "Hull",
+  "弹药": "Ammo",
+  "附件": "Gadget",
+  "徽记": "Decal",
+  "履带": "Tracks",
+  "炮塔": "Turret",
+  "引擎": "Engine",
+  "装甲": "Armor",
+  "°  ·  倾斜 ": "°  ·  Tilt ",
+  "°  ·  缩放 ": "°  ·  Zoom ",
+  "旋转 ": "Rotate ",
+  "BOSS · 核心过载": "BOSS · CORE OVERLOAD",
+  "每次 +1 弹丸": "+1 Projectile",
+  "双联装": "Twin Link",
+  "射速 +18%": "+18% Fire Rate",
+  "速装填": "Fast Loader",
+  "弹速 +22%": "+22% Bullet Speed",
+  "长管炮": "Long Barrel",
+  "伤害 +1 · 射速 -12%": "+1 Damage · -12% Fire Rate",
+  "重型弹丸": "Heavy Shells",
+  "15% 概率双倍伤害": "15% chance of 2x damage",
+  "瞄准核心": "Aim Core",
+  "穿透 1 个敌人": "Pierce 1 enemy",
+  "反弹次数 +1": "+1 Bounce",
+  "弹射强化": "Bounce Boost",
+  "反弹后速度 +18%": "+18% speed after bounce",
+  "开火时炸开近身敌人": "Blasts nearby foes on firing",
+  "枪口爆破": "Muzzle Blast",
+  "弹道收紧 · 散射减半": "Tighter aim · half spread",
+  "束流": "Streamline",
+  "涡轮": "Turbo",
+  "移速 +12%": "+12% Speed",
+  "附加装甲": "Extra Armor",
+  "生命上限 +1 并回满": "+1 Max HP, heal to full",
+  "受伤后无敌时间 +0.6s": "+0.6s invuln. after hit",
+  "每波开始回复 1 点生命": "Heal 1 HP each wave",
+  "战地维修": "Field Repair",
+  "掠夺": "Scavenge",
+  "每 6 次击杀回复 1 点生命": "Heal 1 HP per 6 kills",
+  "备用坦克": "Spare Tank",
+  "复活次数 +1": "+1 Revive",
+  "冲击波": "Shockwave",
+  "击杀时范围爆炸（等级越高伤害越高）": "AoE on kill · grows with Lv",
+  "减速弹": "Slow Rounds",
+  "命中使敌人减速 1.5 秒": "Hits slow enemies 1.5s",
+  "+150 分": "+150 Score",
+  "战利品": "Loot",
+  "生命立刻回满": "Restore HP to full",
+  "维修包": "Repair Kit",
+  "已恢复进度": "Progress restored",
+  "请把手机横过来": "Rotate your phone",
+  "横屏才能看到完整战场": "Landscape mode shows the full battlefield",
+  "冲刺": "Dash",
+  "冲刺 就绪": "Dash Ready",
+  "要塞核心": "Fortress Core",
+  "TINCAN  ·  清完本波，选择第一张升级卡": "TINCAN  ·  Wave cleared. Pick your first upgrade card",
+  "TINCAN  ·  BOSS 即将来袭，留意红色蓄力预警": "TINCAN  ·  BOSS incoming. Watch for red charge warnings",
+  " · 每次抽卡必定出现": " · Always in every draw",
+  "锁定 ": "Locked ",
+  "新手教练：点一张卡装上 · 右上角方块=锁定 · 换一批免费": "Coach: tap a card to equip · top-right square = lock · rerolls are free",
+  "第一张升级卡：选一件装上车 · 右上角方块可锁定 · 免费换一批（不限次数）": "First upgrade card: pick one to mount · top-right square locks it · free rerolls (unlimited)",
+  " 个）": ")",
+  "选一件装上车  ·  右上角方块可锁定（最多 ": "Pick one to mount  ·  Lock via top-right square (max ",
+  "换一批": "Reroll",
+  "继续下一波": "Next Wave",
+  "设置": "Settings",
+  "主界面": "Main Menu",
+  " 波 完成  ·  ": " Cleared  ·  ",
+  "地形": " Terrain",
+  "第 ": "Wave ",
+  "生命": "HP",
+  "复活": "Revives",
+  "射速": "Fire Rate",
+  "移速": "Move Speed",
+  "弹速": "Bullet Speed",
+  "弹丸": "Projectiles",
+  "穿透": "Pierce",
+  "反弹": "Bounces",
+  "前往": "Jump To",
+  "出发": "Deploy",
+  "返回": "Back",
+  "改装车间": "Workshop",
+  "成品预览": "Preview",
+  "配色": "Color",
+  " 波": " wave",
+  "继续 · 第 ": "Resume · Wave ",
+  "开始战斗": "Start Battle",
+  "每日挑战": "Daily Challenge",
+  "今日最佳": "Today's Best",
+  "成就": "Achievements",
+  "战绩": "Records",
+  "关闭": "Close",
+  "暂无战绩，先去打一局吧": "No records yet. Go play a run!",
+  "未解锁": "Locked",
+  "解锁于 ": "Unlocked ",
+  "每日": "Daily",
+  "日期": "Date",
+  "模式": "Mode",
+  "波次": "Wave",
+  "分数": "Score",
+  "击杀": "Kills",
+  "难度": "Difficulty",
+  "第 {n} 波": "Wave {n}",
+  "今日最佳 {n}": "Today's Best {n}",
+  "今日新纪录": "New Daily Record",
+  "重开今日挑战": "Restart Today's Challenge",
+  "返回标题": "Back to Title",
+  "每日挑战每天 0 点刷新 · 固定普通难度": "Daily Challenge resets at 00:00 · Fixed Normal difficulty",
+  "成就解锁 · ": "Achievement Unlocked · ",
+  "首次清空一整波敌人": "Clear a full wave for the first time",
+  "首战告捷": "First Victory",
+  "不使用复活，到达第 5 波": "Reach Wave 5 without using a revive",
+  "铁壁新兵": "Iron Wall Recruit",
+  "到达第 10 波": "Reach Wave 10",
+  "十波老兵": "Ten-Wave Veteran",
+  "首次击败 BOSS": "Defeat a BOSS for the first time",
+  "要塞克星": "Fortress Breaker",
+  "百人斩": "Century Slayer",
+  "累计击杀 100 个敌人": "Defeat 100 enemies in total",
+  "单局得分达到 5000": "Score 5000 in a single run",
+  "火力全开": "Full Firepower",
+  "单局收集 5 张升级卡": "Collect 5 upgrade cards in a single run",
+  "改装大师": "Refit Master",
+  "每日一练": "Daily Routine",
+  "完成一次每日挑战": "Complete a Daily Challenge",
+  "到达第 20 波": "Reach Wave 20",
+  "二十连捷": "Twenty-Wave Ace",
+  "铁  罐": "TIN CAN",
+  "WASD 移动  ·  鼠标瞄准  ·  左键开火  ·  SHIFT/右键冲刺  ·  V 视角  ·  P 暂停": "WASD Move  ·  Mouse Aim  ·  LMB Fire  ·  SHIFT/RMB Dash  ·  V View  ·  P Pause",
+  "手机：左半屏移动  ·  右半屏瞄准开火  ·  左半屏双击冲刺  ·  上方双指旋转/倾斜/缩放": "Touch: left half moves  ·  right half aims & fires  ·  double-tap left to dash  ·  two fingers up top to rotate/tilt/zoom",
+  "选择起点": "Starting Wave",
+  "镜头": "Zoom",
+  "等距": "Isometric",
+  "俯视": "Top-Down",
+  "   ·   撑到第 ": "   ·   Reached wave ",
+  "最高 ": "Best ",
+  "新纪录": "New Record",
+  "返回选关": "Back to Title",
+  "继续  第 ": "Resume  Wave ",
+  "继续会保留已获得的升级": "Continuing keeps your upgrades",
+  "音效音量": "SFX Volume",
+  "音乐音量": "Music Volume",
+  "屏幕震动": "Screen Shake",
+  "扫描线滤镜": "Scanline Filter",
+  "显示摇杆": "Show Joystick",
+  "瞄准辅助": "Aim Assist",
+  "界面大小": "UI Scale",
+  "镜头缩放": "Camera Zoom",
+  "色调（冷↔暖）": "Tint (Cool↔Warm)",
+  "主题色强度": "Theme Color Strength",
+  "视角倾斜": "Camera Tilt",
+  "视角旋转": "Camera Rotation",
+  "性能档位": "Performance Tier",
+  "3D 渲染（WebGL）": "3D Rendering (WebGL)",
+  "重看新手引导": "Replay Tutorial",
+  "继续游戏": "Resume Game",
+  "重开本波": "Restart Wave",
+  "返回主界面": "Back to Menu",
+  "已跳转 · 第 ": "Jumped · Wave ",
+  "暂停": "Paused",
+  " 波 ▸": " ▸",
+  "跳到第 ": "Jump to Wave ",
+  "跳转": "Jump",
+  "关": "OFF",
+  "开": "ON",
+  "移动 · 瞄准 · 开火": "Move, Aim, Fire",
+  "键盘 / 鼠标": "Keyboard / Mouse",
+  "WASD 移动  ·  鼠标瞄准  ·  按住左键开火": "WASD Move  ·  Mouse Aim  ·  Hold LMB to Fire",
+  "触屏": "Touch",
+  "左半屏拖动移动  ·  右半屏按住拖动瞄准并开火": "Drag left half to move  ·  Hold & drag right half to aim and fire",
+  "炮塔会跟随准星；保持移动，别被围住": "Turret follows your aim; keep moving, don't get surrounded",
+  "提示": "Tip",
+  "冲刺与视角": "Dash & Camera",
+  "SHIFT / 鼠标右键 / 左半屏双击 —— 短暂无敌，可穿过弹幕": "SHIFT / RMB / double-tap left — brief invulnerability, pass through bullets",
+  "视角": "Camera",
+  "V 键切换 俯视↔等距；触屏上方双指：转=旋转，上下拖=倾斜，开合=缩放": "V: Top-Down↔Isometric. Touch, two fingers up top: twist=rotate, drag=tilt, pinch=zoom",
+  "P / ESC / 顶部暂停键 打开暂停与设置；C 切换扫描线": "P / ESC / top pause button: Pause & Settings; C toggles scanlines",
+  "升级与目标": "Upgrades & Goal",
+  "每清完一波抽一次，五张里选一张；BOSS 波后连抽 3 次；右上角方块可锁定": "Clear a wave: pick 1 of 5 cards. BOSS waves: 3 picks. Top-right square locks.",
+  "选卡": "Cards",
+  "活下去，守住熔炉！": "Survive. Hold the Forge!",
+  "目标": "Goal",
+  "ENTER / SPACE 下一步   ·   ESC / 左下「跳过」可跳过，仅首次自动弹出": "ENTER/SPACE: next   ·   ESC: skip",
+  "跳过": "Skip",
+  "下一步  ▸": "Next  ▸",
+  "第 1 波 · 移动、瞄准、开火": "Wave 1 · Move, Aim, Fire",
+  "左半屏拖动移动 · 右半屏按住拖动瞄准并开火": "Drag left half to move · Hold & drag right half to aim and fire",
+  "炮塔跟随准星；保持移动，清完本波选第一张升级卡": "Turret follows your aim; keep moving and pick your first upgrade card after the wave",
+  "WASD 移动 · 鼠标瞄准 · 按住左键开火": "WASD Move · Mouse Aim · Hold LMB to Fire",
+  "知道了": "Got it",
+  "左半屏双击冲刺（短暂无敌） · 上方双指旋转/倾斜/缩放": "Double-tap left half to dash (brief invulnerability) · Two fingers up top: rotate/tilt/zoom",
+  "顶部暂停键打开暂停与设置": "Top pause button opens Pause & Settings",
+  "SHIFT / 鼠标右键冲刺（短暂无敌） · V 切换视角 · P/ESC 暂停与设置": "SHIFT / RMB dash (brief invulnerability) · V toggles view · P/ESC pause & settings",
+  "C 可切换扫描线；以上操作随时可用": "C toggles scanlines; all of the above work anytime",
+  "明白了": "Understood",
+  "跳过引导": "Skip Tutorial",
+  "键鼠": "Keyboard & Mouse",
+  "切换为": "Switch to ",
+  "说明": " guide",
+  "① 卡牌：点卡面装上，效果本局立即生效": "① Cards: click a card to mount it; effects apply for this run",
+  " 张；锁定后每次抽卡必出": " cards; locked cards always appear in every draw",
+  "② 锁定：点右上角方块，最多 ": "② Lock: click the top-right square, up to ",
+  " 张，不限次数，不占本次选卡": " cards; unlimited, and doesn't use this pick",
+  "③ 换一批：免费重抽 ": "③ Reroll: redraw ",
+  "狙击预警": "Sniper Warning",
+  "狙击车开火前会显示蓄力瞄准线；看到后横移或冲刺躲避。": "Snipers show a charge-up aim line before firing. Strafe or dash out of it.",
+  "重装装甲": "Heavy Armor",
+  "重装车正面减伤 65%；绕到侧面或后方攻击更有效。": "Heavy tanks take 65% less damage from the front. Flank them or hit from behind.",
+  "语言": "Language"
+};
+function tr(s){
+  if (LANG !== 'en' || typeof s !== 'string') return s;
+  return Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+}
+function syncDocLang(){
+  document.documentElement.lang = (LANG === 'en') ? 'en' : 'zh-CN';
+  document.title = (LANG === 'en') ? ('TINCAN ' + VER) : ('TINCAN · 铁罐 ' + VER);
+}
+function setLanguage(lang){
+  LANG = (lang === 'en') ? 'en' : 'zh';
+  try{ store('tincan.lang', LANG); }catch(e){}
+  syncDocLang();
+  // 切换语言时重建“已按旧语言拼好”的波次横幅
+  if (typeof S !== 'undefined' && typeof S.banner === 'string' && S.banner.indexOf('WAVE ') === 0 && typeof waveTypeFor === 'function') {
+    try{ const wt = WAVE_TYPES[waveTypeFor(S.wave)]; S.banner = 'WAVE ' + S.wave + '  ' + tr(wt.n) + ' · ' + tr(THEMES[S.theme].n); }catch(e){}
+  }
+}
+syncDocLang();
 
 /* ---------- 3D 视图参数 ----------
    正交俯视 + 倾角 TILT：世界 (x,y) 在屏幕上纵向压缩 cos，高度 z 沿屏幕纵向
@@ -371,11 +762,14 @@ function bossPickTag(){
   const rp = (typeof S !== 'undefined' && S.runPicks) || 1;
   if(rp <= 1) return '';
   const no = Math.min(rp, ((typeof S !== 'undefined' && S.runPickShown) || 0) + 1);
+  if (LANG === 'en') return '  ·  BOSS REWARD ' + no + '/' + rp;
   return '  ·  BOSS 奖励 ' + no + '/' + rp;
 }
 function bossRuleLine(){
   const d = OPT.diff | 0, cur = DIFF[d] || DIFF[1];
   const pct = x => Math.round(x * 100) + '%';
+  if (LANG === 'en') return 'Fortress BOSS every ' + BOSS_EVERY + ' waves. Core Overload: Easy ' + pct(DIFF[0].phase2) +
+    ' / Normal ' + pct(DIFF[1].phase2) + ' / Hard ' + pct(DIFF[2].phase2) + ' (this run: ' + tr(cur.n) + ' ' + pct(cur.phase2) + ').';
   return '每 ' + BOSS_EVERY + ' 波是要塞 BOSS；残血触发「核心过载」：简单 ' + pct(DIFF[0].phase2) +
          ' / 普通 ' + pct(DIFF[1].phase2) + ' / 困难 ' + pct(DIFF[2].phase2) + '（本局 ' + cur.n + ' ' + pct(cur.phase2) + '）';
 }
@@ -919,20 +1313,27 @@ const ART = ART_DEFS[ART_KEY];
 /* ?seed=N：mulberry32 固定「游戏随机流」grnd()（仅调试/截图样张用，保证同 URL 可复现）。
    注意：不覆盖 Math.random —— three.js 的 generateUUID 等内部也调用 Math.random，若与游戏共用一个流，
    任何新增 THREE 对象都会推移序列、改变地图/敌位（P0 修复时定位到的样张不确定根因）。 */
+function grndMake(seed){                  // v46：抽取为可复用工厂（与 ?seed= 原实现逐位一致）
+  let s = seed >>> 0;
+  return function(){
+    s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 let _grnd = Math.random;
 (function(){
   try{
     const m = /[?&]seed=(-?\d+)/.exec(location.search);
     if(!m) return;
-    let s = (+m[1]) >>> 0;
-    _grnd = function(){
-      s = (s + 0x6D2B79F5) | 0;
-      let t = Math.imul(s ^ (s >>> 15), 1 | s);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+    _grnd = grndMake(+m[1]);
   }catch(e){}
 })();
+const _grndDefault = _grnd;               // v46：普通模式随机流（URL ?seed= 或 Math.random）
+let _grndSeeded = false;                  // v46：每日挑战是否临时接管了随机流
+function grndSeed(seed){ _grnd = grndMake(seed); _grndSeeded = true; }
+function grndRestore(){ if(_grndSeeded){ _grnd = _grndDefault; _grndSeeded = false; } }
 function grnd(){ return _grnd(); }
 
 /* WA3 主题波峰高光色（低饱和、强度 ≤0.08；由 TH(i) 提供给水面 shader） */
@@ -1438,7 +1839,7 @@ function drawCamGesture(){
   ctx.fillStyle = 'rgba(6,5,10,0.60)';
   ctx.fillRect(mx - 208, my - 88, 416, 30);
   ctx.restore();
-  cnFit('旋转 ' + Math.round(OPT.yaw || 0) + '°  ·  倾斜 ' + Math.round(tiltNow) + '°  ·  缩放 ' + zoomNow.toFixed(2) + '×',
+  cnFit(tr('旋转 ') + Math.round(OPT.yaw || 0) + tr('°  ·  倾斜 ') + Math.round(tiltNow) + tr('°  ·  缩放 ') + zoomNow.toFixed(2) + '×',
     mx, my - 67, 16, 'rgba(255,228,185,0.95)', 'center', 390);
 }
 let touchMode = false;
@@ -1493,6 +1894,10 @@ addEventListener('keydown', e=>{
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)) e.preventDefault();
     return;
   }
+  if(v46Panel){                      // v46：成就/战绩面板打开时吞掉输入，仅 Esc/P 关闭
+    if(e.code==='Escape' || e.code==='KeyP'){ v46Panel = null; e.preventDefault(); }
+    return;
+  }
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
   if((e.code==='ShiftLeft'||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
@@ -1541,6 +1946,11 @@ cv.addEventListener('pointerdown', e=>{
   if(S.mode==='garage'){ clickGarage(p); return; }
   if(S.mode==='between'){ clickBetween(p); return; }
   if(S.mode==='over'){
+    if(S.isDaily){
+      if(inRect(p, overBtn(0))){ SFX.pick(); startGame(1, true); return; }       // v46：重开今日挑战
+      if(inRect(p, overBtn(1))){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
+      return;
+    }
     if(inRect(p, overBtn(0))){ retryWave(true); return; }
     if(inRect(p, overBtn(1))){ S.mode='title'; return; }
     return;
@@ -1890,6 +2300,7 @@ function downed(){
 
 /* 复活：原地满血 + 3 秒无敌 + 清掉身边的敌方弹幕 */
 function revive(){
+  S._usedRevive = true;              // v46：「不复活」类成就判定
   P.hp = P.maxhp;
   P.inv = 3.2;
   P.flash = 0;
@@ -1917,10 +2328,14 @@ let chroma=0;
 
 function gameOver(){
   S.mode='over';
-  clearRunSave();
+  clearRunSave();                    // v46：每日局内部直接 return，不触碰普通续玩档
   explode(P.x,P.y,2.4,'#ffb060');
   shake(11); hitstop=0.25;
-  if(S.score > S.best){ S.best=S.score; S._newBest = true; store('tincan.best', String(S.best)); }
+  S._usedRevive = true;              // v46：本局已死亡一次（普通模式「继续」后不再满足“不复活”）
+  if(!S.isDaily){
+    if(S.score > S.best){ S.best=S.score; S._newBest = true; store('tincan.best', String(S.best)); }
+  }
+  v46OnRunOver(!!S.isDaily);         // v46：每日挑战结算 + 战绩 + 成就
 }
 
 let hbT = 0, dustT = 0;
@@ -2181,6 +2596,9 @@ function killEnemy(e){
   if(P.vamp>0 && S.kills % P.vamp === 0 && P.hp < P.maxhp) P.hp++;
   const gain = Math.round(e.score * (1 + (S.combo-1)*0.25));
   S.score += gain;
+  if(e.type==='boss') v46AchUnlock('boss_first');   // v46 成就：首次击败 BOSS
+  v46KillsAdd(1);                                   // v46 成就：累计击杀
+  if(S.score >= 5000) v46AchUnlock('score_5000');   // v46 成就：单局得分
   pops.push({x:e.x,y:e.y-14,txt:'+'+gain,life:0.8,max:13.8,col:e.col2});
   shake(4.5); hitstop=0.05;
   if(P.splash>0){
@@ -2590,17 +3008,19 @@ function nextWave(){
 
   padRoot(PENTA[(S.wave-1) % PENTA.length]);
   if(P.regen>0) P.hp = Math.min(P.maxhp, P.hp + P.regen);
-  S.banner = 'WAVE ' + S.wave + '  ' + WT.n + ' · ' + THEMES[S.theme].n;
+  S.banner = 'WAVE ' + S.wave + '  ' + tr(WT.n) + ' · ' + tr(THEMES[S.theme].n);
   S.bannerT = 1.5;
   S.mode='play';
   if(S.wave>1) SFX.wave();
   saveRun();
+  v46CheckAch();                     // v46 成就：到达波次 / 得分 / 卡牌
 }
 
 function checkWave(){
   if(S.mode!=='play') return;
   if(spawnQ.length===0 && enemies.length===0){
     S.mode='cards';
+    v46AchUnlock('first_clear');     // v46 成就：首次清波
     // 每 10 波是「要塞」BOSS 波，通关后奖励 3 次选卡；普通波 1 次
     S.runPicks = picksForWave(S.wave);
     S.runPickShown = 0;
@@ -2742,6 +3162,8 @@ function clickCard(p){
         savePins();
       }
       S.runPickShown = (S.runPickShown||0) + 1;
+      S.runCards = (S.runCards||0) + 1;                 // v46 成就：单局收集升级卡
+      if(S.runCards >= 5) v46AchUnlock('cards_5');
       if(S.runPickShown < (S.runPicks || 1)){
         cards = pickCards();        // BOSS 奖励：继续选下一项
         saveRun();
@@ -2805,12 +3227,26 @@ function reset(){
   P.x=W/2; P.y=H-2.6*T; P.ang=-Math.PI/2; P.tang=-Math.PI/2;
   camX=0; camY=0; computeView();
 }
-/* 从指定波次开局：按波次补发起步升级，避免高波次裸奔 */
-function startGame(wave){
+/* 从指定波次开局：按波次补发起步升级，避免高波次裸奔
+   v46：第二个参数 daily=true 表示每日挑战（固定第 1 波 / 普通难度 / 日期种子） */
+function startGame(wave, daily){
   paused=false; settingsFromMenu=false;
   S._newBest = false;   // P1b-5 UI：新纪录标记（只在结算页显示一次）
   goFullscreen();
+  if(daily){
+    if(!S.isDaily) S._dailyPrevDiff = OPT.diff|0;     // 记住玩家原难度，离开每日时恢复
+    S.isDaily = true;
+    S.dailyDate = v46DateStr();
+    S.dailySeed = v46DateSeed();
+    OPT.diff = 1;                                     // 每日挑战固定「普通」难度
+    grndSeed(S.dailySeed);                            // 固定当日种子，接管游戏随机流
+    wave = 1;
+    v46Panel = null;
+  } else if(S.isDaily){
+    v46ExitDaily();                                   // 从每日局切到普通局：恢复难度/随机流
+  }
   reset();
+  S._runId = v46Session + '-' + (++v46RunSeq); S._runRecorded = false; S._usedRevive = false; S.runCards = 0;   // v46：单局唯一 id（跨刷新不碰撞）
   S.startWave = wave;
   S.wave = wave - 1;
   if(wave <= 3){
@@ -2827,14 +3263,14 @@ function startGame(wave){
   }
   clampStats();
   nextWave();
-  if(!OPT.tutorialDone && !demo && !REPLAY_TUT && wave === 1) beginTutorialV2(false);
+  if(!OPT.tutorialDone && !demo && !REPLAY_TUT && !S.isDaily && wave === 1) beginTutorialV2(false);
 }
 /* 死亡后原地续关：留在当前波，不退回第 1 波 */
 function retryWave(resetLives){
   paused=false;
   bullets=[]; enemies=[]; parts=[]; spawnQ=[]; pops=[];
   P.hp=P.maxhp; P.inv=3.2; P.flash=0; P.vx=0; P.vy=0;
-  if(resetLives) S.lives=2;          // 仅结算续关重置；暂停「重开本波」保留当前复活次数
+  if(resetLives){ S.lives=2; S._usedRevive = true; }   // 仅结算续关重置；暂停「重开本波」保留当前复活次数
   S.combo=0; S.comboT=0;
   hitstop=0; flashA=0.4;
   S.wave = Math.max(0, S.wave-1);
@@ -2874,10 +3310,12 @@ function readRunSave(){
   }catch(e){ return null; }
 }
 function clearRunSave(){
+  if(S.isDaily) return;              // v46：每日挑战不触碰普通续玩档（tincan.run / savedRun）
   savedRun = null;
   try{ localStorage.removeItem(RUN_KEY); }catch(e){}
 }
 function saveRun(){
+  if(S.isDaily) return;              // v46：每日挑战不写 tincan.run（刷新即重开当日）
   if(REPLAY_TUT) return;
   if(!(S.mode === 'play' || S.mode === 'cards' || S.mode === 'between')) return;
   try{
@@ -4952,6 +5390,7 @@ function drawParticles(){
 
 /* ---------- 文本 ---------- */
 function txt(s,x,y,size,col,align,bold){
+  s = tr(s);
   size = Math.round(size * (OPT.ui||1));
   ctx.font = (bold===false?'':'bold ')+size+'px "Courier New",ui-monospace,monospace';
   ctx.textAlign = align||'left';
@@ -4960,6 +5399,7 @@ function txt(s,x,y,size,col,align,bold){
 }
 const CJKFONT = 'system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif';
 function cn(s,x,y,size,col,align,w){
+  s = tr(s);
   size = Math.round(size * (OPT.ui||1));
   ctx.font = (w?w+' ':'')+size+'px '+CJKFONT;
   ctx.textAlign = align||'left';
@@ -4968,6 +5408,7 @@ function cn(s,x,y,size,col,align,w){
 }
 /* 过长就自动缩字号，窄屏不会溢出 */
 function cnFit(s,x,y,size,col,align,maxW,w){
+  s = tr(s);
   let sz = Math.round(size * (OPT.ui||1));
   ctx.textAlign = align||'left';
   ctx.textBaseline='alphabetic';
@@ -5101,7 +5542,7 @@ function drawHUD(){
 
   txt('WAVE', 16, 29, 19, '#ffffff');
   txt(String(S.wave), 76, 28, 22, '#ffd79a');
-  cn(TH(S.theme).n + '  ' + (((S.wave-1)%5)+1) + '/5', 16, 47, 13, '#F0ECE2');
+  cn(tr(TH(S.theme).n) + '  ' + (((S.wave-1)%5)+1) + '/5', 16, 47, 13, '#F0ECE2');
   txt('SCORE', W-16, 29, 19, '#ffffff', 'right');
   txt(String(S.score), W-16, 52, 26, '#ffffff', 'right');
 
@@ -5326,8 +5767,10 @@ function drawCards(){
   ctx.restore();
   const pickTag = bossPickTag();
   if(S.pins.length){
-    const names = S.pins.map(id => { const u = UPGS.find(x=>x.id===id); return u ? u.n : id; }).join('、');
-    cnFit('锁定 '+S.pins.length+'/'+MAX_PINS+'：'+names+pickTag+' · 每次抽卡必定出现', W/2, r0.y-32, 15, T.primaryHi || '#FFDFA8', 'center', W-80);
+    const names = S.pins.map(id => { const u = UPGS.find(x=>x.id===id); return tr(u ? u.n : id); }).join(LANG === 'en' ? ', ' : '、');
+    cnFit((LANG === 'en'
+      ? 'Locked ' + S.pins.length + '/' + MAX_PINS + ': ' + names + pickTag + ' · Always in every draw'
+      : '锁定 ' + S.pins.length + '/' + MAX_PINS + '：' + names + pickTag + ' · 每次抽卡必定出现'), W/2, r0.y-32, 15, T.primaryHi || '#FFDFA8', 'center', W-80);
   } else {
     const firstPick = S.wave === 1 && (S.runPicks||1) === 1 && (S.runPickShown||0) === 0;
     const firstCoach = firstPick && TUT.active && TUT.step === 1;
@@ -5335,8 +5778,10 @@ function drawCards(){
       ? '新手教练：点一张卡装上 · 右上角方块=锁定 · 换一批免费'
       : firstPick
       ? '第一张升级卡：选一件装上车 · 右上角方块可锁定 · 免费换一批（不限次数）'
-      : '选一件装上车  ·  右上角方块可锁定（最多 '+MAX_PINS+' 个）';
-    cnFit(pickTip+pickTag, W/2, r0.y-32, 15, 'rgba(240,236,226,0.84)', 'center', W-80);
+      : (LANG === 'en'
+          ? 'Pick one to mount  ·  Lock via top-right square (max ' + MAX_PINS + ')'
+          : '选一件装上车  ·  右上角方块可锁定（最多 '+MAX_PINS+' 个）');
+    cnFit(tr(pickTip)+pickTag, W/2, r0.y-32, 15, 'rgba(240,236,226,0.84)', 'center', W-80);
   }
 
   for(let i=0;i<cards.length;i++){
@@ -5407,7 +5852,7 @@ function drawBetween(){
   const L = betweenLayout();
 
   txt('LOADOUT', W/2, Math.round(H*0.135), 26, 'rgba(255,200,150,0.9)', 'center');
-  cn('第 '+S.wave+' 波 完成  ·  '+TH(S.theme).n+'地形', W/2, Math.round(H*0.185), 15, 'rgba(180,172,210,0.75)', 'center');
+  cn((LANG === 'en' ? 'Wave ' + S.wave + ' Cleared  ·  ' + tr(TH(S.theme).n) + ' Terrain' : '第 '+S.wave+' 波 完成  ·  '+TH(S.theme).n+'地形'), W/2, Math.round(H*0.185), 15, 'rgba(180,172,210,0.75)', 'center');
 
   // 属性总览
   const st = [
@@ -5449,7 +5894,7 @@ function clickBetween(p){
     SFX.pick();
     if(b.id==='next'){ S.mode='play'; nextWave(); }
     else if(b.id==='opt'){ paused = true; mouse.down=false; }
-    else { S.mode='title'; }
+    else { v46ExitDaily(); v46Panel=null; S.mode='title'; }
     return;
   }
   for(const c of L.chips){
@@ -5544,11 +5989,11 @@ function drawGarage(){
     uiPanel(c.x, c.y, c.w, c.h, { fill: on ? 'rgba(20,24,28,0.96)' : (hv ? 'rgba(28,34,39,0.95)' : 'rgba(16,20,24,0.92)'), main: false, stripe: 0, border: on ? ART.tok.primary : (hv ? ART.tok.primaryHi : ART.tok.border) });
     if(on){ ctx.fillStyle = ART.tok.primary || '#F0A950'; ctx.fillRect(c.x, c.y + 4, 4, c.h - 8); }
 
-    const tw2 = Math.min(c.h-10, c.w*0.42);
+    const tw2 = Math.min(c.h-10, c.w*(LANG === 'en' ? 0.27 : 0.42));   // i18n：英文描述更长，EN 下缩略图让位给文字
     drawThumb(c.x + tw2/2 + 6, c.y + c.h/2, Math.min(2.0, (tw2-8)/28), key, c.i, -Math.PI/2, 0);
 
-    const tx = c.x + tw2 + 14;
-    const tw3 = c.w - tw2 - 20;
+    const tx = c.x + tw2 + (LANG === 'en' ? 12 : 14);
+    const tw3 = c.w - tw2 - (LANG === 'en' ? 14 : 20);   // i18n：EN 文字区 226-61-14=151px，容纳最长 140.5px（9px）
     const fs = Math.min(17, Math.max(10, Math.round(c.h*0.26)));
     cnFit(c.it.n, tx, c.y + c.h*0.41, fs, on ? ART.tok.primaryHi : (ART.tok.text || '#F0ECE2'), 'left', tw3, on?'bold':'');
     if(c.it.d) cnFit(c.it.d, tx, c.y + c.h*0.73, Math.max(9, fs-3), 'rgba(214,210,200,0.86)', 'left', tw3);
@@ -5622,26 +6067,372 @@ function camBtns(){
   return CAM_LEVELS.map((v,i)=>({ v:v, x: x0+i*(w+gap), y:y, w:w, h:h }));
 }
 
+/* v46：标题按钮改为两行 —— 第一行 继续/开始战斗/每日挑战，第二行 改装车间/设置/成就/战绩 */
 function titleBtns(){
   const gap = 12;
   const hasResume = !!savedRun;
-  const n = hasResume ? 4 : 3;
-  const bw = Math.min(hasResume ? 176 : 200, Math.floor((W-160-gap*(n-1))/n));
-  const bh = Math.min(58, Math.round(H*0.105));
-  const y = Math.round(H*0.775);
-  const total = n*bw + (n-1)*gap;
-  const x0 = (W-total)/2;
+  const row1 = hasResume ? ['resume','start','daily'] : ['start','daily'];
+  const row2 = ['garage','opt','ach','hist'];
+  const labels = {
+    resume: LANG === 'en' ? ('Resume · Wave ' + (savedRun && savedRun.S && savedRun.S.wave || '?')) : ('继续 · 第 ' + (savedRun && savedRun.S && savedRun.S.wave || '?') + ' 波'),
+    start: '开始战斗', daily: V46_TXT.daily, garage: '改装车间', opt: '设置',
+    ach: V46_TXT.ach, hist: V46_TXT.hist
+  };
+  const bh1 = Math.min(50, Math.round(H*0.092));
+  const bh2 = Math.min(38, Math.round(H*0.072));
+  const y1 = Math.round(H*0.772);
+  const y2 = y1 + bh1 + 8;
+  const bw1 = Math.min(hasResume ? 228 : 250, Math.floor((W - 150 - gap*(row1.length-1))/row1.length));
+  const bw2 = Math.min(168, Math.floor((W - 200 - gap*(row2.length-1))/row2.length));
   const out = {};
-  let i = 0;
-  if(hasResume){
-    out.resume = { x:x0 + i*(bw+gap), y:y, w:bw, h:bh, label:'继续 · 第 ' + (savedRun.S && savedRun.S.wave || '?') + ' 波', main:true };
-    i++;
+  let x = (W - (row1.length*bw1 + (row1.length-1)*gap))/2;
+  for(const k of row1){
+    out[k] = { key:k, x:x, y:y1, w:bw1, h:bh1, label:labels[k], main:(k==='daily') || (k==='start' && !hasResume) };
+    x += bw1+gap;
   }
-  out.start = { x:x0 + i*(bw+gap), y:y, w:bw, h:bh, label:'开始战斗', main:!hasResume }; i++;
-  out.garage = { x:x0 + i*(bw+gap), y:y, w:bw, h:bh, label:'改装车间' }; i++;
-  out.opt   = { x:x0 + i*(bw+gap), y:y, w:bw, h:bh, label:'设置' };
+  x = (W - (row2.length*bw2 + (row2.length-1)*gap))/2;
+  for(const k of row2){
+    out[k] = { key:k, x:x, y:y2, w:bw2, h:bh2, label:labels[k], main:false };
+    x += bw2+gap;
+  }
   return out;
 }
+
+/* ============================================================
+   v46 线路 A：每日挑战 / 成就 / 战绩
+   新增文案全部集中在 V46_TXT 与 V46_ACH 的 name/desc 字段，便于后续英文化抽取。
+   新增 localStorage 键：tincan.daily / tincan.ach / tincan.history
+   ============================================================ */
+const V46_TXT = {
+  daily: '每日挑战',
+  todayBest: '今日最佳',
+  ach: '成就',
+  hist: '战绩',
+  close: '关闭',
+  achTitle: '成就',
+  histTitle: '战绩',
+  histEmpty: '暂无战绩，先去打一局吧',
+  locked: '未解锁',
+  unlockedAt: '解锁于 ',
+  modeNormal: '普通',
+  modeDaily: '每日',
+  colDate: '日期',
+  colMode: '模式',
+  colWave: '波次',
+  colScore: '分数',
+  colKills: '击杀',
+  colDiff: '难度',
+  waveN: '第 {n} 波',
+  overDailyTag: '每日挑战',
+  overDailyBest: '今日最佳 {n}',
+  overDailyNew: '今日新纪录',
+  overDailyBtn1: '重开今日挑战',
+  overDailyBtn2: '返回标题',
+  overDailyHint: '每日挑战每天 0 点刷新 · 固定普通难度',
+  toastPrefix: '成就解锁 · '
+};
+const V46_ACH = [
+  { id:'first_clear',      name:'首战告捷', desc:'首次清空一整波敌人' },
+  { id:'no_revive_wave5',  name:'铁壁新兵', desc:'不使用复活，到达第 5 波' },
+  { id:'wave_10',          name:'十波老兵', desc:'到达第 10 波' },
+  { id:'boss_first',       name:'要塞克星', desc:'首次击败 BOSS' },
+  { id:'kills_100',        name:'百人斩',   desc:'累计击杀 100 个敌人' },
+  { id:'score_5000',       name:'火力全开', desc:'单局得分达到 5000' },
+  { id:'cards_5',          name:'改装大师', desc:'单局收集 5 张升级卡' },
+  { id:'daily_done',       name:'每日一练', desc:'完成一次每日挑战' },
+  { id:'wave_20',          name:'二十连捷', desc:'到达第 20 波' }
+];
+const V46_DAILY_KEY = 'tincan.daily';
+const V46_ACH_KEY = 'tincan.ach';
+const V46_HIST_KEY = 'tincan.history';
+const V46_HIST_MAX = 10;
+let v46Panel = null;             // 'ach' | 'hist' | null（标题界面上的浮层面板）
+let v46PanelOverflow = false;    // 绘制自检：列表是否溢出面板（QA 用）
+let v46DateOverride = '';        // 测试注入用 YYYYMMDD；空串 = 真实本地日期
+let v46Toasts = [];              // 成就解锁轻提示 {text, t0, until}
+let v46RunSeq = 0;               // 单局内部序号（避免「继续第 N 波」重复记战绩）
+const v46Session = Date.now().toString(36) + '-' + Math.floor(Math.random() * 1679616).toString(36);   // 跨刷新唯一前缀（不用 grnd，不影响游戏随机流）
+
+function v46Fmt(s, n){ return String(tr(s)).replace('{n}', String(n)); }
+function v46Pad2(n){ return (n<10 ? '0' : '') + n; }
+function v46DateStr(){
+  if(v46DateOverride) return v46DateOverride;
+  const d = new Date();
+  return '' + d.getFullYear() + v46Pad2(d.getMonth()+1) + v46Pad2(d.getDate());
+}
+function v46DateSeed(){ const n = parseInt(v46DateStr(), 10); return (isFinite(n) ? n : 0) >>> 0; }
+function v46TimeStr(ts){
+  const d = new Date(ts);
+  return v46Pad2(d.getMonth()+1) + '-' + v46Pad2(d.getDate()) + ' ' + v46Pad2(d.getHours()) + ':' + v46Pad2(d.getMinutes());
+}
+
+/* ---------- 每日挑战存档 tincan.daily：{date:'YYYYMMDD', best, runs, lastScore} ---------- */
+function v46DailyLoad(){
+  const today = v46DateStr();
+  let d = null;
+  try{ d = JSON.parse(load(V46_DAILY_KEY) || 'null'); }catch(e){ d = null; }
+  const ok = !!(d && typeof d === 'object' && d.date === today);
+  const out = { date: today,
+                best: ok ? (parseInt(d.best, 10) || 0) : 0,
+                runs: ok ? (parseInt(d.runs, 10) || 0) : 0,
+                lastScore: ok ? (parseInt(d.lastScore, 10) || 0) : 0 };
+  if(!ok) store(V46_DAILY_KEY, JSON.stringify(out));   // 跨日：旧日期数据不沿用为今日最佳，自动重置为今日空档
+  return out;
+}
+function v46DailySave(d){
+  store(V46_DAILY_KEY, JSON.stringify({ date:d.date, best:d.best|0, runs:d.runs|0, lastScore:d.lastScore|0 }));
+}
+function v46DailyCommit(score){
+  const d = v46DailyLoad();
+  d.runs += 1; d.lastScore = score; if(score > d.best) d.best = score;
+  v46DailySave(d);
+  return d;
+}
+
+/* ---------- 成就存档 tincan.ach：{unlocked:{id:ts}, kills:累计击杀} ---------- */
+function v46AchLoad(){
+  let d = null;
+  try{ d = JSON.parse(load(V46_ACH_KEY) || 'null'); }catch(e){ d = null; }
+  if(!d || typeof d !== 'object' || Array.isArray(d)) d = {};
+  if(!d.unlocked || typeof d.unlocked !== 'object' || Array.isArray(d.unlocked)) d.unlocked = {};
+  if(typeof d.kills !== 'number' || !isFinite(d.kills) || d.kills < 0) d.kills = 0;
+  return { unlocked: d.unlocked, kills: d.kills };
+}
+function v46AchSave(d){ store(V46_ACH_KEY, JSON.stringify(d)); }
+function v46Toast(text){
+  const now = Date.now();
+  v46Toasts.push({ text: text, t0: now, until: now + 2800 });
+  if(v46Toasts.length > 4) v46Toasts.splice(0, v46Toasts.length - 4);
+}
+function v46AchUnlock(id){
+  let def = null;
+  for(const a of V46_ACH) if(a.id === id){ def = a; break; }
+  if(!def) return false;
+  const d = v46AchLoad();
+  if(d.unlocked[id]) return false;                      // 重复达成：不再解锁、不再提示
+  d.unlocked[id] = Date.now();
+  v46AchSave(d);
+  v46Toast(tr(V46_TXT.toastPrefix) + tr(def.name));
+  return true;
+}
+function v46KillsAdd(n){
+  const d = v46AchLoad();
+  d.kills += (n|0);
+  v46AchSave(d);
+  if(d.kills >= 100) v46AchUnlock('kills_100');
+}
+function v46CheckAch(){
+  if(!S || S.mode === 'title' || S.mode === 'garage') return;
+  if(!S._usedRevive && S.wave >= 5) v46AchUnlock('no_revive_wave5');
+  if(S.wave >= 10) v46AchUnlock('wave_10');
+  if(S.wave >= 20) v46AchUnlock('wave_20');
+  if(S.score >= 5000) v46AchUnlock('score_5000');
+  if((S.runCards || 0) >= 5) v46AchUnlock('cards_5');
+}
+
+/* ---------- 战绩存档 tincan.history：[{ts,date,run,mode,wave,score,kills,diff}] 最多 10 条 ---------- */
+function v46HistLoad(){
+  let a = null;
+  try{ a = JSON.parse(load(V46_HIST_KEY) || 'null'); }catch(e){ a = null; }
+  if(!Array.isArray(a)) return [];
+  return a.filter(x => x && typeof x === 'object').slice(-V46_HIST_MAX);
+}
+function v46HistSave(a){ store(V46_HIST_KEY, JSON.stringify(a.slice(-V46_HIST_MAX))); }
+function v46HistPut(wasDaily){
+  const a = v46HistLoad();
+  const now = Date.now();
+  const entry = { ts: now, date: v46TimeStr(now), run: S._runId || 0, mode: wasDaily ? 'daily' : 'normal',
+                  wave: S.wave|0, score: S.score|0, kills: S.kills|0, diff: OPT.diff|0 };
+  let idx = -1;
+  for(let i=a.length-1;i>=0;i--){ if(entry.run && a[i].run === entry.run){ idx = i; break; } }
+  if(idx >= 0){ entry.ts = a[idx].ts; entry.date = a[idx].date || v46TimeStr(entry.ts); a[idx] = entry; }  // 同一局续玩后再次结束：原地更新，不重复追加
+  else a.push(entry);
+  v46HistSave(a);
+}
+function v46OnRunOver(wasDaily){
+  const first = !S._runRecorded;
+  S._runRecorded = true;
+  v46HistPut(wasDaily);
+  if(wasDaily){
+    const prev = v46DailyLoad();
+    let d = prev;
+    if(first){
+      d = v46DailyCommit(S.score);                     // 每日挑战结算：runs+1、lastScore、best 取最大
+    } else {
+      d.lastScore = S.score; if(S.score > d.best) d.best = S.score; v46DailySave(d);
+    }
+    S._newBest = S.score > prev.best;                  // 今日新纪录（区别于普通模式总最佳）
+    v46AchUnlock('daily_done');
+  }
+  v46CheckAch();
+}
+/* 离开每日挑战：恢复玩家原难度与普通模式随机流 */
+function v46ExitDaily(){
+  if(!S.isDaily) return;
+  S.isDaily = false;
+  if(typeof S._dailyPrevDiff === 'number'){ OPT.diff = S._dailyPrevDiff; S._dailyPrevDiff = null; }
+  grndRestore();
+}
+
+/* ---------- 标题：每日挑战按钮（主按钮 + 今日最佳小字） ---------- */
+function drawTitleDailyBtn(r){
+  const hover = !touchMode && inRect(mouse, r), down = hover && mouse.down;
+  const db = v46DailyLoad();
+  ctx.save();
+  ctx.translate(0, down ? 1 : 0);
+  uiPanel(r.x, r.y, r.w, r.h, { fill: hover ? 'rgba(240,169,80,0.28)' : 'rgba(240,169,80,0.15)', main: true, accent: ART.tok.primary });
+  uiPrimaryLines(r.x, r.y, r.w, r.h, hover);
+  const fs = Math.min(22, Math.round(r.h * 0.46));
+  cnFit(V46_TXT.daily, r.x + r.w/2, r.y + Math.round(r.h * 0.48), fs, ART.tok.primaryHi || '#FFDFA8', 'center', r.w - 16, 'bold');
+  const fs2 = clamp(Math.round(r.h * 0.26), 9, 12);
+  cnFit(tr(V46_TXT.todayBest) + ' ' + db.best, r.x + r.w/2, r.y + r.h - Math.round(fs2 * 0.5), fs2, 'rgba(255,222,172,0.84)', 'center', r.w - 14, 'bold');
+  ctx.restore();
+}
+
+/* ---------- 成就解锁轻提示：左上 HUD 下方逐条堆叠，不挡中央预警/横幅，不打断操作 ---------- */
+function drawV46Toasts(){
+  const now = Date.now();
+  for(let i=v46Toasts.length-1;i>=0;i--){ if(now >= v46Toasts[i].until) v46Toasts.splice(i,1); }
+  if(!v46Toasts.length) return;
+  const T = ART.tok;
+  ctx.save();
+  let y = (hintNow ? 110 : 62);   // 提示条显示时下移 toast，避免重叠
+  for(const t of v46Toasts){
+    const age = now - t.t0, left = t.until - now;
+    const a = clamp(Math.min(age/160, left/320), 0, 1);
+    if(a > 0.01){
+      ctx.globalAlpha = a;
+      const fs = 14;
+      ctx.font = 'bold ' + Math.round(fs * (OPT.ui || 1)) + 'px ' + CJKFONT;
+      const tw = ctx.measureText(t.text).width;
+      const w = Math.min(W - 20, Math.ceil(tw) + 38), h = 26;
+      uiPanel(10, y, w, h, { fill: 'rgba(10,16,20,0.94)', main: true, accent: T.accent || '#74CFC6', border: T.accent || '#74CFC6' });
+      cnFit(t.text, 23, y + 18, fs, T.primaryHi || '#FFDFA8', 'left', w - 26, 'bold');
+      y += h + 6;
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 成就 / 战绩面板（标题界面浮层，可关闭） ---------- */
+function v46PanelLayout(){
+  const pw = Math.max(300, Math.min(820, W - 24));
+  const ph = Math.max(240, Math.min(H - 20, 560));
+  const px = Math.round((W - pw) / 2), py = Math.round((H - ph) / 2);
+  return { px:px, py:py, pw:pw, ph:ph, close:{ x:px + pw - 92, y:py + 12, w: 76, h: 28 } };
+}
+function clickV46Panel(p){
+  const L = v46PanelLayout();
+  if(inRect(p, L.close) || !inRect(p, { x:L.px, y:L.py, w:L.pw, h:L.ph })){ v46Panel = null; SFX.ui(); }
+}
+function drawV46Panel(){
+  const T = ART.tok;
+  const L = v46PanelLayout();
+  const kind = v46Panel;
+  v46PanelOverflow = false;
+  ctx.save();
+  ctx.fillStyle = 'rgba(6,8,11,0.80)'; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  uiPanel(L.px, L.py, L.pw, L.ph, { fill: 'rgba(12,16,20,0.985)', main: true, accent: T.accent || '#74CFC6', border: T.border || '#3A4A52' });
+  if(kind === 'ach'){
+    const data = v46AchLoad();
+    const total = V46_ACH.length;
+    let got = 0;
+    for(const a of V46_ACH) if(data.unlocked[a.id]) got++;
+    txt('ACHIEVEMENTS', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
+    cnFit(tr(V46_TXT.achTitle) + ' ' + got + '/' + total, L.px + L.pw - 104, L.py + 32, 14, T.muted || '#A7B2B8', 'right', 200);
+    const x0 = L.px + 20, y0 = L.py + 48, lw = L.pw - 40, lh = L.ph - 48 - 14;
+    const cols = (W >= 700 && lw >= 560) ? 2 : 1;
+    const rows = Math.ceil(total / cols);
+    const rowH = lh / rows;
+    const colW = (lw - (cols - 1) * 12) / cols;
+    for(let i=0;i<total;i++){
+      const a = V46_ACH[i], ts = data.unlocked[a.id] || 0, on = !!ts;
+      const col = Math.floor(i / rows), row = i % rows;
+      const x = x0 + col * (colW + 12), y = y0 + row * rowH;
+      if(x + colW > L.px + L.pw - 6 || y + rowH > L.py + L.ph - 2) v46PanelOverflow = true;
+      ctx.fillStyle = on ? 'rgba(255,214,158,0.075)' : 'rgba(14,18,24,0.55)';
+      ctx.fillRect(x, y + 2, colW, rowH - 4);
+      ctx.fillStyle = on ? (T.accent || '#74CFC6') : 'rgba(88,98,108,0.55)';
+      ctx.fillRect(x, y + 2, 3, rowH - 4);
+      cn(on ? '✓' : '○', x + 22, y + rowH * 0.5 + 5, 15, on ? (T.accent || '#74CFC6') : 'rgba(126,136,148,0.75)', 'center', 'bold');
+      const nameFs = clamp(Math.round(rowH * 0.28), 12, 17);
+      cnFit(a.name, x + 38, y + rowH * 0.42, nameFs, on ? (T.primaryHi || '#FFDFA8') : 'rgba(176,182,190,0.86)', 'left', colW - 150, 'bold');
+      cnFit(on ? (tr(V46_TXT.unlockedAt) + v46TimeStr(ts)) : V46_TXT.locked, x + colW - 10, y + rowH * 0.42, 10, on ? 'rgba(255,218,164,0.78)' : 'rgba(132,140,152,0.62)', 'right', 108);
+      cnFit(a.desc, x + 38, y + rowH * 0.78, clamp(Math.round(rowH * 0.24), 10, 13), on ? 'rgba(228,224,216,0.9)' : 'rgba(152,158,168,0.66)', 'left', colW - 50);
+    }
+  } else if(kind === 'hist'){
+    const rows = v46HistLoad().slice().reverse();
+    txt('BATTLE LOG', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
+    cnFit(tr(V46_TXT.histTitle) + ' ' + rows.length + '/' + V46_HIST_MAX, L.px + L.pw - 104, L.py + 32, 14, T.muted || '#A7B2B8', 'right', 200);
+    const x0 = L.px + 22, lw = L.pw - 44;
+    const listTop = L.py + 52, listH = L.ph - 52 - 14;
+    if(!rows.length){
+      cnFit(V46_TXT.histEmpty, L.px + L.pw / 2, L.py + L.ph * 0.52, 18, 'rgba(190,184,210,0.75)', 'center', L.pw - 60);
+    } else {
+      const defs = [
+        { k:'date',  f:0.25, label:V46_TXT.colDate },
+        { k:'mode',  f:0.12, label:V46_TXT.colMode },
+        { k:'wave',  f:0.15, label:V46_TXT.colWave },
+        { k:'score', f:0.18, label:V46_TXT.colScore },
+        { k:'kills', f:0.14, label:V46_TXT.colKills },
+        { k:'diff',  f:0.16, label:V46_TXT.colDiff }
+      ];
+      let cx = x0;
+      const xs = [];
+      for(const d of defs){ xs.push({ x:cx, w:lw * d.f, label:d.label, k:d.k }); cx += lw * d.f; }
+      const rowH = Math.min(46, (listH - 22) / rows.length);
+      for(const c of xs) cnFit(c.label, c.x + 6, listTop + 12, 12, 'rgba(160,152,190,0.85)', 'left', c.w - 12);
+      ctx.fillStyle = 'rgba(120,130,140,0.28)'; ctx.fillRect(x0, listTop + 18, lw, 1);
+      let y = listTop + 20;
+      for(let r=0;r<rows.length;r++){
+        const e = rows[r];
+        if(y + rowH > L.py + L.ph - 3) v46PanelOverflow = true;
+        if(r % 2 === 0){ ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fillRect(x0, y, lw, rowH - 2); }
+        if(r === 0){ ctx.fillStyle = T.accent || '#74CFC6'; ctx.fillRect(x0, y + 2, 3, rowH - 6); }
+        const fs = clamp(Math.round(rowH * 0.36), 11, 15);
+        const by = y + rowH * 0.5 + fs * 0.35;
+        const isDaily = e.mode === 'daily';
+        const diffDef = DIFF[e.diff | 0] || DIFF[1];
+        const vals = {
+          date: String(e.date || v46TimeStr(e.ts || Date.now())),
+          mode: isDaily ? V46_TXT.modeDaily : V46_TXT.modeNormal,
+          wave: v46Fmt(V46_TXT.waveN, e.wave | 0),
+          score: String(e.score | 0),
+          kills: String(e.kills | 0),
+          diff: diffDef.n
+        };
+        for(const c of xs){
+          const col = c.k === 'mode' ? (isDaily ? (T.accent || '#74CFC6') : 'rgba(214,210,205,0.9)')
+                    : (c.k === 'score' ? (T.primaryHi || '#FFDFA8') : 'rgba(214,210,206,0.9)');
+          cnFit(vals[c.k], c.x + 6, by, fs, col, 'left', c.w - 12, c.k === 'score' ? 'bold' : '');
+        }
+        y += rowH;
+      }
+    }
+  }
+  uiBtn(L.close, V46_TXT.close, { fs: 14 });
+}
+
+/* v46 测试/调试钩子（QA 自动化用；setDate 为日期注入，其余为只读查询） */
+window.__v46 = {
+  ver: VER,
+  date: function(){ return v46DateStr(); },
+  setDate: function(s){ v46DateOverride = (typeof s === 'string' && /^\d{8}$/.test(s)) ? s : ''; return v46DateStr(); },
+  seed: function(){ return v46DateSeed(); },
+  daily: function(){ return v46DailyLoad(); },
+  ach: function(){ return v46AchLoad(); },
+  hist: function(){ return v46HistLoad(); },
+  state: function(){ return { mode:S.mode, wave:S.wave, score:S.score, kills:S.kills, best:S.best, isDaily:!!S.isDaily,
+    dailySeed:S.dailySeed||0, dailyDate:S.dailyDate||'', diff:OPT.diff|0, panel:v46Panel, runRecorded:!!S._runRecorded,
+    runCards:S.runCards||0, tutorialStep:tutorialStep, tutActive: !!TUT.active }; },
+  panel: function(){ return v46Panel; },
+  closePanel: function(){ v46Panel = null; },
+  rect: function(k){ const B = titleBtns(); const r = B[k]; return r ? { x:r.x, y:r.y, w:r.w, h:r.h } : null; },
+  panelRect: function(){ const L = v46PanelLayout(); return { px:L.px, py:L.py, pw:L.pw, ph:L.ph, close:L.close }; },
+  overflow: function(){ return v46PanelOverflow; },
+  toasts: function(){ return v46Toasts.map(function(t){ return t.text; }); }
+};
 /* 标题界面：俯视 / 等距 一键切换（和 V 键等价，触屏也能点） */
 function viewToggleRect(){
   const CB = camBtns();
@@ -5681,7 +6472,7 @@ function drawTitle(){
       txt(lab, r.x+r.w/2, r.y+r.h/2+8, 20, hv ? ART.tok.primaryHi : ART.tok.text, 'center');
     }
     uiPanel(S3.num.x, S3.num.y, S3.num.w, S3.num.h, { fill: 'rgba(240,169,80,0.14)', main: true, border: ART.tok.primary, accent: ART.tok.primary });
-    txt('第 '+S.sel+' 波', S3.num.x+S3.num.w/2, S3.num.y+S3.num.h/2+8, 18, ART.tok.primaryHi || '#FFDFA8', 'center', 'bold');
+    txt(LANG === 'en' ? ('Wave ' + S.sel) : ('第 ' + S.sel + ' 波'), S3.num.x+S3.num.w/2, S3.num.y+S3.num.h/2+8, 18, ART.tok.primaryHi || '#FFDFA8', 'center', 'bold');
   }
 
   // 镜头档位
@@ -5705,14 +6496,16 @@ function drawTitle(){
   }
 
   const B = titleBtns();
-  for(const b of [B.resume, B.start, B.garage, B.opt].filter(Boolean)){
+  for(const b of [B.resume, B.start, B.garage, B.opt, B.ach, B.hist].filter(Boolean)){
     uiBtn(b, b.label, { main: b.main, fs: Math.min(24, Math.round(b.h*0.42)) });
   }
-  txt('BEST '+S.best, W-16, H-14, 16, 'rgba(140,132,170,0.5)','right');
+  if(B.daily) drawTitleDailyBtn(B.daily);      // v46：每日挑战（主按钮 + 今日最佳小字）
+  txt('BEST '+S.best, W-16, (H < 520 ? H - 5 : H - 14), (H < 520 ? 13 : 16), 'rgba(140,132,170,0.5)','right');   // 小横屏避免压到第二行标题按钮
   txt(VER, 14, 20, 11, 'rgba(140,132,170,0.35)');
 }
 
 function clickTitle(p){
+  if(v46Panel){ clickV46Panel(p); return; }    // v46：成就/战绩面板打开时优先处理关闭
   {
     const S3 = stepperLayout();
     const map = [[S3.down2,-10],[S3.down1,-1],[S3.up1,1],[S3.up2,10]];
@@ -5740,6 +6533,9 @@ function clickTitle(p){
   if(inRect(p, B.start)){ SFX.pick(); startGame(S.sel); return; }
   if(inRect(p, B.garage)){ SFX.ui(); gSlot=0; S.mode='garage'; return; }
   if(inRect(p, B.opt)){ SFX.ui(); settingsFromMenu = true; paused = true; return; }
+  if(B.daily && inRect(p, B.daily)){ SFX.pick(); startGame(1, true); return; }   // v46：每日挑战（固定第 1 波/普通难度/日期种子）
+  if(B.ach && inRect(p, B.ach)){ SFX.ui(); v46Panel = 'ach'; return; }           // v46：成就面板
+  if(B.hist && inRect(p, B.hist)){ SFX.ui(); v46Panel = 'hist'; return; }        // v46：战绩面板
 }
 
 /* ---------- 结束 ---------- */
@@ -5756,18 +6552,23 @@ function drawOver(){
   ctx.save(); ctx.strokeStyle='rgba(58,74,82,0.9)'; ctx.lineWidth=1; ctx.setLineDash([8,6]);
   ctx.beginPath(); ctx.moveTo(W/2-140, Math.round(H*0.512)); ctx.lineTo(W/2+140, Math.round(H*0.512)); ctx.stroke();
   ctx.setLineDash([]); ctx.restore();
-  cnFit('最高 '+S.best+'   ·   撑到第 '+S.wave+' 波', W/2, Math.round(H*0.548), 18, T.text || '#F0ECE2', 'center', W-60);
+  if(S.isDaily){
+    // v46：每日挑战结算可见反馈 —— 标注「每日挑战」与今日最佳
+    cnFit(tr(V46_TXT.overDailyTag) + '  ·  ' + v46Fmt(V46_TXT.overDailyBest, v46DailyLoad().best), W/2, Math.round(H*0.548), 18, T.accent || '#74CFC6', 'center', W-60, 'bold');
+  } else {
+    cnFit(LANG === 'en' ? ('Best ' + S.best + '   ·   Reached wave ' + S.wave) : ('最高 '+S.best+'   ·   撑到第 '+S.wave+' 波'), W/2, Math.round(H*0.548), 18, T.text || '#F0ECE2', 'center', W-60);
+  }
   if(S._newBest){
     // 新纪录：accent 文字 + 1px 下划线（不做循环扫光）
     const ny = Math.round(H*0.578);
-    cnFit('新纪录', W/2, ny, 15, T.accent || '#74CFC6', 'center', W-80, 'bold');
+    cnFit(S.isDaily ? V46_TXT.overDailyNew : '新纪录', W/2, ny, 15, T.accent || '#74CFC6', 'center', W-80, 'bold');
     ctx.fillStyle = T.accent || '#74CFC6'; ctx.fillRect(W/2 - 26, ny + 4, 52, 1);
   }
-  const labels = ['继续  第 '+S.wave+' 波', '返回选关'];
+  const labels = S.isDaily ? [V46_TXT.overDailyBtn1, V46_TXT.overDailyBtn2] : [LANG === 'en' ? ('Resume  Wave ' + S.wave) : ('继续  第 '+S.wave+' 波'), '返回选关'];
   for(let i=0;i<2;i++){
     uiBtn(overBtn(i), labels[i], { main: i===0, fs: 24 });
   }
-  cn('继续会保留已获得的升级', W/2, Math.round(H*0.90), 16, 'rgba(167,178,184,0.72)', 'center');
+  cn(S.isDaily ? V46_TXT.overDailyHint : '继续会保留已获得的升级', W/2, Math.round(H*0.90), 16, 'rgba(167,178,184,0.72)', 'center');
 }
 
 /* ---------- 暂停 / 设置 ---------- */
@@ -5795,11 +6596,12 @@ const ROWDEF = [
   { id:'yaw',    label:'视角旋转', kind:'slider', step:0.1 },
   { id:'perf',   label:'性能档位', kind:'cycle' },
   { id:'gl',     label:'3D 渲染（WebGL）', kind:'toggle' },
-  { id:'diff',   label:'难度', kind:'cycle' }
+  { id:'diff',   label:'难度', kind:'cycle' },
+  { id:'lang',   label:'语言', kind:'cycle' }
 ];
 
 function pauseLayout(){
-  const compact = H < 560;                 // 小横屏/小窗：压缩头部间距，让 15 行设置完整落在面板内
+  const compact = H < 560;                 // 小横屏/小窗：压缩头部间距，让 16 行设置完整落在面板内
   const pw = Math.min(600, W-70);
   const ph = Math.min(520, H - (compact ? 16 : 40));
   const px = (W-pw)/2, py = (H-ph)/2;
@@ -5843,7 +6645,7 @@ function pauseLayout(){
 
   const sy0 = jumpY + jumpH + (compact ? 6 : 10);
   const bottomPad = compact ? 10 : 20;
-  const rh = Math.max(compact ? 16 : 24, (py + ph - bottomPad - sy0)/ROWDEF.length);
+  const rh = Math.max(compact ? 16 : 21, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内
   const rows = ROWDEF.map((d,i)=>({ def:d, id:d.id, label:d.label, x:px+28, y: sy0+i*rh, w: inner, h: rh }));
   return {px,py,pw,ph,acts,rows,rh,jump:jump,compact,titleY:py + (compact ? 26 : Math.round(ph*0.10))};
 }
@@ -5871,6 +6673,7 @@ function optVal(id){
   if(id==='crt') return OPT.crt;
   if(id==='sticks') return OPT.sticks;
   if(id==='assist') return OPT.assist;
+  if(id==='lang') return LANG;
   return DIFF[OPT.diff].n;
 }
 function optSet(id, d){
@@ -5893,6 +6696,7 @@ function optSet(id, d){
     OPT.gl = !!RENDER_GL;
   }
   else if(id==='diff'){ OPT.diff = (OPT.diff+1)%3; }
+  else if(id==='lang'){ setLanguage(LANG === 'en' ? 'zh' : 'en'); }
   saveOpt();
 }
 
@@ -5904,7 +6708,7 @@ function clickPause(p){
     else if(a.id==='back'){ paused=false; settingsFromMenu=false; }
     else if(a.id==='replay'){ SFX.ui(); startTutorialReplay(); return; }
     else if(a.id==='retry'){ paused=false; retryWave(false); }
-    else { paused=false; settingsFromMenu=false; S.mode='title'; }
+    else { paused=false; settingsFromMenu=false; v46ExitDaily(); v46Panel=null; S.mode='title'; }
     SFX.ui(); return;
   }
   {
@@ -5917,7 +6721,7 @@ function clickPause(p){
       const n = clamp(S.jumpSel||S.wave, 1, 99);
       paused = false; settingsFromMenu = false;
       jumpTo(n);
-      S.banner = '已跳转 · 第 ' + n + ' 波';
+      S.banner = (LANG === 'en') ? ('Jumped · Wave ' + n) : ('已跳转 · 第 ' + n + ' 波');
       S.bannerT = 1.6;
       SFX.pick();
       return;
@@ -5957,7 +6761,7 @@ function drawPause(){
   uiPanel(L.px, L.py, L.pw, L.ph, { fill: 'rgba(14,18,22,0.97)', main:true, accent: ART.tok.primary, border: ART.tok.border });
 
   txt(settingsFromMenu?'SETTINGS':'PAUSED', L.px+28, L.titleY, settingsFromMenu?20:24, ART.tok.primaryHi || '#FFDFA8');
-  cn(settingsFromMenu?'设置':'暂停', L.px+L.pw-28, L.titleY, 16, ART.tok.muted || '#A7B2B8', 'right');
+  cn(LANG === 'en' ? '' : (settingsFromMenu?'设置':'暂停'), L.px+L.pw-28, L.titleY, 16, ART.tok.muted || '#A7B2B8', 'right');   // EN：左上已有 SETTINGS/PAUSED，不再重复
 
   for(const a of L.acts){
     uiBtn(a, a.label, { main: a.main, fs: Math.min(22, Math.round(a.h*0.40)) });
@@ -5972,7 +6776,7 @@ function drawPause(){
       txt(lab, r.x+r.w/2, r.y+r.h/2+7, 17, hv ? ART.tok.primaryHi : ART.tok.text, 'center');
     }
     uiPanel(J.num.x, J.num.y, J.num.w, J.num.h, { fill: 'rgba(240,169,80,0.10)', stripe: 0, border: ART.tok.primary });
-    txt('跳到第 '+(S.jumpSel||S.wave)+' 波 ▸', J.num.x+J.num.w/2, J.num.y+J.num.h/2+6, 15, ART.tok.primaryHi || '#FFDFA8','center');
+    txt(LANG === 'en' ? ('Jump to Wave ' + (S.jumpSel||S.wave) + ' ▸') : ('跳到第 '+(S.jumpSel||S.wave)+' 波 ▸'), J.num.x+J.num.w/2, J.num.y+J.num.h/2+6, 15, ART.tok.primaryHi || '#FFDFA8','center');
     uiBtn(J.go, '跳转', { main: true, fs: 15 });
   }
 
@@ -6001,7 +6805,7 @@ function drawPause(){
         : (r.id==='tilt') ? (Math.round((OPT.tilt===undefined?33:OPT.tilt))+'°')
         : r.id==='themeAmt' ? (Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt))*100)+'%') : (Math.round(val*100)+'%'), v.minus.x-14, r.y+r.h/2+6, 15, 'rgba(160,150,195,0.8)', 'right');
     } else if(r.def.kind==='cycle'){
-      cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
+      cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
     } else {
       const on = (r.id==='crt') ? OPT.crt : (r.id==='sticks') ? OPT.sticks : (r.id==='gl') ? RENDER_GL : OPT.assist;
       const pw2 = 62, ph2 = Math.min(28, r.h-10);
@@ -6090,7 +6894,7 @@ function drawTutorial(){
     cnFit(rr2[0], L.px+96, yy+3, 14, '#ffd79a', 'center', 98);
     cnFit(rr2[1], L.px+172, yy+4, 16, 'rgba(222,214,240,0.92)', 'left', L.pw-212);
   }
-  txt('ENTER / SPACE 下一步   ·   ESC / 左下「跳过」可跳过，仅首次自动弹出', L.px+L.pw/2, L.py+L.ph-72, 12, 'rgba(160,150,180,0.55)', 'center');
+  txt(LANG === 'en' ? 'ENTER/SPACE: next   ·   ESC: skip' : 'ENTER / SPACE 下一步   ·   ESC / 左下「跳过」可跳过，仅首次自动弹出', L.px+L.pw/2, L.py+L.ph-72, 12, 'rgba(160,150,180,0.55)', 'center');
   const btns = [[L.skip,'跳过',false],[L.next, tutorialStep === TUT_STEPS.length-1 ? '开始战斗' : '下一步  ▸', true]];
   for(const [b, label, main] of btns){
     const hv = inRect(mouse, b) && !touchMode;
@@ -6250,7 +7054,7 @@ function drawTutCoach(){
   }
   uiBtn(B.ok, info.ok, { main:true, fs:compact ? 13 : 15 });
   uiBtn(B.skip, '跳过引导', { fs:compact ? 12 : 14 });
-  uiBtn(B.input, '切换为' + (tutInputKind() === 'touch' ? '键鼠' : '触屏') + '说明', { fs:compact ? 11 : 13 });
+  uiBtn(B.input, LANG === 'en' ? (tutInputKind() === 'touch' ? 'Keyboard Guide' : 'Touch Guide') : ('切换为' + (tutInputKind() === 'touch' ? '键鼠' : '触屏') + '说明'), { fs:compact ? 11 : 13 });
 }
 function tutPlayClick(p){
   if(!TUT.active || S.mode !== 'play' || TUT.step === 1) return false;
@@ -6269,6 +7073,11 @@ function tutPlayClick(p){
 /* 首次选卡教练：复用现有卡面/锁定/换一批，不新增面板层或消费 */
 function tutCardsSkipRect(){ return { x:W - 124, y:10, w:112, h:28 }; }
 function tutCardsLines(){
+  if (LANG === 'en') return [
+    '① Cards: click a card to mount it; effects apply for this run',
+    '② Lock: click the top-right square, up to ' + MAX_PINS + ' cards; locked cards always appear in every draw',
+    "③ Reroll: redraw " + CARD_N + " cards for free, unlimited, and it doesn't use this pick"
+  ];
   return [
     '① 卡牌：点卡面装上，效果本局立即生效',
     '② 锁定：点右上角方块，最多 ' + MAX_PINS + ' 张；锁定后每次抽卡必出',
@@ -6343,7 +7152,7 @@ function drawHintNow(){
   ctx.save();
   ctx.globalAlpha = Math.max(0, a);
   uiPanel(x, y, w, h, { fill:'rgba(20,16,14,0.94)', border:'rgba(255,176,96,0.72)', accent:'#FFB060', stripe:2 });
-  cnFit(def.title + ' · ' + def.text, W / 2, y + h / 2 + (compact ? 4 : 5), compact ? 12 : 14, '#FFE8C8', 'center', w - 28, 'bold');
+  cnFit(tr(def.title) + ' · ' + tr(def.text), W / 2, y + h / 2 + (compact ? 4 : 5), compact ? 12 : 14, '#FFE8C8', 'center', w - 28, 'bold');
   ctx.restore();
 }
 
@@ -8027,7 +8836,8 @@ function glEnsureTextures(){
   if(!GL.grainCv && A.post.grain > 0) GL.grainCv = buildGrainCanvas();
   // 地面（F1/F2：地图 grid 变化也重建烘焙底色 + 平铺细节 + W3 装饰）
   let gridH = 0; for(let i = 0; i < grid.length; i++) gridH = (gridH * 31 + grid[i]) | 0;
-  const floorSig = W + 'x' + H + '|' + S.theme + '|' + ART_KEY + '|' + (floorCells ? floorCells.length : 0) + '|' + gridH;
+  /* v46 perf P0：地面烘焙签名改用波次代次 S.wave，碎砖不再触发整图重烘焙（原先同一帧内 O(n²) 装饰重排放大 125–270ms 长帧）；被毁砖块的 5px 墙根 AO 残留至本波结束，A/B 实测最大 Δ9/255、肉眼不可见 */
+  const floorSig = W + 'x' + H + '|' + S.theme + '|' + ART_KEY + '|' + (floorCells ? floorCells.length : 0) + '|' + 'wave' + S.wave;
   if(GL.floorSig !== floorSig){
     GL.floorSig = floorSig;
     const c = buildArtFloorCanvas(th);
@@ -11715,7 +12525,7 @@ function draw(){
   ctx.setTransform.apply(ctx, uiTf());
 
   if(PORTRAIT){ drawRotateHint(); return; }
-  if(S.mode==='title'){ drawTitle(); if(paused) drawPause(); overlay(); return; }
+  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(paused) drawPause(); overlay(); return; }
   if(S.mode==='garage'){ drawGarage(); if(paused) drawPause(); overlay(); return; }
 
   if(GLMODE){
@@ -11844,6 +12654,7 @@ function draw(){
   if(tutorialStep >= 0) drawTutorial();
 
   if(S.mode==='play' && !paused && tutorialStep < 0) drawReticle();
+  drawV46Toasts();                 // v46：成就解锁轻提示（画在结算/遮罩之上、最顶层 UI）
   overlay();
 }
 
