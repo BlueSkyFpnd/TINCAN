@@ -90,8 +90,8 @@ reports/v441/release/             包内 EVIDENCE 摘要
 
 ## License / 许可证
 
-- 项目代码目前**未声明项目级开源许可证**（默认保留所有权利）；`vendor/three.min.js` 适用 [vendor/THREE-LICENSE.txt](vendor/THREE-LICENSE.txt)（MIT）。  
-- 若计划以开源许可证发布，请先在仓库加入 `LICENSE`（如 MIT / Apache-2.0）再公开；这属于项目所有者的选择。
+- 本项目以 [MIT License](LICENSE) 开源：可自由使用、复制、修改、合并、发布、分发、再许可和/或销售，须在副本中保留版权声明与许可声明；软件按“现状”提供，不附带任何明示或暗示的担保。
+- `vendor/three.min.js` 适用 [vendor/THREE-LICENSE.txt](vendor/THREE-LICENSE.txt)（MIT）。
 
 ## English quick start
 
