@@ -34,3 +34,12 @@ zip 条目：index.html、index.v46.1.0.html、manifest.json、sw.js、LICENSE�
 
 ## 已知残余
 见 `docs/KNOWN_LIMITATIONS_v46.1.0.md`：between 仍 3–5 次 56–64ms、play 早期一次性 ~184–203ms、loadMs +0.2–0.3s、~23.5MB CPU 缓存、性能仅默认画风+wave1→6 复测；每日挑战纯本地/7 日历史/刷新重开/0 分计次；英文未经母语审校；继承 v44.1.0 FX WARN 与未闭合 36run/长局项。
+
+## 发布后核验（2026-12-30 01:27 CST）
+
+- 发布提交：`577f2cbf58493c5ece3485cb6406834708d12950`（Release TINCAN v46.1.0: daily hardening + P1/P2 performance；15 files changed, 13994 insertions(+), 108 deletions(-)）；本地/远端 main 一致；工作区干净。
+- **GitHub Actions** `smoke` 运行 52574159485 → **success**（https://github.com/BlueSkyFpnd/TINCAN/actions/runs/52574159485）：`PASS index.html sha256 matches release anchor — v46.1.0`、`PASS index.html size — 846193`、`PASS S.mode reaches play — 2865ms`、`PASS title contains v46.1.0`、`summary: PASS=13 WARN=0 FAIL=0 -> PASS`。
+- **GitHub Pages**：`built@577f2cb`；线上 `https://blueskyfpnd.github.io/TINCAN/index.html` 返回 200、846,193 字节、SHA-256 `F0C5FD1AADDC7B4DCAC27BA19EAAA0045A594739FFDA4677031F3DCDEC5CB2FE`（与本地一致）；线上 `sw.js` `const CACHE = 'tincan-v46.1.0'`；线上 `manifest.json` name `TINCAN · 铁罐 v46.1.0`。
+- **线上真实浏览器冒烟**（headless Chrome 159，`https://blueskyfpnd.github.io/TINCAN/?auto=1&gl=1&wave=1&seed=43&lang=en`）：`mode=play`、`wave=1`、`ver=v46.1.0`、`lang=en`、`docLang=en`、`renderGL=true`、Service Worker controller=true、exceptions=0、consoleErrors=0；截图 `v46.1/shared/live-v46.1-en.png`。
+- **GitHub Release v46.1.0**：https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v46.1.0 （draft=false、prerelease=false，targetCommitish=577f2cb，published 2026-12-29T17:25:34Z）；资产 `TINCAN-v46.1.0.zip` size=930,036、state=uploaded、digest `sha256:f26a541fdea6bb7354442f25c99f36a42f3173347c649f735e6e402ade680bdf`（与本地一致）。
+- 仓库描述更新为 v46.1.0；保留的 v46.0.0（Release、`index.v46.0.0.html`、`dist/TINCAN-v46.0.0.zip`）与 v44.1.0 资产未动。
