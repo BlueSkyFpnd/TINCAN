@@ -31,7 +31,7 @@ const EN_V47B = {
 };
 Object.assign(EN, EN_V47B);
 const BOSS_BY_THEME = [
-  { id:'wilds', n:'荒原头狼', en:'Prairie Alpha', hpMul:0.90, spdMul:1.12, chargeMul:0.90,
+  { id:'wilds', n:'荒原头狼', en:'Prairie Alpha', hpMul:0.85, spdMul:1.12, chargeMul:0.90,
     fan:{n:3, gap:0.16, spdMul:1.00}, ring:[10,14,18], col:'#d97a86', col2:'#ffd0d8', dark:'#6e2c3a',
     hint:'绕圈游斗：离开红色通道再还击',
     lungeFirst:3.5, lungeCd:7.0, lungeCd2:5.8, lungeLen:240, lungeHalfW:26, lungeWarn:0.85, lungeT:0.38, lungeSpd:640, lungeHitR:20,
@@ -46,7 +46,7 @@ const BOSS_BY_THEME = [
     emergeRing:8, emergeRing2:10, emergeSpd:0.70, emergeSpd2:0.72, emergeLife:2.2 },
   { id:'ruins', n:'残垣炮垒', en:'Ruin Bastion', hpMul:0.90, spdMul:0.98, chargeMul:1.05,
     fan:{n:5, gap:0.15, spdMul:1.00}, ring:[8,12,16], col:'#b8653a', col2:'#ffc48a', dark:'#5e2c14',
-    armorFront:0.65, armorRear:1.25, keepRange:true,
+    armorFront:0.70, armorRear:1.10, keepRange:true,
     lanceFirst:3.0, lanceCd:4.5, lanceCd2:3.6, lanceSpd:1.70, lanceLife:1.10, lanceLen:420,
     rubbleFirst:4.0, rubbleCd:5.5, rubbleCd2:4.6, rubbleR:46, rubbleWarn:0.95, rubbleN:3, rubbleN2:4 },
   { id:'sand', n:'沙暴旋涡', en:'Sirocco Vortex', hpMul:1.00, spdMul:0.94, chargeMul:0.97,

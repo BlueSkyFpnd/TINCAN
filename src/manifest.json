@@ -1,9 +1,9 @@
 {
   "name": "TINCAN · 铁罐",
-  "version": "v47.0.0",
+  "version": "v47.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 941778,
+  "scriptBytes": 967367,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -26,8 +26,8 @@
     {
       "file": "js/03-boss-variants.js",
       "title": "v47 主题 BOSS 变体（熔炉·熔渣暴君 / 废墟·残垣炮垒）与 bossZones、EN_V47B",
-      "lines": 424,
-      "bytes": 22395
+      "lines": 770,
+      "bytes": 42151
     },
     {
       "file": "js/04-audio.js",
@@ -75,7 +75,7 @@
       "file": "js/11-bullets.js",
       "title": "子弹",
       "lines": 124,
-      "bytes": 4594
+      "bytes": 4688
     },
     {
       "file": "js/12-player.js",
@@ -86,14 +86,14 @@
     {
       "file": "js/13-enemies.js",
       "title": "敌人（AI/受击/击杀/BOSS 弹幕）",
-      "lines": 163,
-      "bytes": 7620
+      "lines": 171,
+      "bytes": 8192
     },
     {
       "file": "js/14-flow-field.js",
       "title": "流场寻路（8 方向 Dijkstra）",
-      "lines": 288,
-      "bytes": 11954
+      "lines": 307,
+      "bytes": 13333
     },
     {
       "file": "js/15-explosions.js",
@@ -104,8 +104,8 @@
     {
       "file": "js/16-waves.js",
       "title": "波次（nextWave/checkWave）",
-      "lines": 104,
-      "bytes": 4487
+      "lines": 114,
+      "bytes": 5207
     },
     {
       "file": "js/17-upgrade-cards.js",
@@ -117,19 +117,19 @@
       "file": "js/18-run-start.js",
       "title": "开局 / 重来（startGame/reset）",
       "lines": 121,
-      "bytes": 6174
+      "bytes": 6320
     },
     {
       "file": "js/19-run-save.js",
       "title": "断点续玩存档 tincan.run",
-      "lines": 119,
-      "bytes": 6019
+      "lines": 121,
+      "bytes": 6413
     },
     {
       "file": "js/20-main-update.js",
       "title": "主更新 update()",
-      "lines": 100,
-      "bytes": 3542
+      "lines": 106,
+      "bytes": 4329
     },
     {
       "file": "js/21-pseudo3d-draw.js",
@@ -146,8 +146,8 @@
     {
       "file": "js/23-extrude3d.js",
       "title": "伪 3D 挤出",
-      "lines": 370,
-      "bytes": 18372
+      "lines": 371,
+      "bytes": 18515
     },
     {
       "file": "js/24-draw-tank.js",
@@ -164,8 +164,8 @@
     {
       "file": "js/26-hud.js",
       "title": "HUD",
-      "lines": 278,
-      "bytes": 14218
+      "lines": 279,
+      "bytes": 14362
     },
     {
       "file": "js/27-card-draft.js",
@@ -200,8 +200,8 @@
     {
       "file": "js/32-v47-events.js",
       "title": "v47 波间事件（补给箱/祭坛）与 EN_V47E",
-      "lines": 305,
-      "bytes": 16794
+      "lines": 320,
+      "bytes": 17899
     },
     {
       "file": "js/33-v47-meta-heat-armory.js",
@@ -273,7 +273,7 @@
       "file": "js/44-gl-landmarks.js",
       "title": "主题地标 3D",
       "lines": 715,
-      "bytes": 47519
+      "bytes": 47636
     },
     {
       "file": "js/45-gl-bloom-water.js",
@@ -315,13 +315,13 @@
       "file": "js/51-overlay2d.js",
       "title": "2D 叠加层（粒子/灯光/血条/预警投影）",
       "lines": 261,
-      "bytes": 14815
+      "bytes": 14955
     },
     {
       "file": "js/52-main-draw.js",
       "title": "主绘制 draw()",
       "lines": 204,
-      "bytes": 7878
+      "bytes": 7970
     },
     {
       "file": "js/53-theme-weather.js",
