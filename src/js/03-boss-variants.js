@@ -39,7 +39,7 @@ const BOSS_BY_THEME = [
   { id:'forge', n:'熔渣暴君', en:'Slag Tyrant', hpMul:1.08, spdMul:0.90, chargeMul:1.00,
     fan:{n:9, gap:0.105, spdMul:0.72}, ring:[10,14,18], col:'#e0904a', col2:'#ffe0b0', dark:'#7a3410',
     sigFirst:5.0, sigCd:[7.5,6.5,5.6], sigP2:5.2, ventR:54, ventWarn:1.10, ventWarn2:0.95, ventRing:6, ventRing2:8, ventSpd:0.60, ventLife:1.8 },
-  { id:'mire', n:'泥沼潜鳄', en:'Mire Lurker', hpMul:1.00, spdMul:0.96, chargeMul:1.05,
+  { id:'mire', n:'泥沼潜鳄', en:'Mire Lurker', hpMul:0.88, spdMul:0.96, chargeMul:1.05,
     fan:{n:5, gap:0.15, spdMul:0.82}, ring:[10,14,18], col:'#7fa66a', col2:'#d6f0b8', dark:'#33422a',
     hint:'下潜不可选中：白环收完前离开出水点',
     subFirst:2.5, subCd:[10.5, 9.0, 8.0], subCd2:7.5, subDur:1.15, subDur2:0.95, emergeR:62,

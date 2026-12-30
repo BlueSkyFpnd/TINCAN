@@ -2,7 +2,7 @@
   "version": "v47.1.0",
   "file": "index.html",
   "bytes": 969268,
-  "sha256": "37F564D66A4933ECF89DF1E2FD420FBF57AC20F4AA8853F78F3E7F7E801E8DF7",
+  "sha256": "11504738F43BAAE48B64854379A3BDD8E27BB2B3C9F51BF370D32426094A2FC7",
   "scriptInnerBytes": 967706,
   "modules": 56,
   "generatedBy": "tools/build.mjs"
