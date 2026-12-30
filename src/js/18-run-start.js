@@ -12,7 +12,7 @@ function baseStats(){
   P.spd   = 164 * LH.spd * LK.spd * (LG.spd||1) * (LE.spd||1);
   P.rate  = 0.19 * LT.rate * (LA.rateMul||1) * (LG.rate||1) * (LE.rate||1);
   P.bspd  = 600 * LT.bspd * (LA.bspdMul||1);
-  P.shots = LT.shots;
+  P.shots = LT.shots + (LG.shots||0);   // v47.1 附件·双联炮座：弹丸 +1
   P.pierce= LT.pierce + (LA.pierce||0);
   P.bounces = 1 + LA.bounce + (LG.bounce||0);
   P.splash  = LA.splash;
@@ -29,7 +29,9 @@ function baseStats(){
   P.drone   = LG.drone || 0; P.droneT = 32;
   P.waterSpd = LK.water ? 1 : 0.6;
   P.crit=0; P.vamp=0; P.ricochet=0; P.freeze=0; P.muzzle=0;
-  P.hullPassive = LH.passive || 0;   // v47 车体被动（炉心=1：余温）
+  P.hullPassive = LH.passive || 0;   // v47 车体被动（炉心=1：余温；v47.1 掠影=2：滑步；棱镜=3：折光）
+  P.dashCdMul = (LH.passive === 2) ? 0.75 : 1;          // v47.1 掠影：冲刺冷却 -25%（HUD 冷却条分母同用）
+  if(LH.passive === 3) P.shield += 0.5;                 // v47.1 棱镜：折光 受伤后无敌时间 +0.5s（须在 P.shield = LR.shield 之后）
   P.cd=0; P.inv=1.6; P.flash=0; P.vx=0; P.vy=0; P.dashCd=0; P.dashT=0; P.fireKick=0;
   S.lives = Math.max(1, 3 + (LG.life||0) - heatMods().livesPenalty);   // v47 H7：开局复活次数 -1（下限 1）
   S.kills = 0;

@@ -21,15 +21,21 @@ function garageLayout(){
   // v47：车体 9 件（已购炉心）在 3 列布局下第 9 格会落到右下成品预览面板下方 → 网格左移 96；
   //      未拥有(8 件)/其他槽/4 列/2 列时 gx 与 v46 逐像素一致（对旧布局零回归）
   if(cols === 3 && gKey === 'hull' && items.length > 8) gx = Math.max(28, gx - 96);
+  // v47.1：2 列窄屏（逻辑 630×420 / 540×420）网格居中时会压到右下的成品预览面板（v46 既有布局）→ 左移到预览左侧（大尺寸 3/4 列不受影响）
+  if(cols === 2) gx = Math.max(28, Math.min(gx, W - 188 - gw));
   const rows = Math.ceil(items.length/cols);
   const gy = Math.round(H*0.235);
   const avail = Math.max(60, colY - 10 - gy);
-  const cellH = Math.max(42, Math.min(94, (avail - (rows-1)*10)/rows));
+  // v47.1：hull 追加到 11 项后 2 列窄屏（逻辑 630×420 / 540×420）是 6 行，旧的 cellH 下限 42 会让 6×42+5×10 越过 colY 压到色板和按钮 →
+  //        只有「按 42 排不下」时才把行距收到 6 并允许格子缩到 24；常规尺寸（960×630 / 780×690 / 960×600）仍走原公式、逐像素不变
+  const tight = (rows*42 + (rows-1)*10) > avail;
+  const gap = tight ? 6 : 10;
+  const cellH = tight ? Math.max(24, Math.min(94, (avail - (rows-1)*gap)/rows)) : Math.min(94, (avail - (rows-1)*gap)/rows);
   const cellW = (gw - (cols-1)*12)/cols;
   const cells = items.map((o,k)=>({
     i:o.i, it:o.it,
     x: gx + (k%cols)*(cellW+12),
-    y: gy + Math.floor(k/cols)*(cellH+10),
+    y: gy + Math.floor(k/cols)*(cellH+gap),
     w: cellW, h: cellH
   }));
 
@@ -96,7 +102,7 @@ function drawGarage(){
     const tw3 = c.w - tw2 - (LANG === 'en' ? 14 : 20);   // i18n：EN 文字区 226-61-14=151px，容纳最长 140.5px（9px）
     const fs = Math.min(17, Math.max(10, Math.round(c.h*0.26)));
     cnFit(c.it.n, tx, c.y + c.h*0.41, fs, on ? ART.tok.primaryHi : (ART.tok.text || '#F0ECE2'), 'left', tw3, on?'bold':'');
-    if(c.it.d) cnFit(c.it.d, tx, c.y + c.h*0.73, Math.max(9, fs-3), 'rgba(214,210,200,0.86)', 'left', tw3);
+    if(c.it.d) cnClip(c.it.d, tx, c.y + c.h*0.73, Math.max(9, fs-3), 'rgba(214,210,200,0.86)', 'left', tw3);   // v47.1：长描述缩到 9px 仍放不下则省略号截断，不压到邻格
   }
 
   if(L.showCol){

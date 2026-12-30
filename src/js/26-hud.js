@@ -44,7 +44,7 @@ function drawHUD(){
   {
     const dw = Math.max(64, P.maxhp*pipGap - 6), dy = H-72;
     const ready = P.dashCd <= 0;
-    const rd = ready ? 1 : clamp(1 - P.dashCd/DASH_CD, 0, 1);
+    const rd = ready ? 1 : clamp(1 - P.dashCd/(DASH_CD * (P.dashCdMul || 1)), 0, 1);   // v47.1 分母同用掠影冷却倍率
     ctx.fillStyle='rgba(10,13,16,0.72)'; ctx.fillRect(16, dy-1, dw+2, 6);
     ctx.fillStyle = ready ? (ART.tok.accent || '#74CFC6') : 'rgba(111,201,192,0.38)';
     ctx.fillRect(16, dy, dw*rd, 4);

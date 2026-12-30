@@ -66,7 +66,7 @@ function tryDash(){
   const m = Math.hypot(dx,dy);
   if(m < 0.25){ dx = Math.cos(P.ang); dy = Math.sin(P.ang); }
   else { dx /= m; dy /= m; }
-  P.dashT = DASH_T; P.dashCd = DASH_CD;
+  P.dashT = DASH_T; P.dashCd = DASH_CD * (P.dashCdMul || 1);   // v47.1 掠影：冲刺冷却 ×0.75
   P.dashX = dx; P.dashY = dy;
   P.inv = Math.max(P.inv, DASH_T + 0.10);
   P.vx = dx*P.spd*3.0; P.vy = dy*P.spd*3.0;

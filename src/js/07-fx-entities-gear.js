@@ -52,7 +52,7 @@ const P = {
   dmg:1, crit:0, shield:0, regen:0, vamp:0, ricochet:0, freeze:0, muzzle:0,
   spread:0.09, blife:2.4, waterSpd:0.6,
   burn:0, thorns:0, ram:0, bumper:0, sideGun:0,
-  dashCd:0, dashT:0, dashX:0, dashY:0, fireKick:0, hullPassive:0
+  dashCd:0, dashT:0, dashX:0, dashY:0, fireKick:0, hullPassive:0, dashCdMul:1
 };
 const taken = {};
 
@@ -67,7 +67,9 @@ const PARTS = {
     { n:'步兵车体', d:'生命+1 移速+2%',    hp:1,  spd:1.02 },
     { n:'犀牛车体', d:'生命+3 移速-8%',    hp:3,  spd:0.92 },
     { n:'幽灵车体', d:'生命-1 移速+20%',   hp:-1, spd:1.20 },
-    { n:'炉心', d:'生命+2 移速-10% · 余温：每波开始若生命为 1 则回 1 点', hp:2, spd:0.90, passive:1 }
+    { n:'炉心', d:'生命+2 移速-10% · 余温：每波开始若生命为 1 则回 1 点', hp:2, spd:0.90, passive:1 },
+    { n:'掠影', d:'生命-1 移速+18% · 滑步：冲刺冷却-25%', hp:-1, spd:1.18, passive:2 },
+    { n:'棱镜', d:'生命+1 移速-4% · 折光：受伤后无敌时间 +0.5s', hp:1, spd:0.96, passive:3 }
   ],
   turret: [
     { n:'标准炮塔', d:'均衡',                        shots:1, rate:0.95, bspd:1.00, pierce:0, spread:0.09, blife:2.4 },
@@ -97,7 +99,8 @@ const PARTS = {
     { n:'棱镜装甲', d:'受击反弹伤害',          hp:0, shield:0, regen:0, thorns:2 },
     { n:'纳米装甲', d:'每波开始回复2点生命',   hp:0, shield:0, regen:2 },
     { n:'反射装甲', d:'生命+1 无敌时间+0.4s',  hp:1, shield:0.4, regen:0 },
-    { n:'蜂巢装甲', d:'生命+2 受击反弹',       hp:2, shield:0, regen:0, thorns:1 }
+    { n:'蜂巢装甲', d:'生命+2 受击反弹',       hp:2, shield:0, regen:0, thorns:1 },
+    { n:'余烬镀层', d:'生命+1 · 受伤无敌+0.3s · 受击反弹 1', hp:1, shield:0.3, regen:0, thorns:1 }
   ],
   track: [
     { n:'标准履带', d:'均衡',                 hp:0, spd:1.00 },
@@ -129,7 +132,8 @@ const PARTS = {
     { n:'维修无人机',d:'每 32 秒回复 1 点生命',   drone:1, fx:'drone' },
     { n:'能量护盾', d:'生命+2 护盾发生器',        hp:2, fx:'shield' },
     { n:'雷达阵列', d:'移速+8% 雷达扫描',         spd:1.08, fx:'radar' },
-    { n:'双联涡轮', d:'移速+22% 射速-5%',         spd:1.22, rate:1.05, fx:'turbo' }
+    { n:'双联涡轮', d:'移速+22% 射速-5%',         spd:1.22, rate:1.05, fx:'turbo' },
+    { n:'双联炮座', d:'弹丸+1 · 射速-10%',        shots:1, rate:1.10, fx:'plates' }
   ],
   decal: [
     { n:'无徽记' }, { n:'双条纹' }, { n:'骷髅' }, { n:'箭头' },
