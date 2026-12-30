@@ -33,7 +33,7 @@ Object.assign(window.__v47, {
   partOwned: function(key, i){ return v47PartOwned(key, i); },
   pickCount: function(){ return v47CardCount(); },
   /* 以下为测试/截图便利接口（不属于设计契约，可安全忽略） */
-  tab: function(t){ if(t === 'ach' || t === 'armory') v47PanelTab = t; return v47PanelTab; },
+  tab: function(t){ if(t === 'ach' || t === 'armory' || t === 'daily') v47PanelTab = t; return v47PanelTab; },
   tabRect: function(k){ const rs = v47PanelTabRects(v46PanelLayout()); for(const r of rs) if(r.key === k) return { x:r.x, y:r.y, w:r.w, h:r.h }; return null; },
   armoryRect: function(id){ const A = v47ArmoryLayout(); for(const c of A.cells) if(c.it.id === id) return { x:c.x, y:c.y, w:c.w, h:c.h }; return null; },
   itemState: function(id){ const it = v47FindItem(id); return it ? v47ItemState(it) : null; },
