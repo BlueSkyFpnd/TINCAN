@@ -3,7 +3,7 @@
   "version": "v47.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 967706,
+  "scriptBytes": 988174,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -14,20 +14,20 @@
     {
       "file": "js/01-i18n.js",
       "title": "i18n 运行时（i18nBootLang/LANG/tr/syncDocLang/setLanguage）与基础英文词典 EN（各线 EN_V47B/E、V47_TXT/EN_V47 在 03/32/33 定义并并入）",
-      "lines": 397,
-      "bytes": 17933
+      "lines": 421,
+      "bytes": 18771
     },
     {
       "file": "js/02-config.js",
       "title": "3D 视图参数、分辨率/铺满适配、工具函数、设置 OPT/DIFF 等",
-      "lines": 344,
-      "bytes": 15766
+      "lines": 388,
+      "bytes": 18018
     },
     {
       "file": "js/03-boss-variants.js",
       "title": "v47 主题 BOSS 变体（熔炉·熔渣暴君 / 废墟·残垣炮垒）与 bossZones、EN_V47B",
-      "lines": 775,
-      "bytes": 42490
+      "lines": 774,
+      "bytes": 42544
     },
     {
       "file": "js/04-audio.js",
@@ -44,8 +44,8 @@
     {
       "file": "js/06-art-tokens.js",
       "title": "v43 三方向画风 token 与取色/噪声工具",
-      "lines": 439,
-      "bytes": 22140
+      "lines": 481,
+      "bytes": 24799
     },
     {
       "file": "js/07-fx-entities-gear.js",
@@ -56,8 +56,8 @@
     {
       "file": "js/08-input.js",
       "title": "输入（键盘/鼠标/触屏）",
-      "lines": 299,
-      "bytes": 13279
+      "lines": 397,
+      "bytes": 18565
     },
     {
       "file": "js/09-particles.js",
@@ -69,7 +69,7 @@
       "file": "js/10-movement-dash.js",
       "title": "移动与碰撞、冲刺",
       "lines": 79,
-      "bytes": 2585
+      "bytes": 2743
     },
     {
       "file": "js/11-bullets.js",
@@ -80,8 +80,8 @@
     {
       "file": "js/12-player.js",
       "title": "玩家状态与行为",
-      "lines": 237,
-      "bytes": 7703
+      "lines": 238,
+      "bytes": 7985
     },
     {
       "file": "js/13-enemies.js",
@@ -128,8 +128,8 @@
     {
       "file": "js/20-main-update.js",
       "title": "主更新 update()",
-      "lines": 106,
-      "bytes": 4329
+      "lines": 107,
+      "bytes": 4452
     },
     {
       "file": "js/21-pseudo3d-draw.js",
@@ -146,14 +146,14 @@
     {
       "file": "js/23-extrude3d.js",
       "title": "伪 3D 挤出",
-      "lines": 371,
-      "bytes": 18515
+      "lines": 370,
+      "bytes": 18563
     },
     {
       "file": "js/24-draw-tank.js",
       "title": "绘制：坦克（2D）",
-      "lines": 648,
-      "bytes": 25267
+      "lines": 647,
+      "bytes": 25278
     },
     {
       "file": "js/25-text-ui-shapes.js",
@@ -212,8 +212,8 @@
     {
       "file": "js/34-qa-hooks.js",
       "title": "QA/调试钩子（v47Probe、window.__v46/__v47）与标题界面绘制/点击（viewToggleRect / drawTitle / clickTitle）",
-      "lines": 160,
-      "bytes": 9538
+      "lines": 206,
+      "bytes": 12092
     },
     {
       "file": "js/35-gameover.js",
@@ -224,8 +224,8 @@
     {
       "file": "js/36-pause-settings.js",
       "title": "暂停 / 设置",
-      "lines": 248,
-      "bytes": 13354
+      "lines": 327,
+      "bytes": 18157
     },
     {
       "file": "js/37-tutorial.js",
@@ -236,8 +236,8 @@
     {
       "file": "js/38-webgl-core.js",
       "title": "WebGL 3D 渲染器核心",
-      "lines": 602,
-      "bytes": 36968
+      "lines": 621,
+      "bytes": 38085
     },
     {
       "file": "js/39-gl-surface-forge.js",
@@ -314,14 +314,14 @@
     {
       "file": "js/51-overlay2d.js",
       "title": "2D 叠加层（粒子/灯光/血条/预警投影）",
-      "lines": 261,
-      "bytes": 14955
+      "lines": 260,
+      "bytes": 15003
     },
     {
       "file": "js/52-main-draw.js",
       "title": "主绘制 draw()",
-      "lines": 204,
-      "bytes": 7970
+      "lines": 203,
+      "bytes": 7991
     },
     {
       "file": "js/53-theme-weather.js",
@@ -332,8 +332,8 @@
     {
       "file": "js/54-theme-ambient-events.js",
       "title": "主题周期性环境事件",
-      "lines": 140,
-      "bytes": 6749
+      "lines": 139,
+      "bytes": 6963
     },
     {
       "file": "js/55-main-loop.js",

@@ -554,9 +554,9 @@ function drawBullets(){
     const sp=Math.hypot(b.vx,b.vy)||1;
     const tl = b.friendly?16:12;
     const tx=b.x-b.vx/sp*tl, ty=b.y-b.vy/sp*tl;
-    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.42)' : 'rgba(255,120,140,0.42)';
+    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.42)' : cbEnemyShot('trail', 0.42);
     ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(b.x,b.y); ctx.stroke();
-    ctx.fillStyle = b.friendly ? '#fff6d0' : '#ffc0cc';
+    ctx.fillStyle = b.friendly ? '#fff6d0' : cbEnemyShot('body');
     ctx.fillRect(b.x-3, b.y-3, 6, 6);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(b.x-1, b.y-1, 2, 2);
@@ -645,4 +645,3 @@ function drawParticles(){
   ctx.globalAlpha=1;
   try{ if(R3A_STATE){ R3A_STATE.fadeSmN = fSmN; R3A_STATE.fadeSmMin = +fSmMin.toFixed(3); R3A_STATE.fadeRgN = fRgN; R3A_STATE.fadeRgMin = +fRgMin.toFixed(3); } }catch(e){}
 }
-

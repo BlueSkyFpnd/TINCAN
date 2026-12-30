@@ -411,3 +411,11 @@ Object.assign(EN, {
   "按下新按键…（Esc 取消）": "Press a key… (Esc cancels)",
   "恢复默认": "Restore Defaults"
 });
+
+/* v47.2 无障碍：色弱配色 / 减少闪屏 文案（独立块，便于并行线合并） */
+Object.assign(EN, {
+  "色弱配色": "Color-blind Palette",
+  "减少闪屏": "Reduce Flashing",
+  "红绿色弱": "Red-green",
+  "蓝黄色弱": "Blue-yellow"
+});

@@ -613,7 +613,7 @@ function v47BDrawLanes(map, x, y, a, startOff, len, offs, progress, lwk, u){
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.55 + 0.35 * progress; ctx.lineWidth = 2.6 * lwk;
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
     ctx.lineWidth = 1.8 * lwk; ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
@@ -630,11 +630,11 @@ function v47BDrawLaneChannel(map, x, y, a, len, halfW, progress, lwk, u){
   ];
   ctx.save();
   ctx.beginPath(); ctx.moveTo(c[0].x, c[0].y); ctx.lineTo(c[1].x, c[1].y); ctx.lineTo(c[2].x, c[2].y); ctx.lineTo(c[3].x, c[3].y); ctx.closePath();
-  ctx.fillStyle = 'rgba(255,74,94,0.15)'; ctx.fill();
+  ctx.fillStyle = cbAlertFill(0.15); ctx.fill();
   ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.60 + 0.35 * progress; ctx.lineWidth = 2.6 * lwk; ctx.stroke();
   const p0 = map(x, y, 0), p1 = map(x + ca * len, y + sa * len, 0);
   ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = 1.8 * lwk;
-  ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+  ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
   ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
   ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   ctx.restore();
@@ -651,7 +651,7 @@ function v47BDrawArms(map, x, y, theta, len, k, lwk, u, flash){
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.55 + 0.35 * k; ctx.lineWidth = 2.8 * lwk;
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = 0.86 + 0.14 * Math.abs(Math.sin(S.t * 26));
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.86 + 0.14 * Math.abs(Math.sin(S.t * 26)));
     ctx.lineWidth = (1.9 + 1.8 * (flash || 0)) * lwk; ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
@@ -671,7 +671,7 @@ function v47BDrawBossTelegraph(e, map, s, lwk, u){
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = (hot ? 3.0 : 2.5) * lwk; ctx.stroke();
     ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2 * lwk, (hot ? 3.0 : 2.5) * lwk * 0.62); ctx.stroke();
     ctx.globalCompositeOperation = 'lighter';
-    const c2 = hot ? '255,190,120' : '255,180,210';
+    const c2 = cbAlertGlowRGB(hot);
     ctx.strokeStyle = 'rgba(' + c2 + ',' + (0.22 + 0.35 * k).toFixed(3) + ')';
     ctx.lineWidth = 1.4 * lwk;
     const ringMode = hot && (B.id === 'sand' ? e.atkIdx === 0 : e.bossAtk === 1);
@@ -721,7 +721,7 @@ function v47BDrawZones(map, s, lwk){
     const o = map(z.x, z.y, 0);
     const rx = z.r * s, ry = z.r * s * COS_T;
     ctx.save();
-    ctx.fillStyle = 'rgba(255,74,94,0.15)';
+    ctx.fillStyle = cbAlertFill(0.15);
     ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.fill();
     if(z.kind === 'rubble'){
       ctx.fillStyle = 'rgba(201,138,90,0.16)';
@@ -772,4 +772,3 @@ window.__v47.zones = function(){
 };
 window.__v47.bossConfig = function(){ return { enabled: Object.assign({}, BOSS_ENABLED), byTheme: BOSS_BY_THEME.map(function(B){ return B.id; }), cap: BOSS_BULLET_CAP.slice() }; };
 let paused = false, settingsFromMenu = false;
-

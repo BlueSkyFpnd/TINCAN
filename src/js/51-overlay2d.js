@@ -166,9 +166,9 @@ function drawGLOverlay2D(){
       const rx = rr * Z, ry = rr * Z * COS_T;
       const lwm = Math.max(4.2, 1.9 * Z);
       ctx.save();
-      ctx.fillStyle = 'rgba(255,74,94,0.15)';
+      ctx.fillStyle = cbAlertFill(0.15);
       ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rx, ry, 0, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 0.86 + 0.14 * Math.abs(Math.sin(S.t * 22));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.93 : (0.86 + 0.14 * Math.abs(Math.sin(S.t * 22)));
       ctx.strokeStyle = 'rgba(5,7,9,0.92)'; ctx.lineWidth = lwm + 3.6;
       ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwm;
@@ -233,7 +233,7 @@ function drawGLOverlay2D(){
       // 白热亮芯虚线（占空比 80%，保证虚线间隔不削弱辨认）
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF';
       ctx.lineWidth = lwS; ctx.setLineDash([16 * Z * 0.55, 4 * Z * 0.55]); ctx.lineCap = 'butt';
-      ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
       ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
       ctx.restore();
     } else if(e.type === 'boss'){
@@ -257,5 +257,4 @@ function drawGLOverlay2D(){
   v47BDrawZones(v47BMapGL, ZS, 1);   // v47 地面区（喷口/落石）叠加预警
   ctx.restore();
 }
-
 

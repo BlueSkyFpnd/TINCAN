@@ -153,7 +153,7 @@ function drawEnemyTelegraphs(){
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF';
       ctx.lineWidth = lwS; ctx.lineCap = 'butt'; ctx.setLineDash([16 * 0.55, 4 * 0.55]);
-      ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
@@ -164,7 +164,7 @@ function drawEnemyTelegraphs(){
       const rr = (e.size||1) * ((hot ? 34 : 30) + 26*k);
       const radial = hot && e.bossAtk === 1;
       const c1 = hot ? '255,115,90' : '255,150,190';
-      const c2 = hot ? '255,190,120' : '255,180,210';
+      const c2 = cbAlertGlowRGB(hot);
       ctx.save();
       // P1-9：BOSS 蓄力环三层同 GL 叠加层口径（暗描边 + enemyAlert + alertHot 亮芯）
       const lwb = (hot ? 3.0 : 2.5) / ZS;
@@ -239,7 +239,7 @@ function drawPlayer3(){
   // 护盾纹闪（R3A）：无敌相位在车体内部叠柔边加色青白护盾纹（radial sheen，落在车体 bbox 内）+ 外缘青白细环；
   // 只做加色提亮、不降 alpha；闪烁 26Hz 相位但 sheen 主体维持低幅常亮，保证受击/无敌相位亮度稳定可读。
   if(P.inv > 0){
-    const k1 = 0.5 + 0.5*Math.sin(S.t*26);
+    const k1 = OPT.reduceFlash ? 0.5 : (0.5 + 0.5*Math.sin(S.t*26));
     // R3A 自适应（只读渲染侧状态，不改玩法）：受击时附近爆炸烟/火环/闪光或点光越强，车体加色护盾纹略增强以抵消遮蔽；受击白闪 P.flash 本身已抬亮时降低 sheen 防过冲。
     let hot = 0, plEVal = 0, hSm = 0, hFl = 0, hRg = 0, hLt = 0;
     try{
@@ -321,10 +321,10 @@ function drawBullets3(){
     const sp = Math.hypot(b.vx,b.vy) || 1;
     const tl = b.friendly ? 16 : 12;
     const tx = b.x - b.vx/sp*tl, ty = b.y - b.vy/sp*tl;
-    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.44)' : 'rgba(255,120,140,0.44)';
+    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.44)' : cbEnemyShot('trail', 0.44);
     ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.moveTo(tx + oX, ty + oY); ctx.lineTo(b.x + oX, b.y + oY); ctx.stroke();
-    ctx.fillStyle = b.friendly ? '#fff6d0' : '#ffc0cc';
+    ctx.fillStyle = b.friendly ? '#fff6d0' : cbEnemyShot('body');
     ctx.fillRect(b.x + oX - 3, b.y + oY - 3, 6, 6);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(b.x + oX - 1, b.y + oY - 1, 2, 2);
@@ -368,4 +368,3 @@ function drawTiles(layer){
     }
   }
 }
-

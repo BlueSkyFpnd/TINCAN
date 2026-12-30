@@ -67,9 +67,9 @@ function draw(){
       // P1-9：2D 回退预警环与 GL 叠加层同口径（填充 15% + 暗描边 + 警示色环 + 亮芯，闪烁下限 0.86）
       const lwm = Math.max(4.2, 1.9 * ZS) / ZS;
       ctx.save();
-      ctx.fillStyle = 'rgba(255,74,94,0.15)';
+      ctx.fillStyle = cbAlertFill(0.15);
       ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr*COS_T, 0, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 0.86 + 0.14 * Math.abs(Math.sin(S.t*22));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.93 : (0.86 + 0.14 * Math.abs(Math.sin(S.t*22)));
       ctx.strokeStyle = 'rgba(5,7,9,0.92)'; ctx.lineWidth = lwm + 3.6 / ZS; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwm; ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2, lwm * 0.62 * ZS) / ZS; ctx.stroke();
@@ -201,4 +201,3 @@ function drawAtmosphere(){
   }
   ctx.restore();
 }
-

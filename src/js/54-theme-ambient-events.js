@@ -63,7 +63,7 @@ function drawAmbientEvents(){
       const fl = Math.max(pulse1, pulse2);
       if(fl > 0.01){
         ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = 'rgba(130,220,190,' + (0.10*fl).toFixed(3) + ')'; ctx.fillRect(0, 0, w, h);
+        if(!OPT.reduceFlash){ ctx.fillStyle = 'rgba(130,220,190,' + (0.10*fl).toFixed(3) + ')'; ctx.fillRect(0, 0, w, h); }   // v47.2：减少闪屏时去掉全屏雷光洗屏（保留就地闪电折线）
         const ex = w*(0.15 + 0.7*hash01(ci,61)), ey = h*(0.25 + 0.55*hash01(ci,62));
         let x = w*(0.35 + 0.3*hash01(ci,63)), y = -10;
         ctx.strokeStyle = 'rgba(210,255,235,' + (0.55*fl).toFixed(3) + ')';
@@ -119,7 +119,7 @@ function drawAmbientEvents(){
 }
 
 function overlay(){
-  if(flashA>0){
+  if(flashA>0 && !OPT.reduceFlash){   // v47.2：减少闪屏时全屏白闪不绘制（flashA 状态/衰减逻辑不变）
     ctx.globalCompositeOperation='lighter';
     ctx.fillStyle='rgba(255,220,190,'+clamp(flashA,0,1)*0.55+')';
     ctx.fillRect(0,0,W,H);
@@ -137,4 +137,3 @@ function drawScreenFx(){
     ctx.restore();
   }
 }
-
