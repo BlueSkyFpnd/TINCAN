@@ -373,9 +373,9 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ---
 
-## 18. v47.1.0 上线记录（发布进行中）
+## 18. v47.1.0 上线记录（已上线）
 
-> 状态：**发布进行中** —— itch / GitHub Release / Pages 的实际结果由 Lead 在发布完成后回填（本小节仅预留结构与要点，未填写的单元格以 `[待 Lead 回填]` 占位）。
+> 状态：**已上线（2026-12-30）** —— GitHub Release v47.1.0、Pages、Actions 与 itch 上传 / 描述 / 安装说明 / Devlog 均已完成并核验（结果见 18.2–18.4；完整记录见 `docs/project/RELEASE_RECORD_v47.1.0.md`）。
 > 版本 **v47.1.0** · 入口 `index.html` = `index.v47.1.0.html`，**968,929 字节**，SHA-256 `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`。
 
 ### 18.1 这一版写进页面描述的要点
@@ -391,14 +391,14 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 | 项 | 文件名 / 位置 | 用途 | 状态 |
 |---|---|---|---|
-| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.1.0.zip` | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 | `[待 Lead 回填：字节数 / SHA-256]` |
-| 离线下载包 | `TINCAN-v47.1.0.zip`（`github-publish/dist/`，即 GitHub Release v47.1.0 资产） | itch 离线下载 + GitHub Release 资产 | `[待 Lead 回填：字节数 / SHA-256]` |
-| 页面描述 | `[待 Lead 回填：描述文件名 / 更新记录]` | 粘贴到 itch 项目描述（HTML 源模式） | `[待 Lead 回填]` |
-| Devlog | `[待 Lead 回填：Devlog 链接]` | itch 公告 | `[待 Lead 回填]` |
+| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.1.0.zip`（`v48/v471/launch/itch-html5-build/`） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 | **1,007,646 字节 / SHA-256 `A2FF072E090EA75F498F519AEEE22447B743531EDB541864C0DC1C70892969FA`**；已上传并勾选 browser play（页面显示 984kb）；旧 v47.0.0 包已删除 |
+| 离线下载包 | `TINCAN-v47.1.0.zip`（`github-publish/dist/`，即 GitHub Release v47.1.0 资产） | itch 离线下载 + GitHub Release 资产 | **1,050,528 字节 / SHA-256 `F87AB21E31DE4276A4F3958E5D8F92C6957425B3ED312DE484C689EEA6814483`**；已上传（页面显示 1mb，Executable：Win/Linux/macOS）；旧 v47.0.0 包已删除 |
+| 页面描述 | `v48/v471/launch/ITCH_DESCRIPTION_v4.html`（19,889 字符） | 粘贴到 itch 项目描述（HTML 源模式） | 已更新并刷新核对（含「同一份 v47.1.0」「New in v47.1.0」，无旧句残留） |
+| Devlog | https://cest.itch.io/tincan/devlog/1938949/tincan-v4710-is-out-all-five-themed-bosses-elite-bounty-and-armory-phase-2 | itch 公告 | 已发布（General Update；封面 cover-1200x630.png；Comments 开；Visibility Published；无 sticky 未置顶） |
 
 - 入口：`index.html` = `index.v47.1.0.html`，**968,929 字节**，SHA-256 `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`。
 - `dist/TINCAN-v47.1.0.zip` 字节与 SHA 见 `docs/project/RELEASE_RECORD_v47.1.0.md` 与 GitHub Release `v47.1.0`。
-- 保留 v47.0.0 的 `tincan-html5-v47.0.0.zip`（975,395 字节 / `CDAB4905…4911`）、`TINCAN-v47.0.0.zip`（1,006,478 字节 / `DEB20B0F…A3244`）与更早版本资产；回退见 `docs/ROLLBACK_v47.1.0.md`。
+- 回退资产：v47.0.0 的 `tincan-html5-v47.0.0.zip`（975,395 字节 / `CDAB4905…4911`）与 `TINCAN-v47.0.0.zip`（1,006,478 字节 / `DEB20B0F…A3244`）仍保留在本机 `v47/` 与 GitHub Release `v47.0.0`；itch 项目页上的旧包已按惯例删除（页上只保留最新版）。回退见 `docs/ROLLBACK_v47.1.0.md`。
 - 玩家侧存档按 origin 隔离（itch 页内试玩、离线 ZIP、GitHub Pages 三处互不相通）；同 origin 下存档键兼容，v47.0.0 旧档可直接读取。
 
 ### 18.3 上线步骤（Lead / 用户执行）
@@ -411,10 +411,10 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ### 18.4 线上核验（待 Lead 填）
 
-- [ ] itch HTML5 包已上传并页内试玩通过：`[待 Lead 回填：时间 / 字节数 / SHA-256]`
-- [ ] itch 离线包已上传：`[待 Lead 回填：时间 / 字节数 / SHA-256]`
-- [ ] 页面描述已更新：`[待 Lead 回填：描述版本 / 字符数]`
-- [ ] Devlog 已发布：`[待 Lead 回填：链接]`
-- [ ] GitHub Release `v47.1.0` 已创建：`[待 Lead 回填：target / 资产 digest]`
-- [ ] GitHub Pages 线上入口哈希与本地一致：`[待 Lead 回填：核验时间 / 哈希]`
-- [ ] 线上真实浏览器冒烟通过：`[待 Lead 回填：结果]`
+- [x] itch HTML5 包已上传并页内试玩通过：2026-12-30 22:22（Asia/Shanghai）；`tincan-html5-v47.1.0.zip` 1,007,646 B / SHA-256 `A2FF072E090EA75F498F519AEEE22447B743531EDB541864C0DC1C70892969FA`；公开页点 Run game 实测加载标题界面
+- [x] itch 离线包已上传：2026-12-30 22:22；`TINCAN-v47.1.0.zip` 1,050,528 B / SHA-256 `F87AB21E31DE4276A4F3958E5D8F92C6957425B3ED312DE484C689EEA6814483`；Executable（Win/Linux/macOS）
+- [x] 页面描述已更新：`ITCH_DESCRIPTION_v4.html` / 19,889 字符；保存后刷新核对并公开页匿名 curl（200，47,306 B）核对含 `New in v47.1.0`、`TINCAN-v47.1.0.zip`、`html_embed_widget`，不含旧 `TINCAN-v47.0.0.zip`
+- [x] Devlog 已发布：https://cest.itch.io/tincan/devlog/1938949/tincan-v4710-is-out-all-five-themed-bosses-elite-bounty-and-armory-phase-2 （匿名 curl 200，29,795 B，`<title>` 含标题）
+- [x] GitHub Release `v47.1.0` 已创建：target `56a4c875fc0b8bfbd860dfbe212b95953164fd58`；资产 `TINCAN-v47.1.0.zip` 1,050,528 B，digest `sha256:f87ab21e31de4276a4f3958e5d8f92c6957425b3ed312de484c689eea6814483`（与本地一致）；Latest，非 draft/prerelease
+- [x] GitHub Pages 线上入口哈希与本地一致：2026-12-30 22:16–22:17 核验；`index.html` / `index.v47.1.0.html` = 200 / 968,929 B / `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`；`manifest.json` v47.1.0；`sw.js` `tincan-v47.1.0`；`index.v47.0.0.html` 200；`dist/TINCAN-v47.1.0.zip` 200
+- [x] 线上真实浏览器冒烟通过（`v48/v471/shared/live-check-v471.mjs`）：`mode=play wave=1 ver=v47.1.0 lang=en renderGL=true sw=true`；`exceptions=[]`、`consoleErrors=[]`；截图 `v48/v471/shared/live-v47.1-en.png`（821,544 B）
