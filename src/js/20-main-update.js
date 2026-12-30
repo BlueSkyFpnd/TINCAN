@@ -50,6 +50,7 @@ function update(dt){
           en.elite = true; en.hp *= 1.6; en.maxhp = en.hp; en.score *= 2;
           ring(en.x, en.y, (ART.tok && ART.tok.enemyAlert) || '#FF4D5E', 12, 90, 0.5);   // 悬赏警报色入场环
         }
+        if(q.add) en.add = true;                           // v47.1 荒野：头狼唤群跟班（计入存活上限 4，随 enemies 入档）
         enemies.push(en);
         tryHintForEnemy(en);
         spawnQ.splice(i,1);

@@ -664,8 +664,8 @@ function glUpdateTanks(){
       v = glBuildTank({ hull:e.col, turret:e.col2, track:e.dark }, look, e.size || 1, e.type === 'boss', true, e.type, (e.type === 'boss' && v47BossIsVar(e)) ? e.variant : undefined);
       GL.tanks.set(e, v); GL.scene.add(v.group);
     }
-    glPoseTank(v, e.x, e.y, e.ang, e.tang, { flash:e.flash > 0, kick:e.fireKick || 0, tread:e.tread || 0, phase2:!!e.phase2, phase2T:e.phase2T || 0, bossActive:!(e.spawn > 0) });
-    v.group.visible = !(e.spawn > 0);
+    glPoseTank(v, e.x, e.y, e.ang, e.tang, { flash:e.flash > 0, kick:e.fireKick || 0, tread:e.tread || 0, phase2:!!e.phase2, phase2T:e.phase2T || 0, bossActive:!(e.spawn > 0) && !v47BossHidden(e) });
+    v.group.visible = !(e.spawn > 0) && !v47BossHidden(e);   // v47.1：潜鳄下潜期间隐藏本体（只留地面白环/涟漪）
     active.add(e);
   }
   for(const [key, v] of GL.tanks){

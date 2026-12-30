@@ -81,7 +81,7 @@ function restoreRun(){
     spawnLater = (d.spawnLater || []).map(e => Object.assign({}, e));
     bullets = (d.bullets || []).map(e => Object.assign({}, e));
     bossZones = (Array.isArray(d.bossZones) ? d.bossZones : []).filter(z => z && typeof z === 'object' && isFinite(z.x) && isFinite(z.y) && isFinite(z.dur) && z.dur > 0).slice(0, 6).map(z => ({
-      x:+z.x, y:+z.y, r:+(z.r || 46), t:+(z.t || 0), dur:+z.dur, kind:(z.kind === 'rubble' ? 'rubble' : 'vent'), dmg:+(z.dmg || 1), ringN:(z.ringN | 0)
+      x:+z.x, y:+z.y, r:+(z.r || 46), t:+(z.t || 0), dur:+z.dur, kind:(z.kind === 'rubble' ? 'rubble' : (z.kind === 'emerge' ? 'emerge' : 'vent')), dmg:+(z.dmg === undefined ? 1 : z.dmg), ringN:(z.ringN | 0)
     }));
     decals = (d.decals || []).map(e => Object.assign({}, e));
     parts=[]; pops=[]; ghosts=[]; lights=[]; cards=[];

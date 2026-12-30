@@ -122,6 +122,7 @@ function drawHUD(){
       const BV = v47BossById(boss.variant);
       let nm = tr(BV.n);
       if(BV.id === 'ruins') nm += ' · ' + tr(boss.phase2 ? '重甲剥落' : '正面重甲：绕到侧后方打核心');
+      else if(BV.hint) nm += ' · ' + tr(BV.hint);   // v47.1：荒野/砂岩/泥沼 —— 血条上方小字带机制提示（中英齐全）
       cnFit(nm, W/2, by-8, 12, ph2 ? 'rgba(255,196,222,0.96)' : 'rgba(255,190,210,0.85)', 'center', Math.max(280, bw), 'bold');
     } else {
       cn('要塞核心', W/2, by-8, 12, ph2 ? 'rgba(255,196,222,0.96)' : 'rgba(255,190,210,0.85)', 'center', 'bold');

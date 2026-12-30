@@ -84,6 +84,8 @@ function makeEnemy(type, x, y, affix){
   return e;
 }
 function hitEnemy(e, dmg, hx, hy){
+  // v47.1 泥沼·泥沼潜鳄：下潜期间不可选中（子弹/溅射/枪口/反伤/撞击/burn 全部不结算、不进入 explode）；出水瞬间 e.sub=0 恢复
+  if(e.type === 'boss' && e.sub > 0) return;
   if(e.type==='heavy'){
     const a = Math.atan2(hy-e.y, hx-e.x);
     const diff = Math.abs(((a - e.ang + Math.PI*3) % TAU) - Math.PI);

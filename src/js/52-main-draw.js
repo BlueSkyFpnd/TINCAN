@@ -47,7 +47,7 @@ function draw(){
     if((t===BRICK || t===STEEL) && tileVisible(gx, gy, 45)) dl.push({ d: gy*T + T, k: 1, gx: gx, gy: gy });
   }
   for(const e of enemies){
-    if(e.spawn > 0) continue;
+    if(e.spawn > 0 || v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不进入 2D 深度排序（不可见）
     dl.push({ d: e.y + 13*(e.size||1), k: 2, e: e });
   }
   if(S.mode!=='over' || P.hp>0) dl.push({ d: P.y + 13, k: 3 });
