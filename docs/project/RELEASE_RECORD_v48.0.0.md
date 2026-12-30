@@ -71,7 +71,7 @@
 - **GitHub Release**：`v48.0.0` Latest，非 draft/非 prerelease，target `6a5d02e22aa92a034cd677c35b99916dd57a6345`；说明 16,027 字符（= RELEASE_NOTES_v48.0.0.md）；资产 `TINCAN-v48.0.0.zip` 1,167,399 B / digest `sha256:8d9c3f30…5be2e98d` 与本地一致；仓库描述更新 v48.0.0。
 - **itch**：编辑页 `itch.io/game/edit/5827200` — `tincan-html5-v48.0.0.zip`（Success，browser play 勾选）、`TINCAN-v48.0.0.zip`（Success，Executable W/L/M 勾选）；旧 `tincan-html5-v47.2.0.zip`、`TINCAN-v47.2.0.zip` 已删除；描述 `ITCH_DESCRIPTION_v6.html`（27,912 字符）与安装说明（v48.0.0）已保存；F5 核对持久（新描述/新包名/新安装说明 present，旧包名/旧安装说明/`index.v47.2.0.html` absent）。公开页匿名 curl 200 / 56,138 B：`TINCAN-v48.0.0.zip` / `New in v48.0.0` / `Daily Challenge 2.0` / `Weekly Challenge` / `Boss Rush` / `Endless mode` / `html_embed_widget` / `Run game` 均在，`TINCAN-v47.2.0.zip` 不在。页内点「跑动游戏」加载出标题界面；成就面板三 tab（成就/军械库/每日）→「每日」显示 `DAILY`、`TINCAN-20261231-NX42`、词缀·祭坛加码、7 日曲线（12-25…12-31）、输入挑战码… → 确认 v48.0.0。
 - **Devlog**：https://cest.itch.io/tincan/devlog/1940183/tincan-v4800-is-out-daily-challenge-20-weekly-modifiers-boss-rush-and-endless-mode （General Update，封面 cover-1200x630.png，Published，Comments 开，无 sticky）；公开页 200 / 30,279 B，标题正确。
-- **文档回填**：`docs/ITCH_PAGE.md` §20、本记录、README 等由 `docs: record v48.0.0 release` 提交推送（不改代码/产物）；`index.html` 线上指纹保持不变（见文末回填提交说明）。
+- **文档回填**：`docs/ITCH_PAGE.md` §20、本记录由 `b414f24`（`docs: record v48.0.0 release (release record + itch record)`，2 files changed，+111/−35）提交推送 → Actions run `52811104157` **success**、Pages `built@b414f24`；线上 `index.html` 二次核对（2026-12-31 02:17）→ 200 / 1,076,294 B / `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`（未变）；本记录线上 200（17,108 B）。随后补记提交 `docs: note v48.0.0 docs-backfill verification in release record`（仅改本记录）推送后同样核验线上入口未变。
 
 ## 已知限制（详见 `docs/KNOWN_LIMITATIONS_v48.0.0.md`）
 
