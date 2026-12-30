@@ -1,9 +1,9 @@
 {
   "name": "TINCAN · 铁罐",
-  "version": "v47.2.0",
+  "version": "v48.0.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 988608,
+  "scriptBytes": 1074732,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -44,20 +44,20 @@
     {
       "file": "js/06-art-tokens.js",
       "title": "v43 三方向画风 token 与取色/噪声工具",
-      "lines": 481,
-      "bytes": 24799
+      "lines": 482,
+      "bytes": 24935
     },
     {
       "file": "js/07-fx-entities-gear.js",
       "title": "特效状态、实体、装备数据",
-      "lines": 203,
-      "bytes": 11377
+      "lines": 205,
+      "bytes": 11661
     },
     {
       "file": "js/08-input.js",
       "title": "输入（键盘/鼠标/触屏）",
-      "lines": 397,
-      "bytes": 18565
+      "lines": 411,
+      "bytes": 19837
     },
     {
       "file": "js/09-particles.js",
@@ -68,8 +68,8 @@
     {
       "file": "js/10-movement-dash.js",
       "title": "移动与碰撞、冲刺",
-      "lines": 79,
-      "bytes": 2743
+      "lines": 80,
+      "bytes": 2807
     },
     {
       "file": "js/11-bullets.js",
@@ -81,13 +81,13 @@
       "file": "js/12-player.js",
       "title": "玩家状态与行为",
       "lines": 238,
-      "bytes": 7985
+      "bytes": 8169
     },
     {
       "file": "js/13-enemies.js",
       "title": "敌人（AI/受击/击杀/BOSS 弹幕）",
-      "lines": 171,
-      "bytes": 8192
+      "lines": 174,
+      "bytes": 8576
     },
     {
       "file": "js/14-flow-field.js",
@@ -104,32 +104,32 @@
     {
       "file": "js/16-waves.js",
       "title": "波次（nextWave/checkWave）",
-      "lines": 114,
-      "bytes": 5207
+      "lines": 123,
+      "bytes": 6605
     },
     {
       "file": "js/17-upgrade-cards.js",
       "title": "升级卡数据与抽取",
-      "lines": 157,
-      "bytes": 7364
+      "lines": 173,
+      "bytes": 8302
     },
     {
       "file": "js/18-run-start.js",
       "title": "开局 / 重来（startGame/reset）",
-      "lines": 121,
-      "bytes": 6320
+      "lines": 129,
+      "bytes": 7363
     },
     {
       "file": "js/19-run-save.js",
       "title": "断点续玩存档 tincan.run",
-      "lines": 121,
-      "bytes": 6413
+      "lines": 126,
+      "bytes": 7032
     },
     {
       "file": "js/20-main-update.js",
       "title": "主更新 update()",
-      "lines": 107,
-      "bytes": 4452
+      "lines": 109,
+      "bytes": 4771
     },
     {
       "file": "js/21-pseudo3d-draw.js",
@@ -164,8 +164,8 @@
     {
       "file": "js/26-hud.js",
       "title": "HUD",
-      "lines": 279,
-      "bytes": 14362
+      "lines": 293,
+      "bytes": 15711
     },
     {
       "file": "js/27-card-draft.js",
@@ -177,7 +177,7 @@
       "file": "js/28-between-refit.js",
       "title": "整备界面",
       "lines": 106,
-      "bytes": 4517
+      "bytes": 4683
     },
     {
       "file": "js/29-garage.js",
@@ -194,38 +194,38 @@
     {
       "file": "js/31-v46-progress.js",
       "title": "v46 每日挑战/成就/战绩与面板",
-      "lines": 457,
-      "bytes": 22845
+      "lines": 478,
+      "bytes": 24915
     },
     {
       "file": "js/32-v47-events.js",
       "title": "v47 波间事件（补给箱/祭坛）与 EN_V47E",
-      "lines": 320,
-      "bytes": 17899
+      "lines": 322,
+      "bytes": 18165
     },
     {
       "file": "js/33-v47-meta-heat-armory.js",
       "title": "v47 Heat 1–10、钢铁徽章、军械库（V47_TXT/EN_V47）",
-      "lines": 557,
-      "bytes": 33802
+      "lines": 560,
+      "bytes": 34522
     },
     {
       "file": "js/34-qa-hooks.js",
       "title": "QA/调试钩子（v47Probe、window.__v46/__v47）与标题界面绘制/点击（viewToggleRect / drawTitle / clickTitle）",
-      "lines": 206,
-      "bytes": 12092
+      "lines": 209,
+      "bytes": 12431
     },
     {
       "file": "js/35-gameover.js",
       "title": "结束（game over 界面）",
-      "lines": 55,
-      "bytes": 3480
+      "lines": 56,
+      "bytes": 3912
     },
     {
       "file": "js/36-pause-settings.js",
       "title": "暂停 / 设置",
       "lines": 327,
-      "bytes": 18157
+      "bytes": 18211
     },
     {
       "file": "js/37-tutorial.js",
@@ -321,7 +321,7 @@
       "file": "js/52-main-draw.js",
       "title": "主绘制 draw()",
       "lines": 203,
-      "bytes": 7991
+      "bytes": 8079
     },
     {
       "file": "js/53-theme-weather.js",
@@ -338,8 +338,8 @@
     {
       "file": "js/55-v48-daily2.js",
       "title": "v48 每日挑战 2.0：挑战码、回放、每日词缀、连续/周目标、每日 tab",
-      "lines": 1,
-      "bytes": 156
+      "lines": 723,
+      "bytes": 37900
     },
     {
       "file": "js/56-v48-modes.js",
