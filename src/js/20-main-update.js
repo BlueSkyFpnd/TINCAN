@@ -46,6 +46,10 @@ function update(dt){
         const q=spawnQ[i];
         const p=spawnPoint(q.side, q.far);
         const en = makeEnemy(q.type, p.x, p.y, q.affix);   // v47：透传 spawnQ 词缀（H3/H9 精英保底、H9 BOSS 护卫；不传才 rollAffix）
+        if(q.elite){                                       // v47.1 精英悬赏：精英重装（HP×1.6、得分×2，护盾由 affix='shield' 自动生成）
+          en.elite = true; en.hp *= 1.6; en.maxhp = en.hp; en.score *= 2;
+          ring(en.x, en.y, (ART.tok && ART.tok.enemyAlert) || '#FF4D5E', 12, 90, 0.5);   // 悬赏警报色入场环
+        }
         enemies.push(en);
         tryHintForEnemy(en);
         spawnQ.splice(i,1);
@@ -53,6 +57,7 @@ function update(dt){
     }
     S.waveT = (S.waveT||0) + dt;
     if(S.waveT > 80 && (enemies.length > 0 || spawnQ.length > 0)){
+      if(S.bounty && S.bounty.state === 'active') S.bounty.state = 'failed';   // v47.1：超时强制清场不算击杀（先置 failed 再逐个 killEnemy）
       for(const e of enemies.slice()){ explode(e.x, e.y, 1.3, '#ffb060'); killEnemy(e); }
       spawnQ.length = 0;
       S.waveT = 0; S.stall = 0;
@@ -65,6 +70,7 @@ function update(dt){
       S.stall = (S.stall||0) + 1;
       if(S.stall >= 3){
         // 连续三次都清不掉，直接肃清，避免无限拖局
+        if(S.bounty && S.bounty.state === 'active') S.bounty.state = 'failed';   // v47.1：卡关强制清场不算击杀
         for(const e of enemies.slice()){
           explode(e.x, e.y, 1.2, '#ffb060');
           killEnemy(e);
@@ -97,4 +103,3 @@ function update(dt){
   for(let i=ghosts.length-1;i>=0;i--){ ghosts[i].life -= dt; if(ghosts[i].life<=0) ghosts.splice(i,1); }
   if(S.mode!=='play') engineLevel(0);
 }
-

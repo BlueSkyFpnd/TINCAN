@@ -145,6 +145,13 @@ function killEnemy(e){
   if(P.vamp>0 && S.kills % P.vamp === 0 && P.hp < P.maxhp) P.hp++;
   const gain = Math.round(e.score * (1 + (S.combo-1)*0.25));
   S.score += gain;
+  // v47.1 精英悬赏：击杀悬赏目标 → 押金返还 150 + 奖励 200（+350），并记 1 次额外抽卡（checkWave 发放）
+  if(e.elite && S.bounty && S.bounty.state==='active'){
+    S.bounty.state='killed';
+    S.score += 350;
+    S.bonusPicks = (S.bonusPicks || 0) + 1;
+    S.banner = tr(V47E_TXT.eliteOk); S.bannerT = 1.3; SFX.clear();
+  }
   if(e.type==='boss'){ v46AchUnlock('boss_first'); if(bossZones.length) bossZones.length = 0; v47OnBossKilled(e); }   // v46 成就：首次击败 BOSS；v47：清地面区 + Heat 解锁/印记/新成就/徽章
   v46KillsAdd(1);                                   // v46 成就：累计击杀
   if(S.score >= 5000) v46AchUnlock('score_5000');   // v46 成就：单局得分
@@ -160,4 +167,3 @@ function killEnemy(e){
   }
   if(enemies.length===0 && spawnQ.length===0){ hitstop=0.18; flashA=0.30; }
 }
-

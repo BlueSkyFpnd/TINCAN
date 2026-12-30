@@ -112,8 +112,8 @@ function jumpTo(n){
   P.hp = P.maxhp; P.inv = 2.6; P.flash = 0; P.vx=0; P.vy=0;
   S.wave = n - 1;
   S.evt = null;                       // v47 波间事件：跳波清掉未结算事件，不追杀（临时增益由 nextWave 开头回退/丢弃）
+  S.bounty = null;                    // v47.1 精英悬赏：普通模式跳波作废悬赏（押金不退，防「接单→跳波→白拿」）
   S.banner = 'WAVE ' + n; S.bannerT = 1.2;
   nextWave();
   return true;
 }
-

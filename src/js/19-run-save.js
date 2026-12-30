@@ -66,6 +66,9 @@ function restoreRun(){
     }
     S._usedRevive = !!s0.usedRevive;   // v46.1：恢复复活标记（旧档无 usedRevive 字段 → false）
     S.heat = clamp(s0.heat|0, 0, V47_HEATMAX);   // v47：旧档无 heat → 0（显式赋值，不继承上一局残留）
+    // v47.1：悬赏字段兜底（旧档缺省保持 null/0；损坏/未知状态按无悬赏处理，避免卡死结算）
+    if(!S.bounty || typeof S.bounty !== 'object' || !isFinite(S.bounty.wave) || ['armed','active','killed','failed'].indexOf(S.bounty.state) < 0) S.bounty = null;
+    S.bonusPicks = Math.max(0, S.bonusPicks | 0);
     if(d.P){
       for(const k in d.P){
         if(Object.prototype.hasOwnProperty.call(P, k)) P[k] = d.P[k];
@@ -116,4 +119,3 @@ function restoreRun(){
 savedRun = readRunSave();
 
 let bannerAge = 0, lastBannerT = 0, cardAge = 0, lastCardKey = '';
-

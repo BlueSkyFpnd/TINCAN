@@ -74,6 +74,11 @@ function nextWave(){
   const baseN = spawnQ.length;                  // v47：只标注本波常规敌人（BOSS push 之前抓取，不干扰后续追加条目）
   if(WT.boss) spawnQ.push({ type:'boss', t:1.4, side:rushSide });
   v47AnnotateSpawnQ(spawnQ, baseN);             // v47 H3/H9：精英保底（确定性轮换）+ H9 BOSS 护卫（Heat 0 直接返回）
+  // v47.1 精英悬赏：目标波多来 1 台带护盾的精英重装（armed → active；retryWave 重开同波时 active 也再次压入）
+  if(S.bounty && S.bounty.wave === S.wave && (S.bounty.state === 'armed' || S.bounty.state === 'active')){
+    spawnQ.push({ type:'heavy', affix:'shield', elite:true, t:2.2 });
+    S.bounty.state = 'active';
+  }
 
   padRoot(PENTA[(S.wave-1) % PENTA.length]);
   if(P.regen>0) P.hp = Math.min(P.maxhp, P.hp + P.regen);
@@ -89,10 +94,16 @@ function nextWave(){
 function checkWave(){
   if(S.mode!=='play') return;
   if(spawnQ.length===0 && enemies.length===0){
+    // v47.1 精英悬赏：本波清空但精英未击杀 → 悬赏失败（押金不退，不额外给抽卡）
+    if(S.bounty && S.bounty.state === 'active'){
+      S.bounty.state = 'failed';
+      S.banner = tr(V47E_TXT.eliteFail); S.bannerT = 1.3;
+    }
     S.mode='cards';
     v46AchUnlock('first_clear');     // v46 成就：首次清波
     // 每 10 波是「要塞」BOSS 波，通关后奖励 3 次选卡；普通波 1 次
-    S.runPicks = picksForWave(S.wave);
+    S.runPicks = picksForWave(S.wave) + (S.bonusPicks || 0);   // v47.1：击杀悬赏精英的额外抽卡并入本波
+    S.bonusPicks = 0;
     S.runPickShown = 0;
     cards = pickCards();
     SFX.clear();
@@ -101,4 +112,3 @@ function checkWave(){
     saveRun();
   }
 }
-

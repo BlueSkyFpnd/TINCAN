@@ -1,5 +1,5 @@
 /* ============================================================
-   v47 线路「波间事件（events）」：补给箱 + 祭坛（简化版）
+   v47 线路「波间事件（events）」：补给箱 + 祭坛（简化版）+ 精英悬赏（P1）
    ------------------------------------------------------------
    · 排期/类型 = 纯哈希 (runSeed, wave)：只用 evtHash，不调 grnd()/rnd()/_grnd/Math.random
    · 状态：S.runSeed / S.evt / S.pickMode / S.buff / S.bounty / S.bonusPicks（reset 清零、随 tincan.run 白名单入档）
@@ -9,7 +9,7 @@
    · 钩子：window.__v47 增量赋值（不整体覆盖；其它线可继续挂字段）
    ============================================================ */
 const EVT_FIRST = 7, EVT_EVERY = 5;              // 到期波：7,12,17,22,27,…（10 的倍数永远不触发）
-const EVT_TYPES = ['shrine', 'cache', 'elite'];  // evtTypeFor 权重 30 / 40 / 30（elite=P1，MVP 实发时降级为 cache/shrine）
+const EVT_TYPES = ['shrine', 'cache', 'elite'];  // evtTypeFor 权重 30 / 40 / 30（elite 自 v47.1 起实装）
 
 /* v47 事件文案（中文；对应设计附录 A.2 的 evt.* 键） */
 const V47E_TXT = {
@@ -82,19 +82,16 @@ function evtTypeFor(seed, w){                        // 设计 B.2.1：同 (seed
     t = EVT_TYPES[(EVT_TYPES.indexOf(t) + 1) % 3];
   return t;
 }
-/* MVP 实发类型：evtTypeFor 命中 'elite'（P1，未实装）时确定性降级为「补给箱 / 祭坛」；
-   并用「上一次实发类型」再去重一次，保证面板上相邻两次事件也不重复。 */
+/* 实发类型：v47.1 起精英悬赏已实装，evtOfferType 不再降级 —— 直接返回 evtTypeFor 的真实类型；
+   保留该函数名以兼容既有 QA 钩子 / 旧调用点。 */
 function evtOfferType(seed, w){
-  if(!evtWave(w)) return null;
-  const raw = evtTypeFor(seed, w);
-  let t = (raw === 'elite') ? ((evtHash(seed, w, 2) & 1) ? 'cache' : 'shrine') : raw;
-  if(evtWave(w - EVT_EVERY) && evtOfferType(seed, w - EVT_EVERY) === t) t = (t === 'cache') ? 'shrine' : 'cache';
-  return t;
+  return evtTypeFor(seed, w);
 }
 function evtMeta(type){
   if(type === 'cache') return { title: V47E_TXT.cacheTitle, desc: V47E_TXT.cacheDesc };
   if(type === 'shrine') return { title: V47E_TXT.shrineTitle, desc: V47E_TXT.shrineDesc };
-  return null;                                        // v47 MVP：elite 未实装
+  if(type === 'elite') return { title: V47E_TXT.eliteTitle, desc: V47E_TXT.eliteDesc };
+  return null;
 }
 function evtSubtitleTag(type){
   const m = evtMeta(type);
@@ -134,6 +131,11 @@ function evtOptions(evt){
     const gl = lowGold ? evtOptSplit(evtTxt(V47E_TXT.shrineGoldLow)) : evtOptSplit(evtTxt(V47E_TXT.shrineGold, evtGoldCost(S.score)));
     out.push({ action:'gold',  label:gl.label, sub:gl.sub, disabled:lowGold, reason:lowGold ? gl.sub : '' });
     out.push({ action:'leave', label:evtTxt(V47E_TXT.leave), sub:'', disabled:false, reason:'' });
+  } else if(evt.type === 'elite'){
+    const low = S.score < 150;
+    const tk = low ? evtOptSplit(evtTxt(V47E_TXT.eliteTakeLow)) : evtOptSplit(evtTxt(V47E_TXT.eliteTake));
+    out.push({ action:'take', label:tk.label, sub:tk.sub, disabled:low, reason:low ? tk.sub : '' });
+    out.push({ action:'skip', label:evtTxt(V47E_TXT.eliteSkip), sub:'', disabled:false, reason:'' });
   }
   return out;
 }
@@ -223,8 +225,21 @@ function evtResolve(choiceId){
   let ok = false;
   if(E.type === 'cache') ok = evtResolveCache(o.action);
   else if(E.type === 'shrine') ok = evtResolveShrine(o.action, E);
+  else if(E.type === 'elite') ok = evtResolveElite(o.action, E);
   if(ok) saveRun();                                // 结算后立即入档（每日局在 saveRun 内直接 return，不写 tincan.run）
   return ok;
+}
+/* 精英悬赏：押 150 分 → 下一波多来 1 台带护盾的精英重装；击杀在 killEnemy 结算，失败在 checkWave / 强制清场结算 */
+function evtResolveElite(action, E){
+  if(action === 'take'){
+    if(S.score < 150) return false;                // 分数不足：无任何效果
+    S.score -= 150;
+    S.bounty = { wave: S.wave + 1, state: 'armed' };
+    S.evt = null;
+  } else if(action === 'skip'){
+    S.evt = null;                                  // 不接：无代价
+  } else return false;
+  return true;
 }
 function evtResolveCache(action){
   if(action === 'heal'){
@@ -299,7 +314,7 @@ Object.assign(window.__v47, {
     runPicks:S.runPicks||0, runPickShown:S.runPickShown||0 }; },
   evtBtns: function(){ const L = betweenLayout(); return (L.evtBtns || []).map(function(b){ return { id:b.id, idx:b.idx, action:b.action, label:b.label, sub:b.sub, disabled:!!b.disabled, reason:b.reason||'', x:b.x, y:b.y, w:b.w, h:b.h }; }); },
   evtLayout: function(){ const L = betweenLayout(); return { btns:L.btns.map(function(b){ return { id:b.id, x:b.x, y:b.y, w:b.w, h:b.h }; }), chips:L.chips.length, evtBtns:(L.evtBtns || []).length, evt:!!L.evt }; },
+  eliteSpawnQ: function(){ return spawnQ.map(function(q){ return { type:q.type, affix:q.affix||'', t:q.t, elite:!!q.elite }; }); },
+  eliteEnemies: function(){ return enemies.filter(function(e){ return !!e.elite; }).map(function(e){ return { type:e.type, affix:e.affix||'', elite:true, hp:e.hp, maxhp:e.maxhp, score:e.score, shieldMax:e.shieldMax||0, shieldA:e.shieldA||0 }; }); },
   evtTxt: V47E_TXT, evtEn: EN_V47E
 });
-
-
