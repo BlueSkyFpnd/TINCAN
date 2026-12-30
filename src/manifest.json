@@ -1,0 +1,345 @@
+{
+  "name": "TINCAN · 铁罐",
+  "version": "v47.0.0",
+  "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
+  "marker": "@@TINCAN_SCRIPT_INNER@@",
+  "scriptBytes": 933624,
+  "modules": [
+    {
+      "file": "js/00-core.js",
+      "title": "'use strict'、全局画布与常量、VER",
+      "lines": 12,
+      "bytes": 637
+    },
+    {
+      "file": "js/01-i18n.js",
+      "title": "i18n 运行时（i18nBootLang/LANG/tr/syncDocLang/setLanguage）与基础英文词典 EN（各线 EN_V47B/E、V47_TXT/EN_V47 在 03/32/33 定义并并入）",
+      "lines": 397,
+      "bytes": 17933
+    },
+    {
+      "file": "js/02-config.js",
+      "title": "3D 视图参数、分辨率/铺满适配、工具函数、设置 OPT/DIFF 等",
+      "lines": 344,
+      "bytes": 15766
+    },
+    {
+      "file": "js/03-boss-variants.js",
+      "title": "v47 主题 BOSS 变体（熔炉·熔渣暴君 / 废墟·残垣炮垒）与 bossZones、EN_V47B",
+      "lines": 424,
+      "bytes": 22395
+    },
+    {
+      "file": "js/04-audio.js",
+      "title": "WebAudio 音效与程序化背景音乐",
+      "lines": 286,
+      "bytes": 11641
+    },
+    {
+      "file": "js/05-map.js",
+      "title": "地图网格/瓦片类型/setTile 等",
+      "lines": 28,
+      "bytes": 1809
+    },
+    {
+      "file": "js/06-art-tokens.js",
+      "title": "v43 三方向画风 token 与取色/噪声工具",
+      "lines": 439,
+      "bytes": 22140
+    },
+    {
+      "file": "js/07-fx-entities-gear.js",
+      "title": "特效状态、实体、装备数据",
+      "lines": 199,
+      "bytes": 10941
+    },
+    {
+      "file": "js/08-input.js",
+      "title": "输入（键盘/鼠标/触屏）",
+      "lines": 299,
+      "bytes": 13279
+    },
+    {
+      "file": "js/09-particles.js",
+      "title": "粒子",
+      "lines": 39,
+      "bytes": 1404
+    },
+    {
+      "file": "js/10-movement-dash.js",
+      "title": "移动与碰撞、冲刺",
+      "lines": 79,
+      "bytes": 2524
+    },
+    {
+      "file": "js/11-bullets.js",
+      "title": "子弹",
+      "lines": 124,
+      "bytes": 4594
+    },
+    {
+      "file": "js/12-player.js",
+      "title": "玩家状态与行为",
+      "lines": 237,
+      "bytes": 7703
+    },
+    {
+      "file": "js/13-enemies.js",
+      "title": "敌人（AI/受击/击杀/BOSS 弹幕）",
+      "lines": 163,
+      "bytes": 7620
+    },
+    {
+      "file": "js/14-flow-field.js",
+      "title": "流场寻路（8 方向 Dijkstra）",
+      "lines": 288,
+      "bytes": 11954
+    },
+    {
+      "file": "js/15-explosions.js",
+      "title": "爆炸",
+      "lines": 49,
+      "bytes": 1739
+    },
+    {
+      "file": "js/16-waves.js",
+      "title": "波次（nextWave/checkWave）",
+      "lines": 104,
+      "bytes": 4487
+    },
+    {
+      "file": "js/17-upgrade-cards.js",
+      "title": "升级卡数据与抽取",
+      "lines": 154,
+      "bytes": 6991
+    },
+    {
+      "file": "js/18-run-start.js",
+      "title": "开局 / 重来（startGame/reset）",
+      "lines": 119,
+      "bytes": 5796
+    },
+    {
+      "file": "js/19-run-save.js",
+      "title": "断点续玩存档 tincan.run",
+      "lines": 119,
+      "bytes": 6019
+    },
+    {
+      "file": "js/20-main-update.js",
+      "title": "主更新 update()",
+      "lines": 100,
+      "bytes": 3542
+    },
+    {
+      "file": "js/21-pseudo3d-draw.js",
+      "title": "伪 3D 投影绘制原语（quad/box3/墙体/坦克/贴花）",
+      "lines": 678,
+      "bytes": 28760
+    },
+    {
+      "file": "js/22-draw-cache-tiles.js",
+      "title": "绘制：静态层缓存与瓦片预烘焙",
+      "lines": 215,
+      "bytes": 8198
+    },
+    {
+      "file": "js/23-extrude3d.js",
+      "title": "伪 3D 挤出",
+      "lines": 370,
+      "bytes": 18372
+    },
+    {
+      "file": "js/24-draw-tank.js",
+      "title": "绘制：坦克（2D）",
+      "lines": 633,
+      "bytes": 24411
+    },
+    {
+      "file": "js/25-text-ui-shapes.js",
+      "title": "文本绘制与 UI 形状级语言",
+      "lines": 98,
+      "bytes": 4307
+    },
+    {
+      "file": "js/26-hud.js",
+      "title": "HUD",
+      "lines": 278,
+      "bytes": 14153
+    },
+    {
+      "file": "js/27-card-draft.js",
+      "title": "升级卡选择界面",
+      "lines": 79,
+      "bytes": 4219
+    },
+    {
+      "file": "js/28-between-refit.js",
+      "title": "整备界面",
+      "lines": 106,
+      "bytes": 4517
+    },
+    {
+      "file": "js/29-garage.js",
+      "title": "改装车间",
+      "lines": 142,
+      "bytes": 6811
+    },
+    {
+      "file": "js/30-title.js",
+      "title": "标题界面布局（stepperLayout / camBtns / titleBtns / CAM_LEVELS）",
+      "lines": 58,
+      "bytes": 2343
+    },
+    {
+      "file": "js/31-v46-progress.js",
+      "title": "v46 每日挑战/成就/战绩与面板",
+      "lines": 457,
+      "bytes": 22845
+    },
+    {
+      "file": "js/32-v47-events.js",
+      "title": "v47 波间事件（补给箱/祭坛）与 EN_V47E",
+      "lines": 305,
+      "bytes": 16794
+    },
+    {
+      "file": "js/33-v47-meta-heat-armory.js",
+      "title": "v47 Heat 1–10、钢铁徽章、军械库（V47_TXT/EN_V47）",
+      "lines": 516,
+      "bytes": 29476
+    },
+    {
+      "file": "js/34-qa-hooks.js",
+      "title": "QA/调试钩子（v47Probe、window.__v46/__v47）与标题界面绘制/点击（viewToggleRect / drawTitle / clickTitle）",
+      "lines": 160,
+      "bytes": 9538
+    },
+    {
+      "file": "js/35-gameover.js",
+      "title": "结束（game over 界面）",
+      "lines": 55,
+      "bytes": 3480
+    },
+    {
+      "file": "js/36-pause-settings.js",
+      "title": "暂停 / 设置",
+      "lines": 248,
+      "bytes": 13354
+    },
+    {
+      "file": "js/37-tutorial.js",
+      "title": "新手引导与 HINT_DEFS",
+      "lines": 338,
+      "bytes": 14431
+    },
+    {
+      "file": "js/38-webgl-core.js",
+      "title": "WebGL 3D 渲染器核心",
+      "lines": 602,
+      "bytes": 36968
+    },
+    {
+      "file": "js/39-gl-surface-forge.js",
+      "title": "v44 程序化地表烘焙（forge 面工 lane）与地面缓存",
+      "lines": 704,
+      "bytes": 51014
+    },
+    {
+      "file": "js/40-gl-textures-deco.js",
+      "title": "主题缓存预热、坦克贴图集、细节/锈带贴图、deco 几何与 glBuildDeco",
+      "lines": 413,
+      "bytes": 28524
+    },
+    {
+      "file": "js/41-gl-scene-update.js",
+      "title": "glEnsureTextures、相机/投影、贴花、墙体更新",
+      "lines": 270,
+      "bytes": 17094
+    },
+    {
+      "file": "js/42-gl-tank-geometry.js",
+      "title": "坦克 3D 几何",
+      "lines": 179,
+      "bytes": 10931
+    },
+    {
+      "file": "js/43-gl-colossus-art.js",
+      "title": "巨像 BOSS 3D 造型",
+      "lines": 193,
+      "bytes": 11535
+    },
+    {
+      "file": "js/44-gl-landmarks.js",
+      "title": "主题地标 3D",
+      "lines": 715,
+      "bytes": 47519
+    },
+    {
+      "file": "js/45-gl-bloom-water.js",
+      "title": "Bloom 后处理与水面反射",
+      "lines": 175,
+      "bytes": 8855
+    },
+    {
+      "file": "js/46-gl-hdr-pipeline.js",
+      "title": "HDR 管线（HalfFloat / 降采样 Bloom / FXAA / ACES）",
+      "lines": 254,
+      "bytes": 15691
+    },
+    {
+      "file": "js/47-gl-fx-pools.js",
+      "title": "3D 特效层（炮口焰 / 爆炸 / GPU 粒子 / 履带尘）",
+      "lines": 509,
+      "bytes": 180779
+    },
+    {
+      "file": "js/48-gl-fx-casings.js",
+      "title": "3D 黄铜弹壳池",
+      "lines": 216,
+      "bytes": 11326
+    },
+    {
+      "file": "js/49-gl-fx-trail-pools.js",
+      "title": "车尾细烟 / 受损烟 / 枪口池 / 冲刺尾迹 / 履带压纹池",
+      "lines": 626,
+      "bytes": 45663
+    },
+    {
+      "file": "js/50-gl-fx-update.js",
+      "title": "glFxUpdate 逐帧更新与同步缓冲",
+      "lines": 331,
+      "bytes": 21663
+    },
+    {
+      "file": "js/51-overlay2d.js",
+      "title": "2D 叠加层（粒子/灯光/血条/预警投影）",
+      "lines": 261,
+      "bytes": 14815
+    },
+    {
+      "file": "js/52-main-draw.js",
+      "title": "主绘制 draw()",
+      "lines": 204,
+      "bytes": 7878
+    },
+    {
+      "file": "js/53-theme-weather.js",
+      "title": "主题环境天气",
+      "lines": 119,
+      "bytes": 5504
+    },
+    {
+      "file": "js/54-theme-ambient-events.js",
+      "title": "主题周期性环境事件",
+      "lines": 140,
+      "bytes": 6749
+    },
+    {
+      "file": "js/55-main-loop.js",
+      "title": "主循环 frame()、启动与 Service Worker 注册",
+      "lines": 111,
+      "bytes": 4193
+    }
+  ]
+}

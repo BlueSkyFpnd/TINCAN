@@ -1,0 +1,299 @@
+/* ---------- 输入 ---------- */
+const keys = {};
+const mouse = { x:W/2, y:H/2, down:false };
+const mw = { x:W/2, y:H/2 };
+let demo = false, demoDir = {x:0,y:0}, demoTarget = null, demoT = 0;
+const lastPtr = { x:-1, y:-1 };
+let lastTapL = 0;
+const pointerTrail = [];   // 鼠标移动轨迹（屏幕坐标，短寿命）
+const stick = { left:null, right:null };
+const activeTouch = new Map();
+let camGesture = null;
+let camDampActive = false;
+const camT = { yaw: 0, tilt: 33, zoom: 1.4 };
+/* 双指视角手势：两指都落在屏幕上方区域（y 62 ~ 0.62H，避开顶部按钮）时启动。
+   转指 / 两指同向水平滑 → yaw；两指同向上下滑 → tilt；两指开合 → zoom。
+   目标值在 updateCamDamping() 里做指数平滑，手势结束也继续收尾到目标并保存。 */
+function camTouchZone(pt){ return pt.y > 62 && pt.y < H*0.62; }
+function camZoneAnyTouch(id, pt){
+  if(!camTouchZone(pt)) return null;
+  for(const [tid, tpt] of activeTouch){
+    if(tid !== id && camTouchZone(tpt)) return { id:tid, pt:tpt };
+  }
+  return null;
+}
+function startCamGesture(idA, ptA, idB, ptB){
+  if(stick.left && (stick.left.id === idA || stick.left.id === idB)) stick.left = null;
+  if(stick.right && (stick.right.id === idA || stick.right.id === idB)) stick.right = null;
+  mouse.down = false;
+  const yaw0 = OPT.yaw || 0;
+  const tilt0 = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  const zoom0 = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
+  camGesture = {
+    idA:idA, idB:idB, xA:ptA.x, yA:ptA.y, xB:ptB.x, yB:ptB.y,
+    ang0: Math.atan2(ptB.y - ptA.y, ptB.x - ptA.x),
+    midX0: (ptA.x + ptB.x) / 2, midY0: (ptA.y + ptB.y) / 2,
+    dist0: Math.max(12, Math.hypot(ptB.x - ptA.x, ptB.y - ptA.y)),
+    yaw0: yaw0, tilt0: tilt0, zoom0: zoom0
+  };
+  camT.yaw = yaw0; camT.tilt = tilt0; camT.zoom = zoom0;
+  camDampActive = true;
+  SFX.ui();
+}
+function updateCamGesture(id, u){
+  const g = camGesture;
+  if(!g) return;
+  if(id === g.idA){ g.xA = u.x; g.yA = u.y; }
+  else if(id === g.idB){ g.xB = u.x; g.yB = u.y; }
+  else return;
+  let da = Math.atan2(g.yB - g.yA, g.xB - g.xA) - g.ang0;
+  while(da > Math.PI) da -= TAU;
+  while(da < -Math.PI) da += TAU;
+  const midX = (g.xA + g.xB) / 2, midY = (g.yA + g.yB) / 2;
+  const dist = Math.max(8, Math.hypot(g.xB - g.xA, g.yB - g.yA));
+  // 旋转：转指 1° → yaw 1°；两指同向水平滑 100 UI px → yaw 16°
+  camT.yaw = clamp(g.yaw0 + da * 180 / Math.PI + (midX - g.midX0) * 0.16, -60, 60);
+  // 倾斜：两指同向上下滑；向下拉 → TILT 增大（更斜、更立体），向上推 → 更接近正俯视
+  camT.tilt = clamp(g.tilt0 + (midY - g.midY0) * 0.12, 0, 55);
+  // 缩放：两指开合，按当前指距 / 初始指距换算
+  camT.zoom = clamp(g.zoom0 * (dist / g.dist0), 1.0, 2.0);
+  camDampActive = true;
+}
+function updateCamDamping(dt){
+  if(!camDampActive) return;
+  const yawNow = OPT.yaw || 0;
+  const tiltNow = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  const zoomNow = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
+  const ky = 1 - Math.exp(-dt * 18);
+  const kt = 1 - Math.exp(-dt * 14);
+  const kz = 1 - Math.exp(-dt * 16);
+  const ny = yawNow + (camT.yaw - yawNow) * ky;
+  const nt = tiltNow + (camT.tilt - tiltNow) * kt;
+  const nz = zoomNow + (camT.zoom - zoomNow) * kz;
+  if(Math.abs(ny - yawNow) > 0.002){ OPT.yaw = Math.round(ny * 100) / 100; applyYaw(OPT.yaw); }
+  if(Math.abs(nt - tiltNow) > 0.002){ OPT.tilt = clamp(Math.round(nt * 100) / 100, 0, 55); applyTilt(OPT.tilt); }
+  if(Math.abs(nz - zoomNow) > 0.0004){ OPT.zoom = clamp(Math.round(nz * 1000) / 1000, 1.0, 2.0); computeView(0); }
+  // 手势结束后继续阻尼到目标，再统一吸附、重建墙面贴图并保存
+  if(!camGesture){
+    const cy = OPT.yaw || 0;
+    const ct = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+    const cz = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
+    if(Math.abs(cy - camT.yaw) < 0.02 && Math.abs(ct - camT.tilt) < 0.02 && Math.abs(cz - camT.zoom) < 0.002){
+      const tiltChanged = Math.abs(ct - camT.tilt) > 0.00005;
+      const zoomChanged = Math.abs(cz - camT.zoom) > 0.00005;
+      OPT.yaw = camT.yaw; applyYaw(OPT.yaw);
+      OPT.tilt = camT.tilt;
+      if(tiltChanged){ applyTilt(OPT.tilt); buildWallFaceSprites(); }
+      OPT.zoom = camT.zoom;
+      if(zoomChanged) computeView(0);
+      camDampActive = false;
+      saveOpt();
+    }
+  }
+}
+function drawCamGesture(){
+  if(!camGesture || !touchMode) return;
+  const g = camGesture;
+  const mx = (g.xA + g.xB) / 2, my = (g.yA + g.yB) / 2;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = 'rgba(143,208,255,0.78)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(g.xA, g.yA, 21, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(g.xB, g.yB, 21, 0, TAU); ctx.stroke();
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(g.xA, g.yA); ctx.lineTo(g.xB, g.yB); ctx.stroke();
+  ctx.setLineDash([]);
+  // 中点旋转箭头弧
+  ctx.strokeStyle = 'rgba(255,205,130,0.9)'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(mx, my, 30, -Math.PI * 0.80, -Math.PI * 0.20); ctx.stroke();
+  const ae = -Math.PI * 0.20, axx = mx + 30 * Math.cos(ae), ayy = my + 30 * Math.sin(ae);
+  ctx.beginPath();
+  ctx.moveTo(axx, ayy); ctx.lineTo(axx - 8, ayy - 6);
+  ctx.moveTo(axx, ayy); ctx.lineTo(axx + 2, ayy - 10);
+  ctx.stroke();
+  ctx.restore();
+  const tiltNow = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  const zoomNow = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
+  // 文字底板：避免与指环/旋转弧重叠时看不清
+  ctx.save();
+  ctx.fillStyle = 'rgba(6,5,10,0.60)';
+  ctx.fillRect(mx - 208, my - 88, 416, 30);
+  ctx.restore();
+  cnFit(tr('旋转 ') + Math.round(OPT.yaw || 0) + tr('°  ·  倾斜 ') + Math.round(tiltNow) + tr('°  ·  缩放 ') + zoomNow.toFixed(2) + '×',
+    mx, my - 67, 16, 'rgba(255,228,185,0.95)', 'center', 390);
+}
+let touchMode = false;
+let tutorialStep = -1;
+let recentInput = '';
+let resumeTutorialOnReturn = false;
+let REPLAY_TUT = false;
+const TUT = { active:false, replay:false, step:0 };
+let hintNow = null, hintQ = [];
+
+/* UI 等比缩放：世界高度 H 会被倾斜放大，界面按 W×H 设计，需要整体缩放到画布里 */
+function uiTf(){
+  const dw = cv.width, dh = cv.height;
+  const s = Math.min(1, dw/(W*K), dh/(H*K));
+  return [K*s, 0, 0, K*s, Math.floor((dw - W*K*s)/2), Math.floor((dh - H*K*s)/2)];
+}
+
+function ptToPx(cx,cy){
+  const r = cv.getBoundingClientRect();
+  return { x:(cx-r.left)/r.width*cv.width, y:(cy-r.top)/r.height*cv.height };
+}
+function toUI(cx,cy){
+  const d = ptToPx(cx,cy);
+  const tf = uiTf();
+  return { x:(d.x - tf[4])/tf[0], y:(d.y - tf[5])/tf[3] };
+}
+function toWorld(cx,cy){
+  if(RENDER_GL && GL) return glToWorld(cx,cy);
+  const d = ptToPx(cx,cy);
+  const m = worldTf();
+  const det = m[0]*m[3] - m[1]*m[2];
+  const dx = d.x - m[4], dy = d.y - m[5];
+  return {
+    x: (m[3]*dx - m[2]*dy)/det,
+    y: (-m[1]*dx + m[0]*dy)/det
+  };
+}
+function inRect(p,r,pad){ const e=pad||0; return p.x>=r.x-e && p.x<=r.x+r.w+e && p.y>=r.y-e && p.y<=r.y+r.h+e; }
+function updStick(st, p){
+  let dx=p.x-st.ox, dy=p.y-st.oy;
+  const m=Math.hypot(dx,dy) || 1;
+  const R=60;
+  if(m>R){ st.dx=dx/m; st.dy=dy/m; st.knob=R; }
+  else { st.dx=dx/R; st.dy=dy/R; st.knob=m; }
+}
+
+addEventListener('keydown', e=>{
+  if(!e.repeat) recentInput = 'kb';
+  if(tutorialStep >= 0){
+    if(e.code==='Space' || e.code==='Enter' || e.code==='ArrowRight'){ e.preventDefault(); initAudio(); tutorialNext(); return; }
+    if(e.code==='Escape'){ e.preventDefault(); finishTutorial(); return; }
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)) e.preventDefault();
+    return;
+  }
+  if(v46Panel){                      // v46：成就/战绩面板打开时吞掉输入，仅 Esc/P 关闭
+    if(e.code==='Escape' || e.code==='KeyP'){ v46Panel = null; e.preventDefault(); }
+    return;
+  }
+  keys[e.code]=true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
+  if((e.code==='ShiftLeft'||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
+  if(e.code==='KeyC'){ OPT.crt=!OPT.crt; saveOpt(); rebuildFilters(); }
+  if(e.code==='KeyV' && !e.repeat){ OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui(); }
+  if(e.code==='KeyF'){ goFullscreen(); }
+  if(e.code==='KeyP'||e.code==='Escape'){
+    if(!paused) S.jumpSel = S.wave;
+    if(paused && settingsFromMenu){ paused=false; settingsFromMenu=false; }
+    else if(S.mode==='play'||S.mode==='cards'||S.mode==='between'){ paused=!paused; if(paused) mouse.down=false; }
+  }
+  if(S.mode==='title'){
+    if(e.code==='ArrowLeft'||e.code==='KeyA') S.sel = (S.sel+WAVES_TO.length-1)%WAVES_TO.length;
+    if(e.code==='ArrowRight'||e.code==='KeyD') S.sel = (S.sel+1)%WAVES_TO.length;
+  }
+  if(e.code==='Space'||e.code==='Enter'){
+    initAudio();
+    if(S.mode==='title'){ startGame(WAVES_TO[S.sel]); }
+  }
+});
+addEventListener('keyup', e=>{ keys[e.code]=false; });
+addEventListener('blur', ()=>{
+  // 失焦时可能收不到 keyup/pointerup：清空输入态，避免回窗后坦克持续移动或开火
+  for(const k in keys) keys[k]=false;
+  mouse.down=false;
+  stick.left=null; stick.right=null;
+  activeTouch.clear();
+  if(camGesture){ camGesture=null; camDampActive=true; }
+});
+addEventListener('contextmenu', e=>e.preventDefault());
+
+cv.addEventListener('pointerdown', e=>{
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  if(PORTRAIT) return;
+  initAudio();
+  recentInput = e.pointerType==='touch' ? 'touch' : 'kb';
+  touchMode = touchMode || e.pointerType==='touch';
+  const p = toUI(e.clientX, e.clientY);
+
+  if(tutorialStep >= 0){ tutorialClick(p); return; }
+  if(e.button===2){ tryDash(); return; }
+  if(paused){ clickPause(p); return; }
+  if(TUT.active && tutPlayClick(p)) return;
+
+  if(S.mode==='title'){ clickTitle(p); return; }
+  if(S.mode==='garage'){ clickGarage(p); return; }
+  if(S.mode==='between'){ clickBetween(p); return; }
+  if(S.mode==='over'){
+    if(S.isDaily){
+      const OL = v46OverDailyLayout();     // v46.1：每日结算三按钮（重开今日挑战 / 复制成绩 / 返回标题）
+      if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true); return; }
+      if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }               // 仅复制文案：不改 mode / 波次 / 分数
+      if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
+      return;
+    }
+    if(inRect(p, overBtn(0))){ retryWave(true); return; }
+    if(inRect(p, overBtn(1))){ S.mode='title'; return; }
+    return;
+  }
+  if(S.mode==='cards'){ clickCard(p); return; }
+  if(inRect(p, pauseBtnRect())){ paused=true; S.jumpSel=S.wave; mouse.down=false; SFX.pick(); return; }
+  {
+    const ub = uiBtnRects();
+    if(inRect(p, ub.minus)){ OPT.zoom = clamp(Math.round((OPT.zoom-0.1)*10)/10, 1.0, 2.0); saveOpt(); computeView(); rebuildFilters(); SFX.ui(); return; }
+    if(inRect(p, ub.plus)){  OPT.zoom = clamp(Math.round((OPT.zoom+0.1)*10)/10, 1.0, 2.0); saveOpt(); computeView(); rebuildFilters(); SFX.ui(); return; }
+  }
+
+  if(e.pointerType==='touch'){
+    activeTouch.set(e.pointerId, p);
+    if(camGesture) return;                       // 手势进行中忽略第三指
+    if(camTouchZone(p)){
+      const other = camZoneAnyTouch(e.pointerId, p);
+      if(other){ startCamGesture(other.id, other.pt, e.pointerId, p); return; }
+    }
+    if(p.x < W*0.5){
+      const nowT = (performance && performance.now) ? performance.now() : Date.now();
+      if(nowT - lastTapL < 320) tryDash();      // 左半屏双击 = 冲刺
+      lastTapL = nowT;
+      if(!stick.left) stick.left = {id:e.pointerId, ox:p.x, oy:p.y, dx:0, dy:0, knob:0};
+    } else {
+      if(!stick.right) stick.right = {id:e.pointerId, ox:p.x, oy:p.y, dx:0, dy:0, knob:0};
+    }
+  } else {
+    mouse.down = true; mouse.x=p.x; mouse.y=p.y;
+  }
+});
+cv.addEventListener('pointermove', e=>{
+  const u = toUI(e.clientX, e.clientY);
+  lastPtr.x = e.clientX; lastPtr.y = e.clientY;
+  if(e.pointerType==='touch'){
+    activeTouch.set(e.pointerId, u);
+    if(camGesture && (e.pointerId === camGesture.idA || e.pointerId === camGesture.idB)){
+      updateCamGesture(e.pointerId, u);
+      return;
+    }
+    if(stick.left && stick.left.id===e.pointerId) updStick(stick.left, u);
+    else if(stick.right && stick.right.id===e.pointerId) updStick(stick.right, u);
+  } else {
+    const w = toWorld(e.clientX, e.clientY);
+    mouse.x=u.x; mouse.y=u.y; mw.x=w.x; mw.y=w.y;
+    pointerTrail.push({ x:u.x, y:u.y, t:S.t });
+    if(pointerTrail.length > 24) pointerTrail.shift();
+  }
+});
+function endPointer(e){
+  activeTouch.delete(e.pointerId);
+  if(camGesture && (e.pointerId === camGesture.idA || e.pointerId === camGesture.idB)){
+    camGesture = null;
+    camDampActive = true;       // 保留剩余阻尼，下一帧继续收尾并在吸附时 saveOpt()
+    SFX.ui();
+  }
+  if(stick.left && stick.left.id===e.pointerId) stick.left=null;
+  if(stick.right && stick.right.id===e.pointerId) stick.right=null;
+  if(e.pointerType!=='touch') mouse.down=false;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', e=>{ if(e.pointerType!=='touch') mouse.down=false; });
+

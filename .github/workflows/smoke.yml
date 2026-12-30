@@ -30,6 +30,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: "Source/build consistency + build snapshot tests (E: src/ → index.html)"
+        shell: pwsh
+        run: |
+          node tools/build.mjs --check
+          node --test tools/build.test.mjs
+
       - name: Show browser / node environment
         shell: pwsh
         run: |

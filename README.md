@@ -100,6 +100,9 @@ python -m http.server 8080
 index.v47.0.0.html / index.html   可直接运行的 v47.0.0 正式入口（中/英）
 index.v46.1.0.html                上一版入口（保留回退）
 index.v44.1.0.html                更早版本入口（保留回退）
+src/                              模块化源码（E 路线）：template.html + manifest.json + snapshot.json + js/ 56 个有序模块
+tools/build.mjs                   src/ → 单文件 index.html 构建器（--check / --out / --list / --no-syntax）
+tools/build.test.mjs              构建快照/一致性自检（node --test，T1–T5）
 manifest.json / sw.js / icons/    PWA 清单（v47.0.0）、Service Worker（缓存 tincan-v47.0.0）、图标
 vendor/                           本地 Three.js 与许可证
 dist/TINCAN-v47.0.0.zip           正式发布包（v47.0.0）
@@ -111,6 +114,7 @@ docs/                             发布文档、玩法说明、限制与回退�
   perf/PERF_REPORT_v46.md         60s live 性能尖峰剖析与修复验证
   screenshots/                    中英界面截图
   ITCH_PAGE.md                    itch.io 页面文案与发布记录（已上线 https://cest.itch.io/tincan）
+  ENGINEERING_zh.md               工程结构、构建校验、模块地图与开发约定（E 路线）
   project/                        发布记录、路线图、历史 QA/审阅
   qa/                             历史 QA 摘要（v44.1.0）
 README.en.md                      English README
@@ -121,6 +125,24 @@ reports/v441/release/             包内 EVIDENCE 摘要
 .github/workflows/smoke.yml       GitHub Actions 无头冒烟
 ```
 
+## 源码结构与构建（E 路线）
+
+v47.0.0 的内联脚本（933,624 B / 14,761 行）已从 `index.html` 拆出为 `src/` 下的 56 个有序片段模块（`src/js/00-core.js … 55-main-loop.js`）+ 整页骨架 `src/template.html` + 模块清单 `src/manifest.json`。`tools/build.mjs` 按 manifest 顺序拼接片段、替换模板中的唯一标记 `@@TINCAN_SCRIPT_INNER@@`，产出仍是**单文件** `index.html`，且与拆分前的发布文件逐字节一致（纯结构重构，行为/数值/文案零变化）。这样多路并行时可以各改各的模块文件，不必对同一份 14.7k 行内联脚本反复做 3-way merge。
+
+```powershell
+cd github-publish
+node tools/build.mjs                    # 重建 index.html 并刷新 src/snapshot.json
+node tools/build.mjs --check            # 校验 index.html == src 构建结果（逐字节）
+node tools/build.mjs --list             # 打印 56 个模块的职责与字节
+node tools/build.mjs --out=tmp/x.html   # 写到指定文件（不覆盖 index.html，不写 snapshot）
+node --test tools/build.test.mjs        # T1–T5 构建快照/一致性自检
+```
+
+- **改代码改 `src/`，不要手改 `index.html`**（它只是构建产物，`--check` 与 CI 会拦截不一致）；提交时把 `src/` 与重建出的 `index.html` 一起提交。
+- 新增模块要登记到 `src/manifest.json`（序号连续递增；推荐追加到末尾）；模块首行必须落在顶层边界、模块内不得出现 `</script` 字面量、文件以 LF 结尾。
+- 版本 bump：`src/template.html` 的 `<title>` 与 `src/js/00-core.js` 的 `VER` 同改后 rebuild（`snapshot.json` 自动更新）；另需同步 `src/manifest.json` 的 `version` 与 `tools/build.test.mjs` 中 T4 的版本期望值，其余发布常量（根 `manifest.json`、`sw.js`、`tools/ci-smoke.mjs`）照旧。
+- 模块地图（56 行表）、「常见改动 → 去哪改」、失败排查与完整约定见 [docs/ENGINEERING_zh.md](docs/ENGINEERING_zh.md)。
+
 ## 验证与哈希
 
 - **正式入口** `index.html` = `index.v47.0.0.html`：**935,186 字节**，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`。
@@ -128,6 +150,7 @@ reports/v441/release/             包内 EVIDENCE 摘要
 - 自动化测试（v47.0.0，对最终 release `77F1F78F…`）：一键回归 `v47/eng/verify-v47.mjs` **ALL PASS** —— 每日挑战 QA **87/87**、双语 i18n QA **132/132**、CI 冒烟 **PASS=13 WARN=0 FAIL=0**；特性 / 集成 QA **408/409**（boss 56/56、meta 199/199、联合回归 64/64、events 89/90；唯一 FAIL 为测试夹具 `tincan.pins` 跨页残留的假阳性，非产品缺陷）。
 - 性能（60s live，2560×1600，Chrome，RTX 4060 Laptop D3D11，`demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43）：avgFps **236.16**、p99.9 **33.4ms**、max **175ms**（单帧回调外停顿，work 1.5ms）、pageErrors **0**，跑到第 7 波（含 w7 事件波）；v46.1 基线 avgFps 236.08、p99.9 37.5ms、max 200.2ms。整备阶段事件面板单帧最大 **4.1ms**、BOSS 整备 **3.6ms**；Heat10 / Heat0 纯逻辑 **×1.16**。
 - GitHub Actions 无头冒烟：`tools/ci-smoke.mjs`（校验 index.html 哈希/大小、标题含版本、无异常、进入 play、wave=1、GL 与 rAF）；`.github/workflows/smoke.yml` 在 push main 时运行。
+- **源码/构建一致性（E 路线）**：CI 在无头冒烟之前先跑 `node tools/build.mjs --check` 与 `node --test tools/build.test.mjs`（T1–T5：index.html 与 src 构建逐字节一致、构建确定性、manifest↔src/js 对应、snapshot 无漂移、拼装脚本语法），即 CI 现在同时校验 `src/` ↔ `index.html` 一致性；重建产物与拆分前发布文件逐字节相同（935,186 B，`77F1F78F…E6FE`）。
 - CI 锚点常量随本版更新为 `EXPECTED_VERSION='v47.0.0'`、`EXPECTED_INDEX_SHA256=77F1F78F…E6FE`、`EXPECTED_INDEX_BYTES=935186`。
 
 ### 已知残余（如实披露）

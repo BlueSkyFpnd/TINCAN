@@ -129,11 +129,15 @@ Full details: [docs/RELEASE_NOTES_v47.0.0.md](docs/RELEASE_NOTES_v47.0.0.md) and
 index.v47.0.0.html / index.html   playable entry, v47.0.0 (Chinese + English)
 index.v46.1.0.html          previous release entry (kept for rollback)
 index.v44.1.0.html          earlier release entry (kept for rollback)
+src/                        modular source (E): template.html + manifest.json + snapshot.json + 56 ordered modules in js/
+tools/build.mjs             src/ → single-file index.html builder (--check / --out / --list / --no-syntax)
+tools/build.test.mjs        build snapshot / consistency tests (node --test, T1–T5)
 manifest.json / sw.js / icons/   PWA manifest (v47.0.0), service worker (cache tincan-v47.0.0), icons
 vendor/                     vendored Three.js + license (THREE-LICENSE.txt)
 dist/                       release ZIPs: TINCAN-v47.0.0.zip (current), TINCAN-v46.1.0.zip and TINCAN-v44.1.0.zip (rollback)
 docs/                       release notes, changelog, known limitations, rollback, gameplay (zh),
                             perf/PERF_REPORT_v46.md, screenshots/, ITCH_PAGE.md, project records, QA summaries
+                            ENGINEERING_zh.md (engineering structure, build checks, module map, conventions; Chinese)
 README.en.md                this file
 LICENSE                     MIT License
 source/                     frozen FX inputs and integration inputs (read-only reference)
@@ -144,9 +148,29 @@ reports/                    packaged evidence summaries
 
 The English dictionary is inlined into `index.html` (no extra network asset); v47 additions use separate dictionaries (`EN_V47B`, `EN_V47E`, `V47_TXT` + `EN_V47`) merged into the same lookup.
 
+## Source layout & build (E)
+
+The v47.0.0 inline script (933,624 B, 14,761 lines) now lives in `src/` as 56 ordered fragment modules (`src/js/00-core.js … 55-main-loop.js`) plus the page shell `src/template.html` and the ordered module list `src/manifest.json`. `tools/build.mjs` concatenates the fragments in manifest order and substitutes the single `@@TINCAN_SCRIPT_INNER@@` marker, so the build still produces one single-file `index.html` — byte-for-byte identical to the pre-split release (structure only: no behaviour, number or copy changes). Parallel work can edit separate module files instead of running 3-way merges over one 14.7k-line inline script.
+
+```powershell
+cd github-publish
+node tools/build.mjs                    # rebuild index.html and refresh src/snapshot.json
+node tools/build.mjs --check            # verify index.html == build from src (byte-for-byte)
+node tools/build.mjs --list             # print the 56 modules (duty + real byte size)
+node tools/build.mjs --out=tmp/x.html   # write elsewhere (leaves index.html and snapshot untouched)
+node --test tools/build.test.mjs        # T1–T5 build snapshot / consistency tests
+```
+
+- **Edit `src/`, never hand-edit `index.html`** (it is a build artifact; `--check` and CI reject drift). Commit `src/` together with the rebuilt `index.html`.
+- New modules must be registered in `src/manifest.json` (sequential two-digit prefixes; appending at the end is recommended) and must start on a top-level boundary, contain no `</script` literal and end with LF.
+- Version bump: change `<title>` in `src/template.html` and `VER` in `src/js/00-core.js`, then rebuild (`src/snapshot.json` is rewritten); also sync `version` in `src/manifest.json` and the pinned version in T4 of `tools/build.test.mjs`, plus the usual release constants (root `manifest.json`, `sw.js`, `tools/ci-smoke.mjs`).
+- Module map (56-row table), "common change → which file", troubleshooting and full conventions: `docs/ENGINEERING_zh.md` (Chinese).
+
 ## Verification & hashes
 
 **v47.0.0 release (2026-12-30)**
+
+- **Source/build consistency (E)**: CI now runs `node tools/build.mjs --check` and `node --test tools/build.test.mjs` (T1–T5: index.html == build from src, deterministic build, manifest ↔ src/js, snapshot drift, assembled-script syntax) before the headless smoke, so `src/` ↔ `index.html` consistency is checked on every push alongside the smoke anchors; the rebuilt file is byte-identical to the pre-split release (935,186 B, `77F1F78F…E6FE`).
 
 - `index.html` / `index.v47.0.0.html`: **935,186 bytes**, SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`. Built from the merged v47.0.0 candidate (themed bosses + between-wave events + Heat/Armory, `v47/merge/`) plus the R-01 fix (`v47BDiffIdx()` now keys off the base difficulty, restoring the Normal-difficulty telegraph floor at Heat 6/10).
 - `dist/TINCAN-v47.0.0.zip`: size and SHA-256 in `docs/project/RELEASE_RECORD_v47.0.0.md` and GitHub Release `v47.0.0`.

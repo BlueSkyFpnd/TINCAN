@@ -1,0 +1,10 @@
+# TINCAN — 统一换行：文本文件检出为 LF，保证 src/ → index.html 构建在 Windows/macOS/Linux 逐字节可复现（tools/build.mjs --check / tools/build.test.mjs 依赖）
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.zip binary
+*.pyc binary
