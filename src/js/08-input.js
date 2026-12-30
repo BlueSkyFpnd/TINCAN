@@ -276,6 +276,12 @@ addEventListener('keydown', e=>{
     if(e.code==='Escape' || e.code==='KeyP'){ v46Panel = null; e.preventDefault(); }
     return;
   }
+  if(v48Modal){                      // v48：模式面板/挑战码浮层打开时吞掉输入（Esc 关闭；M 仅 modes 切换）
+    if(e.code==='Escape' || e.code==='KeyP'){ v48Modal = ''; e.preventDefault(); }
+    else if(e.code==='KeyM' && !e.repeat){ if(v48Modal === 'modes') v48Modal = ''; else if(v48Modal === '') v48Modal = 'modes'; e.preventDefault(); }
+    return;
+  }
+  if(e.code==='KeyM' && !e.repeat && S.mode==='title' && !paused){ v48Modal = 'modes'; e.preventDefault(); return; }   // v48：固定快捷键 M 打开模式面板（不进 OPT.keys）
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
   if((e.code===keyFor('dash')||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
@@ -339,6 +345,7 @@ cv.addEventListener('pointerdown', e=>{
       if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
       return;
     }
+    if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派
     if(inRect(p, overBtn(0))){ retryWave(true); return; }
     if(inRect(p, overBtn(1))){ S.mode='title'; return; }
     return;

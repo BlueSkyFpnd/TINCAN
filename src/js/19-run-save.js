@@ -22,11 +22,13 @@ function readRunSave(){
   }catch(e){ return null; }
 }
 function clearRunSave(){
+  if(v48NoRunSave()) return;         // v48：周常/Boss Rush 不触碰普通续玩档
   if(S.isDaily) return;              // v46：每日挑战不触碰普通续玩档（tincan.run / savedRun）
   savedRun = null;
   try{ localStorage.removeItem(RUN_KEY); }catch(e){}
 }
 function saveRun(){
+  if(v48NoRunSave()) return;         // v48：周常/Boss Rush 不写 tincan.run（无尽照写）
   if(S.isDaily) return;              // v46：每日挑战不写 tincan.run（刷新即重开当日）
   if(REPLAY_TUT) return;
   if(!(S.mode === 'play' || S.mode === 'cards' || S.mode === 'between')) return;
@@ -39,7 +41,8 @@ function saveRun(){
           runPicks:S.runPicks, runPickShown:S.runPickShown, combo:S.combo, comboT:S.comboT,
           usedRevive:!!S._usedRevive, heat:(S.heat|0),
           runSeed:S.runSeed>>>0, evt:S.evt ? JSON.parse(JSON.stringify(S.evt)) : null, pickMode:S.pickMode||null,
-          buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0 },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）
+          buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0,
+          kind:S.kind||'normal', mods:(S.mods||[]).slice(), v48Reroll:S.v48Reroll ? { w:S.v48Reroll.w|0, n:S.v48Reroll.n|0 } : null },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）；v48：模式身份/词缀
       P:Object.assign({}, P),
       taken:Object.assign({}, taken),
       enemies: JSON.parse(JSON.stringify(enemies)),
@@ -61,9 +64,11 @@ function restoreRun(){
     reset();                    // 清掉当前状态（reset 内部会清存档）
     const s0 = d.S || {};
     for(const k of ['wave','score','lives','sel','startWave','theme','waveType','kills','noKillT','stall','waveT','runPicks','runPickShown','combo','comboT',
-                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）
+                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks','kind','mods','v48Reroll']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）；v48：kind/mods/v48Reroll（旧档缺省 → 'normal'/[]/null）
       if(k in s0) S[k] = s0[k];
     }
+    if(S.kind !== 'endless') S.kind = 'normal';   // v48：周常/连战不写续玩档；旧档缺省/异常 kind 一律按标准局
+    if(!Array.isArray(S.mods)) S.mods = [];
     S._usedRevive = !!s0.usedRevive;   // v46.1：恢复复活标记（旧档无 usedRevive 字段 → false）
     S.heat = clamp(s0.heat|0, 0, V47_HEATMAX);   // v47：旧档无 heat → 0（显式赋值，不继承上一局残留）
     // v47.1：悬赏字段兜底（旧档缺省保持 null/0；损坏/未知状态按无悬赏处理，避免卡死结算）

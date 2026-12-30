@@ -119,7 +119,14 @@ function clickCard(p){
   if(inRect(p, rerollRect())){
     // v47 波间事件：事件额外抽卡的「换一批」也走独立流，主 grnd 不被推进
     if(S.evt && S.evt.state === 'picked' && S.evt.wave === S.wave){ S.evt.rerolls = (S.evt.rerolls||0) + 1; cards = evtPickCardsIso(S.evt.rerolls); }
-    else cards = pickCards();
+    else {
+      if(v48Mod('tight_draft')){       // v48 紧缩草案：常规选卡每波「换一批」最多 2 次（事件额外抽卡不受限）
+        const rr = (S.v48Reroll && S.v48Reroll.w === S.wave) ? S.v48Reroll : (S.v48Reroll = { w: S.wave, n: 0 });
+        if((rr.n|0) >= 2){ v46Toast(tr(V48M_TXT.rerollLimit)); SFX.ui(); return; }
+        rr.n = (rr.n|0) + 1;
+      }
+      cards = pickCards();
+    }
     saveRun();
     SFX.ui();
     return;
@@ -144,6 +151,15 @@ function clickCard(p){
       if(S.runPickShown < (S.runPicks || 1)){
         cards = pickCards();        // BOSS 奖励：继续选下一项
         saveRun();
+        return;
+      }
+      if(S.kind==='bossrush' && S.brReward===1){ S.brReward=0; S.mode='play'; return; }   // v48 连战：开局草稿选完 → 回战斗（不调 nextWave）
+      if(S.kind==='bossrush' && S.brReward===2){                                          // v48 连战：清场奖励选完 → 下一关/通关
+        if(S.brStage >= 4){ v48RushFinish(); }
+        else {
+          S.brStage++; P.hp=P.maxhp; S.lives=Math.min(3,S.lives+1); S.brReward=0; S.brDown=0;
+          S.wave = BR_WAVES[S.brStage]-1; nextWave();
+        }
         return;
       }
       evtOnEnterBetween();         // v47 波间事件：选完最后一张 → 进入 between 前判定是否给出事件（确定性，不动 grnd）

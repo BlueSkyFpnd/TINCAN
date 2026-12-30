@@ -2328,6 +2328,7 @@ try{
 const WAVE_TYPES = {
   normal:  { n:'常规', mult:1.00, mix:[0.42,0.22,0.18,0.18] },
   rush:    { n:'突袭', mult:1.05, mix:[0.28,0.60,0.02,0.10], side:true },
+  drop:    { n:'空降', mult:1.05, mix:[0.28,0.60,0.02,0.10] },   // v48 空降潮（仅 drop_ops 词缀触发，不进标准循环）
   siege:   { n:'围城', mult:1.10, mix:[0.40,0.24,0.20,0.16], corners:true },
   snipe:   { n:'狙击', mult:0.82, mix:[0.30,0.16,0.52,0.02], far:true },
   armor:   { n:'重装', mult:0.88, mix:[0.36,0.08,0.16,0.40] },
@@ -2610,7 +2611,9 @@ const S = {
   })(),
   runPicks: 0, runPickShown: 0,
   /* v47 波间事件（events 线）：本局事件种子与事件状态（旧档缺省=0/null → 不补发事件） */
-  runSeed: 0, evt: null, pickMode: null, buff: null, bounty: null, bonusPicks: 0
+  runSeed: 0, evt: null, pickMode: null, buff: null, bounty: null, bonusPicks: 0,
+  /* v48 模式线默认值（reset() 会统一清零；此处保证标题界面即有合法 kind='normal'） */
+  kind:'normal', mods:[], dailyReplay:false, brStage:0, brT:0, brReward:0, brDown:0, v48Reroll:null, endlessClear:0, rushRank:'', rushClear:0, _v48Cleared:0, _rushDone:0
 };
 function savePins(){ try{ store('tincan.pins', JSON.stringify(S.pins)); }catch(e){} }
 function togglePin(id){
@@ -2900,6 +2903,12 @@ addEventListener('keydown', e=>{
     if(e.code==='Escape' || e.code==='KeyP'){ v46Panel = null; e.preventDefault(); }
     return;
   }
+  if(v48Modal){                      // v48：模式面板/挑战码浮层打开时吞掉输入（Esc 关闭；M 仅 modes 切换）
+    if(e.code==='Escape' || e.code==='KeyP'){ v48Modal = ''; e.preventDefault(); }
+    else if(e.code==='KeyM' && !e.repeat){ if(v48Modal === 'modes') v48Modal = ''; else if(v48Modal === '') v48Modal = 'modes'; e.preventDefault(); }
+    return;
+  }
+  if(e.code==='KeyM' && !e.repeat && S.mode==='title' && !paused){ v48Modal = 'modes'; e.preventDefault(); return; }   // v48：固定快捷键 M 打开模式面板（不进 OPT.keys）
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
   if((e.code===keyFor('dash')||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
@@ -2963,6 +2972,7 @@ cv.addEventListener('pointerdown', e=>{
       if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
       return;
     }
+    if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派
     if(inRect(p, overBtn(0))){ retryWave(true); return; }
     if(inRect(p, overBtn(1))){ S.mode='title'; return; }
     return;
@@ -3273,7 +3283,7 @@ function stepBullets(dt){
 function hurtPlayer(dmg){
   if(REPLAY_TUT) return;
   if(P.inv>0) return;
-  P.hp -= Math.max(1, dmg || 1); P.inv=1.8 + P.shield; P.flash=0.25;
+  P.hp -= Math.max(1, dmg || 1) * (v48Mod('glass_cannon') ? 2 : 1); P.inv=1.8 + P.shield; P.flash=0.25;   // v48 玻璃大炮：受到伤害 ×2
   musicKick(0.32);
   addLight(P.x,P.y, 70, 0.26, 0);
   flashA=0.55;
@@ -3344,7 +3354,7 @@ function gameOver(){
   explode(P.x,P.y,2.4,'#ffb060');
   shake(11); hitstop=0.25;
   S._usedRevive = true;              // v46：本局已死亡一次（普通模式「继续」后不再满足“不复活”）
-  if(!S.isDaily){
+  if(S.kind==='normal' && !S.isDaily){ // v48：仅标准局写 tincan.best / asc.best（每日/周常/无尽/连战不写）
     const hNow = clamp(S.heat|0, 0, V47_HEATMAX);
     if(hNow > 0){
       // v47：Heat 局最高分按档写 tincan.asc.best[h]，tincan.best 不被污染
@@ -3567,7 +3577,9 @@ function makeEnemy(type, x, y, affix){
   let hp = type==='boss' ? (26 + S.wave*2.5) * (0.95 + (pwF-1)*0.55) : t.hp * mul;
   hp *= df.hp || 1;
   if(type==='boss') hp *= heatMods().bossHp;   // v47 H8：BOSS 生命 ×1.10（Heat 0 为 ×1，逐位不变）
+  hp *= v48EndlessHpMul();                     // v48 无尽深潜：生命 ×1.06^L（非无尽/浅层 ×1，逐位不变）
   let spd = t.spd * (1 + Math.min(S.wave, 45)*0.02) * df.spd;
+  spd *= v48EndlessSpdMul();                   // v48 无尽深潜：移速 ×1.01^L
   const af = (affix !== undefined) ? affix : rollAffix(type);
   if(af==='swift')  spd *= 1.22;
   // v47 主题 BOSS 变体（未启用/未实现的主题 → BV=null → e.variant=-1 走现行巨像，数值不动）
@@ -3578,7 +3590,7 @@ function makeEnemy(type, x, y, affix){
   const e = {
     type:type, x:x, y:y, vx:0, vy:0, ang:rnd(0,TAU), tang:0,
     hp:hp, maxhp:hp, spd:spd, size:sz,
-    rateMul: df.rate * (1 - Math.min(0.22, Math.max(0, S.wave-12)*0.006)), affix: af,
+    rateMul: df.rate * (1 - Math.min(0.22, Math.max(0, S.wave-12)*0.006)) * v48EndlessRateMul(), affix: af,   // v48 无尽深潜：开火间隔 ×(1−0.01L)
     col:t.col, col2:t.col2, dark:t.dark, cd:rnd(0.6,1.8), flash:0, fireKick:0, spawn:0.85,
     thinkT:0, dirx:0, diry:0, stuck:0, score:t.score, slowT:0, charge:0,
     burnT:0, burnTick:0, ramCd:0,
@@ -3656,6 +3668,7 @@ function killEnemy(e){
   if(P.vamp>0 && S.kills % P.vamp === 0 && P.hp < P.maxhp) P.hp++;
   const gain = Math.round(e.score * (1 + (S.combo-1)*0.25));
   S.score += gain;
+  if(S.kind==='endless' && S.score > 999999999) S.score = 999999999;   // v48 无尽：分数硬顶
   // v47.1 精英悬赏：击杀悬赏目标 → 押金返还 150 + 奖励 200（+350），并记 1 次额外抽卡（checkWave 发放）
   if(e.elite && S.bounty && S.bounty.state==='active'){
     S.bounty.state='killed';
@@ -4074,10 +4087,11 @@ function spawnPoint(pref, far){
 function nextWave(){
   evtBuffRevert();                   // v47 波间事件：上一波「整备强化」先回退（applied=true → 撤销）
   S.wave++;
+  if(S.kind==='endless' && S.wave > V48_ENDLESS_WAVE_MAX){ S.wave = V48_ENDLESS_WAVE_MAX; v48EndlessFinish(); return; }   // v48 无尽：越界即封顶结算
   evtBuffApply();                    // v47 波间事件：本波到期的「整备强化」生效（applied 防重复/防叠）
   S.noKillT = 0; S.stall = 0; S.waveT = 0;
   S.theme = Math.floor((S.wave-1)/5) % THEMES.length;
-  const wt = waveTypeFor(S.wave);
+  const wt = v48WaveTypeFor(S.wave);            // v48：drop_ops 把突袭波换成空降（普通局 === waveTypeFor）
   S.waveType = wt;
   genMap();
   {
@@ -4095,7 +4109,9 @@ function nextWave(){
   let n = Math.round((3 + Math.ceil(S.wave*0.95)) * wm * diffNow().cnt);
   if(S.wave <= 3) n -= 1;                       // 前期保底
   // 后期压力：波次数上限从 18 逐步放宽到 26，避免高波次被 18 只上限锁死；v47 H2：每 2 点 Heat 上限 +1
-  const maxN = (S.wave >= 30 ? 26 : (S.wave >= 20 ? 22 : 18)) + hm.maxNAdd;
+  let maxN = (S.wave >= 30 ? 26 : (S.wave >= 20 ? 22 : 18)) + hm.maxNAdd;
+  if(WT.boss && v48Mod('no_boss_tide')){ n = Math.round(n*1.5); maxN += 4; }   // v48 无主之潮：要塞波不要 BOSS（常规构成 ×1.5，上限 +4；照设计稿 n=Math.round(n*1.5)）
+  if(S.kind==='endless' && v48EndlessL(S.wave) > 0){ maxN = Math.min(30, maxN + 4); n += v48EndlessCntAdd(S.wave); }   // v48 无尽深潜：数量/上限
   n = clamp(n, 2, maxN);
   const rushSide = rndi(0,4);
   const types = ['grunt','fast','sniper','heavy'];
@@ -4108,8 +4124,10 @@ function nextWave(){
     spawnQ.push({ type:type, t: 0.9 + i*0.5 + rnd(0,0.35), side:side, far:!!WT.far });
   }
   const baseN = spawnQ.length;                  // v47：只标注本波常规敌人（BOSS push 之前抓取，不干扰后续追加条目）
-  if(WT.boss) spawnQ.push({ type:'boss', t:1.4, side:rushSide });
+  if(wt === 'drop') for(const q of spawnQ) q.drop = true;   // v48 空降潮：入场走场内空位（仅 drop 波）
+  if(WT.boss && !v48Mod('no_boss_tide')) spawnQ.push({ type:'boss', t:1.4, side:rushSide });
   v47AnnotateSpawnQ(spawnQ, baseN);             // v47 H3/H9：精英保底（确定性轮换）+ H9 BOSS 护卫（Heat 0 直接返回）
+  v48AnnotateSpawnQ(spawnQ, baseN);             // v48 elite_watch：每 6 个常规敌人 1 个词缀（不耗 grnd；无词缀直接返回）
   // v47.1 精英悬赏：目标波多来 1 台带护盾的精英重装（armed → active；retryWave 重开同波时 active 也再次压入）
   if(S.bounty && S.bounty.wave === S.wave && (S.bounty.state === 'armed' || S.bounty.state === 'active')){
     spawnQ.push({ type:'heavy', affix:'shield', elite:true, t:2.2 });
@@ -4122,6 +4140,7 @@ function nextWave(){
   S.banner = 'WAVE ' + S.wave + '  ' + tr(WT.n) + ' · ' + tr(THEMES[S.theme].n);
   S.bannerT = 1.5;
   S.mode='play';
+  if(v48Mod('tight_draft')) S.v48Reroll = { w: S.wave, n: 0 };   // v48 紧缩草案：每波重置「换一批」计数
   if(S.wave>1) SFX.wave();
   saveRun();
   v46CheckAch();                     // v46 成就：到达波次 / 得分 / 卡牌
@@ -4130,6 +4149,8 @@ function nextWave(){
 function checkWave(){
   if(S.mode!=='play') return;
   if(spawnQ.length===0 && enemies.length===0){
+    if(S.kind==='endless' && S.wave >= V48_ENDLESS_WAVE_MAX){ v48EndlessFinish(); return; }   // v48 无尽 200 波封顶
+    if(S.kind==='bossrush') S.brReward = 2;    // v48 Boss Rush：清场（含随从）→ 过波奖励草稿
     // v47.1 精英悬赏：本波清空但精英未击杀 → 悬赏失败（押金不退，不额外给抽卡）
     if(S.bounty && S.bounty.state === 'active'){
       S.bounty.state = 'failed';
@@ -4138,10 +4159,11 @@ function checkWave(){
     S.mode='cards';
     v46AchUnlock('first_clear');     // v46 成就：首次清波
     // 每 10 波是「要塞」BOSS 波，通关后奖励 3 次选卡；普通波 1 次
-    S.runPicks = picksForWave(S.wave) + (S.bonusPicks || 0);   // v47.1：击杀悬赏精英的额外抽卡并入本波
+    S.runPicks = (S.kind==='bossrush') ? 1 : (picksForWave(S.wave) + (S.bonusPicks || 0));   // v47.1：击杀悬赏精英的额外抽卡并入本波；v48 连战每次清场固定 1 次三选一
     S.bonusPicks = 0;
     S.runPickShown = 0;
     cards = pickCards();
+    if(v48Mod('iron_skin')) S.score += 150;    // v48 薄甲：每清一波 +150 分
     SFX.clear();
     if(heatMods().regen && S.wave % 3 === 0 && P.hp < P.maxhp) P.hp++;   // v47 H7 焦土：取消每 3 波清波回血
     tutOnCardsEntered();
@@ -4269,7 +4291,14 @@ function clickCard(p){
   if(inRect(p, rerollRect())){
     // v47 波间事件：事件额外抽卡的「换一批」也走独立流，主 grnd 不被推进
     if(S.evt && S.evt.state === 'picked' && S.evt.wave === S.wave){ S.evt.rerolls = (S.evt.rerolls||0) + 1; cards = evtPickCardsIso(S.evt.rerolls); }
-    else cards = pickCards();
+    else {
+      if(v48Mod('tight_draft')){       // v48 紧缩草案：常规选卡每波「换一批」最多 2 次（事件额外抽卡不受限）
+        const rr = (S.v48Reroll && S.v48Reroll.w === S.wave) ? S.v48Reroll : (S.v48Reroll = { w: S.wave, n: 0 });
+        if((rr.n|0) >= 2){ v46Toast(tr(V48M_TXT.rerollLimit)); SFX.ui(); return; }
+        rr.n = (rr.n|0) + 1;
+      }
+      cards = pickCards();
+    }
     saveRun();
     SFX.ui();
     return;
@@ -4294,6 +4323,15 @@ function clickCard(p){
       if(S.runPickShown < (S.runPicks || 1)){
         cards = pickCards();        // BOSS 奖励：继续选下一项
         saveRun();
+        return;
+      }
+      if(S.kind==='bossrush' && S.brReward===1){ S.brReward=0; S.mode='play'; return; }   // v48 连战：开局草稿选完 → 回战斗（不调 nextWave）
+      if(S.kind==='bossrush' && S.brReward===2){                                          // v48 连战：清场奖励选完 → 下一关/通关
+        if(S.brStage >= 4){ v48RushFinish(); }
+        else {
+          S.brStage++; P.hp=P.maxhp; S.lives=Math.min(3,S.lives+1); S.brReward=0; S.brDown=0;
+          S.wave = BR_WAVES[S.brStage]-1; nextWave();
+        }
         return;
       }
       evtOnEnterBetween();         // v47 波间事件：选完最后一张 → 进入 between 前判定是否给出事件（确定性，不动 grnd）
@@ -4358,6 +4396,8 @@ function reset(){
   hitstop=0; shakeMag=0; flashA=0;
   P.x=W/2; P.y=H-2.6*T; P.ang=-Math.PI/2; P.tang=-Math.PI/2;
   camX=0; camY=0; computeView();
+  S.kind='normal'; S.mods=[]; S.dailyReplay=false; S.brStage=0; S.brT=0; S.brReward=0; S.brDown=0; S.v48Reroll=null;   // v48：模式身份/词缀/连战计时清零
+  S.endlessClear=0; S._v48Cleared=0; S.rushRank=''; S.rushClear=0; S._rushDone=0;   // v48 内部结算标记
 }
 /* 从指定波次开局：按波次补发起步升级，避免高波次裸奔
    v46：第二个参数 daily=true 表示每日挑战（固定第 1 波 / 普通难度 / 日期种子） */
@@ -4420,6 +4460,7 @@ function retryWave(resetLives){
 }
 
 function jumpTo(n){
+  if(S.kind!=='normal') return false;   // v48：周常/无尽/连战/每日禁止跳波（点击 / 芯片 / 任何调用路径都不改波次）
   if(S.isDaily) return false;        // v46.1：每日挑战禁止跳波（点击 / 芯片 / 任何调用路径都不改波次）
   n = Math.max(1, Math.min(99, n|0));
   bullets=[]; enemies=[]; parts=[]; pops=[]; cards=[]; spawnQ=[];
@@ -4455,11 +4496,13 @@ function readRunSave(){
   }catch(e){ return null; }
 }
 function clearRunSave(){
+  if(v48NoRunSave()) return;         // v48：周常/Boss Rush 不触碰普通续玩档
   if(S.isDaily) return;              // v46：每日挑战不触碰普通续玩档（tincan.run / savedRun）
   savedRun = null;
   try{ localStorage.removeItem(RUN_KEY); }catch(e){}
 }
 function saveRun(){
+  if(v48NoRunSave()) return;         // v48：周常/Boss Rush 不写 tincan.run（无尽照写）
   if(S.isDaily) return;              // v46：每日挑战不写 tincan.run（刷新即重开当日）
   if(REPLAY_TUT) return;
   if(!(S.mode === 'play' || S.mode === 'cards' || S.mode === 'between')) return;
@@ -4472,7 +4515,8 @@ function saveRun(){
           runPicks:S.runPicks, runPickShown:S.runPickShown, combo:S.combo, comboT:S.comboT,
           usedRevive:!!S._usedRevive, heat:(S.heat|0),
           runSeed:S.runSeed>>>0, evt:S.evt ? JSON.parse(JSON.stringify(S.evt)) : null, pickMode:S.pickMode||null,
-          buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0 },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）
+          buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0,
+          kind:S.kind||'normal', mods:(S.mods||[]).slice(), v48Reroll:S.v48Reroll ? { w:S.v48Reroll.w|0, n:S.v48Reroll.n|0 } : null },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）；v48：模式身份/词缀
       P:Object.assign({}, P),
       taken:Object.assign({}, taken),
       enemies: JSON.parse(JSON.stringify(enemies)),
@@ -4494,9 +4538,11 @@ function restoreRun(){
     reset();                    // 清掉当前状态（reset 内部会清存档）
     const s0 = d.S || {};
     for(const k of ['wave','score','lives','sel','startWave','theme','waveType','kills','noKillT','stall','waveT','runPicks','runPickShown','combo','comboT',
-                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）
+                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks','kind','mods','v48Reroll']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）；v48：kind/mods/v48Reroll（旧档缺省 → 'normal'/[]/null）
       if(k in s0) S[k] = s0[k];
     }
+    if(S.kind !== 'endless') S.kind = 'normal';   // v48：周常/连战不写续玩档；旧档缺省/异常 kind 一律按标准局
+    if(!Array.isArray(S.mods)) S.mods = [];
     S._usedRevive = !!s0.usedRevive;   // v46.1：恢复复活标记（旧档无 usedRevive 字段 → false）
     S.heat = clamp(s0.heat|0, 0, V47_HEATMAX);   // v47：旧档无 heat → 0（显式赋值，不继承上一局残留）
     // v47.1：悬赏字段兜底（旧档缺省保持 null/0；损坏/未知状态按无悬赏处理，避免卡死结算）
@@ -4562,6 +4608,8 @@ function update(dt){
   if(S.mode==='cards' && (!cards || cards.length===0)) cards = pickCards();
   padLevel(S.mode==='play' ? 0.022 : 0.011);
   S.t += dt;
+  if(S.kind==='bossrush' && S.mode==='play') S.brT += dt;   // v48 连战计时：真实 dt（hitstop 前，慢放不扣时）
+  if(S.kind==='endless' && S.score > 999999999) S.score = 999999999;   // v48 无尽：分数硬顶
   saveT -= dt;
   if(saveT <= 0){ saveRun(); saveT = 2.0; }
   if(S.comboT>0){ S.comboT-=dt; if(S.comboT<=0) S.combo=0; }
@@ -4599,7 +4647,7 @@ function update(dt){
       spawnQ[i].t -= dt;
       if(spawnQ[i].t<=0){
         const q=spawnQ[i];
-        const p=spawnPoint(q.side, q.far);
+        const p=q.drop ? v48DropSpot() : spawnPoint(q.side, q.far);   // v48 空降潮：场内空位落点（普通局同原路径）
         const en = makeEnemy(q.type, p.x, p.y, q.affix);   // v47：透传 spawnQ 词缀（H3/H9 精英保底、H9 BOSS 护卫；不传才 rollAffix）
         if(q.elite){                                       // v47.1 精英悬赏：精英重装（HP×1.6、得分×2，护盾由 affix='shield' 自动生成）
           en.elite = true; en.hp *= 1.6; en.maxhp = en.hp; en.score *= 2;
@@ -6747,8 +6795,22 @@ function drawHUD(){
   cn(tr(TH(S.theme).n) + '  ' + (((S.wave-1)%5)+1) + '/5', 16, 47, 13, '#F0ECE2');
   if(typeof v48HudAffixLine === 'function'){ const _al = v48HudAffixLine(); if(_al) cn(_al, 16, 62, 12, 'rgba(255,214,158,0.88)'); }
   txt('SCORE', W-16, 29, 19, '#ffffff', 'right');
-  txt(String(S.score), W-16, 52, 26, '#ffffff', 'right');
+  txt((S.kind==='endless' && (S.score|0) >= 100000) ? v48FmtScore(S.score) : String(S.score), W-16, 52, 26, '#ffffff', 'right');   // v48 无尽：≥100000 用 v48FmtScore
   v47DrawHeatBadge();                // v47：Heat 徽标（仅 S.heat>0 时在左面板右上角画 H{n}）
+  if(S.kind==='bossrush'){           // v48 连战计时：mm:ss + {stage+1}/5（暂停键右侧，避开 y=64 BOSS 血条与左右面板）
+    const bt = Math.max(0, Math.round(S.brT||0));
+    const tx = Math.round(W/2) + 30;
+    txt(v46Pad2(Math.floor(bt/60)) + ':' + v46Pad2(bt % 60), tx, 28, 21, '#ffd79a', 'left');
+    cnFit((S.brStage+1) + '/5', tx, 46, 13, '#F0ECE2', 'left', 80);
+  }
+  if(S.kind==='weekly'){              // v48 周常：左面板下 y=67 词缀行（有 BOSS 时按血条左界截断，避免压条）
+    const m0 = (S.mods && S.mods[0] && V48_MODS[S.mods[0]]) ? tr(V48_MODS[S.mods[0]].n) : '';
+    const m1 = (S.mods && S.mods[1] && V48_MODS[S.mods[1]]) ? tr(V48_MODS[S.mods[1]].n) : '';
+    const wt = v48mFmt(V48M_TXT.weeklyHud, { wk: v48mIsoWeek(v46DateStr()), a: m0, b: m1 });
+    const bz = enemies.find(e => e.type==='boss' && e.spawn <= 0);
+    if(bz){ const bw0 = Math.min(W*0.6, 520), bx0 = (W-bw0)/2; cnClip(wt, 16, 67, 11, 'rgba(240,236,226,0.88)', 'left', Math.max(72, bx0 - 30)); }
+    else cnFit(wt, 16, 67, 11, 'rgba(240,236,226,0.88)', 'left', W - 32);
+  }
 
   const boss = enemies.find(e=>e.type==='boss' && e.spawn<=0);
   if(boss){
@@ -7071,7 +7133,7 @@ function betweenLayout(){
     const cw = Math.max(48, Math.min(92, Math.floor((w-(WAVES_TO.length-1)*12)/WAVES_TO.length)));
     const total = WAVES_TO.length*cw + (WAVES_TO.length-1)*12;
     // v46.1：每日挑战不生成波次芯片（隐藏 + 不可点）；普通模式不变
-    chips = S.isDaily ? [] : WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 }));
+    chips = (S.kind === 'normal' && !S.isDaily) ? WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 })) : [];   // v48：波次芯片仅标准局（每日/周常/无尽/连战无芯片；!S.isDaily 兜底 55 未合入时的每日局）
   }
   const evtBtns = evt ? evtLayoutBtns(evt) : [];
   return {w:w, x:x, btns:btns, chips:chips, evtBtns:evtBtns, evt:evt};
@@ -7141,7 +7203,7 @@ function clickBetween(p){
     SFX.pick();
     if(b.id==='next'){ S.mode='play'; nextWave(); }
     else if(b.id==='opt'){ paused = true; mouse.down=false; }
-    else { v46ExitDaily(); v46Panel=null; S.mode='title'; }
+    else { v46ExitDaily(); v48ExitAlt(); v46Panel=null; S.mode='title'; }
     return;
   }
   if(!S.isDaily) for(const c of L.chips){       // v46.1：每日挑战不可用芯片改波次（jumpTo 内亦有兜底）
@@ -7547,7 +7609,8 @@ function v46HistSave(a){ store(V46_HIST_KEY, JSON.stringify(a.slice(-V46_HIST_MA
 function v46HistPut(wasDaily){
   const a = v46HistLoad();
   const now = Date.now();
-  const entry = { ts: now, date: v46TimeStr(now), run: S._runId || 0, mode: wasDaily ? 'daily' : 'normal',
+  const mkey = wasDaily ? 'daily' : (S.kind==='weekly' ? 'weekly' : (S.kind==='endless' ? 'endless' : (S.kind==='bossrush' ? 'rush' : 'normal')));   // v48：战绩 mode 值新增 weekly/endless/rush
+  const entry = { ts: now, date: v46TimeStr(now), run: S._runId || 0, mode: mkey,
                   wave: S.wave|0, score: S.score|0, kills: S.kills|0, diff: OPT.diff|0, heat: wasDaily ? 0 : (S.heat|0) };
   if(wasDaily && S.dailyReplay) entry.replay = 1;   // v48：回放局战绩条目带 replay:1（mode 仍 daily，列表仍显示「每日」）
   let idx = -1;
@@ -7557,6 +7620,7 @@ function v46HistPut(wasDaily){
   v46HistSave(a);
 }
 function v46OnRunOver(wasDaily){
+  if(S.kind==='weekly' || S.kind==='endless' || S.kind==='bossrush'){ v48OnRunOverAlt(); return; }   // v48：周常/无尽/连战结算分支（记录写入/战绩/mode='over'）
   const first = !S._runRecorded;
   S._runRecorded = true;
   v46HistPut(wasDaily);
@@ -7583,7 +7647,7 @@ function v46OnRunOver(wasDaily){
     }
   }
   v46CheckAch();
-  v47MetaOnRunOver();                                  // v47：到达第 30 / 50 波里程碑徽章（任意模式）
+  if(S.kind==='normal' || S.kind==='daily' || S.kind==='endless') v47MetaOnRunOver();   // v47：到达第 30 / 50 波里程碑徽章（v48：周常/连战不发）
 }
 /* 离开每日挑战：恢复玩家原难度与普通模式随机流 */
 function v46ExitDaily(){
@@ -7789,11 +7853,12 @@ function drawV46Panel(){
         if(r === 0){ ctx.fillStyle = T.accent || '#74CFC6'; ctx.fillRect(x0, y + 2, 3, rowH - 6); }
         const fs = clamp(Math.round(rowH * 0.36), 11, 15);
         const by = y + rowH * 0.5 + fs * 0.35;
-        const isDaily = e.mode === 'daily';
+        const isDaily = (e.mode === 'daily' || e.mode === 'weekly' || e.mode === 'endless' || e.mode === 'rush');   // v48：alt 模式行同样高亮
+        const eMode = e.mode || 'normal';
         const diffDef = DIFF[e.diff | 0] || DIFF[1];
         const vals = {
           date: String(e.date || v46TimeStr(e.ts || Date.now())),
-          mode: isDaily ? V46_TXT.modeDaily : V46_TXT.modeNormal,
+          mode: eMode === 'daily' ? V46_TXT.modeDaily : (eMode === 'weekly' ? V48M_TXT.modeWeekly : (eMode === 'endless' ? V48M_TXT.modeEndless : (eMode === 'rush' ? V48M_TXT.modeRush : V46_TXT.modeNormal))),
           wave: v46Fmt(V46_TXT.waveN, e.wave | 0),
           score: String(e.score | 0),
           kills: String(e.kills | 0),
@@ -7920,6 +7985,7 @@ function evtTypeFor(seed, w){                        // 设计 B.2.1：同 (seed
 /* 实发类型：v47.1 起精英悬赏已实装，evtOfferType 不再降级 —— 直接返回 evtTypeFor 的真实类型；
    保留该函数名以兼容既有 QA 钩子 / 旧调用点。 */
 function evtOfferType(seed, w){
+  if(evtWave(w) && v48Mod('bounty_rush')) return 'elite';   // v48 悬赏潮：所有事件波必为精英悬赏
   return evtTypeFor(seed, w);
 }
 function evtMeta(type){
@@ -8035,6 +8101,7 @@ function evtDrawPanel(L){
 
 /* ---------- v47 事件：单入口（clickCard 置 mode='between' 之前调用） ---------- */
 function evtOnEnterBetween(){
+  if(S.kind==='bossrush') return;                        // v48 连战：关闭波间事件
   if(S.evt && typeof S.evt === 'object' && S.evt.wave === S.wave){
     if(S.evt.state === 'picked') S.evt = null;     // 额外抽卡已抽完回到 between：清掉事件，回普通整备（不再 offer）
     return;                                        // 本波已给过/已处理：不重摇
@@ -8314,7 +8381,7 @@ const V47_HEAT_SUM = (function(){            // 启动时折叠好 0..10 的累�
 })();
 function heatOn(){ return (typeof S !== 'undefined' && S && !S.isDaily) ? clamp(S.heat|0, 0, V47_HEATMAX) : 0; }
 function heatMods(h){ return V47_HEAT_SUM[(h === undefined) ? heatOn() : clamp(h|0, 0, V47_HEATMAX)]; }
-function v47CardCount(){ return heatMods().cards; }           // H5：清波选卡 5→4（Heat 0 / 每日恒 5）
+function v47CardCount(){ if(S.kind==='bossrush') return 3; if(v48Mod('tight_draft')) return 3; return heatMods().cards; }   // H5：清波选卡 5→4（Heat 0 / 每日恒 5）；v48：连战 3 / 紧缩草案 3
 
 /* ---------- 确定性规则：精英保底 + BOSS 护卫（只写 spawnQ 条目，不掷骰） ---------- */
 const V47_AFFIX_CYCLE = ['swift','shield','burst','split'];
@@ -8465,6 +8532,7 @@ function v47MetaOnAch(id){
   return v47MetaGrant('ach:' + id, n, null);   // 静默入账：成就解锁自身已有 toast，不再叠一条徽章提示（避免把旧成就 toast 挤出 4 条栈）
 }
 function v47MetaOnBoss(wave, heat){
+  if(typeof S !== 'undefined' && S && (S.kind==='weekly' || S.kind==='bossrush')) return;   // v48：周常/连战不发 boss:20/30、heat5:*
   wave = wave|0; heat = heat|0;
   if(wave >= 20) v47MetaGrant('boss:20', 15, V47_TXT.badgePlus);
   if(wave >= 30) v47MetaGrant('boss:30', 20, V47_TXT.badgePlus);
@@ -8483,13 +8551,15 @@ function v47MetaOnRunOver(){
 function v47OnBossKilled(e, waveOpt){
   const wave = (waveOpt === undefined) ? ((typeof S !== 'undefined' && S) ? (S.wave|0) : 0) : (waveOpt|0);
   const heat = heatOn();
+  if(S.kind==='bossrush') S.brDown = 1;                                              // v48 连战：BOSS 已击破（随从清完才进奖励）
+  if(S.kind==='weekly' && wave >= 10){ S._v48Cleared = 1; v47MetaGrant('weekly:' + v48mIsoWeek(v46DateStr()), 10, V48M_TXT.weeklyBadge); }   // v48 周常：首通第 10 波 BOSS +10（每周幂等）
   if(heat >= 1){
     v46AchUnlock('asc_first');                                   // 以 Heat>=1 击败任意要塞 BOSS
     if(heat >= 10 && wave >= 20) v46AchUnlock('asc_melt');      // 以 Heat 10 击败第 20 波要塞 BOSS
     if(wave >= 30 && !ASC.cleared[heat]){ ASC.cleared[heat] = 1; v47AscSave(); }   // 第 30 波 BOSS 印记
   }
   if(heat >= 3 && wave >= 10 && !ASC.flags.h3_boss10){ ASC.flags.h3_boss10 = 1; v47AscSave(); }
-  if(!S.isDaily && wave >= 30) v47AscUnlock();                   // 任意基础难度 · 非每日 · 击败第 30 波 BOSS → 解锁 Heat
+  if(S.kind==='normal' && !S.isDaily && wave >= 30) v47AscUnlock();   // v48：Heat 解锁仅标准局（每日/周常/连战/无尽不解锁）
   v47MetaOnBoss(wave, heat);
 }
 
@@ -8868,10 +8938,13 @@ function drawTitle(){
     txt(bestLine, W-16, (H < 520 ? H - 5 : H - 14), (H < 520 ? 13 : 16), 'rgba(140,132,170,0.5)','right');
   }
   txt(VER, 14, 20, 11, 'rgba(140,132,170,0.35)');
+  v48DrawModeChip();       // v48：标题左下「模式」chip（模式面板入口；M 键同效）
 }
 
 function clickTitle(p){
+  if(v48Modal){ v48ClickModal(p); return; }   // v48：模式面板/挑战码浮层打开时优先处理
   if(v46Panel){ clickV46Panel(p); return; }    // v46：成就/战绩面板打开时优先处理关闭
+  if(inRect(p, v48ModeChipRect())){ v48Modal='modes'; SFX.ui(); return; }   // v48：标题左下「模式」chip
   {
     const S3 = stepperLayout();
     const map = [[S3.down2,-10],[S3.down1,-1],[S3.up1,1],[S3.up2,10]];
@@ -8924,6 +8997,7 @@ function overBtn(i){
 function drawOver(){
   const T = ART.tok;
   ctx.fillStyle='rgba(10,13,16,0.86)'; ctx.fillRect(0,0,W,H);
+  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48DrawOverAlt(); return; }   // v48：周常/连战/无尽结算
   if(S.isDaily){
     if(S.dailyReplay && typeof v48DrawOverReplay === 'function'){ v48DrawOverReplay(); return; }   // v48：回放结算（复用 v46OverDailyLayout 几何）
     // v46.1：每日结算 —— 三按钮（重开今日挑战 / 复制成绩 / 返回标题）+ 今日最佳 + 近 7 日最佳
@@ -9034,7 +9108,7 @@ function pauseLayout(){
     acts = defs.map((a,i)=>({ id:a.id, label:a.label, main:!!a.main,
         x: px+28+i*(bw+16), y: by, w: bw, h: bh }));
   }
-  const showJump = !S.isDaily;              // v46.1：每日挑战暂停菜单不提供跳波（不绘制、不可点）
+  const showJump = !S.isDaily && S.kind==='normal';   // v46.1：每日挑战暂停菜单不提供跳波（不绘制、不可点）；v48：仅标准局有跳波
   const jumpH = compact ? 24 : 30, jGap = 6, jAw = 34, jw = 84;
   const jumpY = by + bh + (compact ? 5 : 9);
   const jnw = Math.min(200, inner - 4*jAw - 5*jGap - jw);
@@ -9184,7 +9258,7 @@ function clickPause(p){
     else if(a.id==='back'){ paused=false; settingsFromMenu=false; }
     else if(a.id==='replay'){ SFX.ui(); startTutorialReplay(); return; }
     else if(a.id==='retry'){ paused=false; retryWave(false); }
-    else { paused=false; settingsFromMenu=false; v46ExitDaily(); v46Panel=null; S.mode='title'; }
+    else { paused=false; settingsFromMenu=false; v46ExitDaily(); v48ExitAlt(); v46Panel=null; S.mode='title'; }
     SFX.ui(); return;
   }
   if(L.showJump){                             // v46.1：每日挑战无跳波入口（jumpTo 内亦有 isDaily 兜底）
@@ -15118,7 +15192,7 @@ function draw(){
   ctx.setTransform.apply(ctx, uiTf());
 
   if(PORTRAIT){ drawRotateHint(); return; }
-  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(paused) drawPause(); if(v46Toasts.length) drawV46Toasts(); overlay(); return; }   // v47：标题界面也绘制 toast（Heat 解锁 / 军械库购买）
+  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(v48Modal) v48DrawModal(); if(paused) drawPause(); if(v46Toasts.length) drawV46Toasts(); overlay(); return; }   // v47：标题界面也绘制 toast（Heat 解锁 / 军械库购买）；v48：模式面板/挑战码浮层画在 v46Panel 之上
   if(S.mode==='garage'){ drawGarage(); if(paused) drawPause(); overlay(); return; }
 
   if(GLMODE){
@@ -16286,7 +16360,699 @@ window.__v48 = Object.assign(window.__v48 || {}, {
 if(typeof v48DrawModal !== 'function'){
   window.v48DrawModal = function(){ if(v48Modal === 'code') v48DrawCodeModal(); };
 }
-/* v48 · 模式与词缀（56-v48-modes.js）— 占位模块：由 v48/modes 线实现（V48_MODS / 周常 / Boss Rush / 无尽 / 模式面板） */
+/* ============================================================
+   v48 模式线（56-v48-modes.js）：公共层 / V48_MODS 11 条 / 周常 / Boss Rush / 无尽 / 模式面板
+   - 模式身份 S.kind ∈ normal|daily|weekly|endless|bossrush；S.mods = 词缀 id 数组
+   - 普通局（kind='normal'、mods=[]）所有钩子短路，逐位不变
+   - 私有 FNV / ISO 周（v48mFnv/v48mIsoWeek）不依赖 55-v48-daily2.js；v48Modal/v48CodeInputOpen 用 var 双声明
+   - 记录键：tincan.weekly / tincan.rush / tincan.endless（旧键不动）；周常/连战不写 tincan.run/tincan.best/asc.best
+   ============================================================ */
+var v48Modal = '';            // '' | 'modes' | 'code'（与 55 模块 var 双声明，同值初始化）
+var v48CodeInputOpen = false; // 挑战码 HTML input 浮层打开标志（55 读写；56 同值初始化）
+
+const V48_MODS = {
+  elite_watch:  { n:'精英值守', d:'每 6 个常规敌人必有 1 个带词缀（轮换）' },
+  altar_plus:   { n:'祭坛加码', d:'祭坛额外抽卡 1→2 次' },
+  heavy_shells: { n:'重弹', d:'弹速 ×0.78 · 射击间隔 ×0.83 · 伤害 +1' },
+  light_treads: { n:'轻履', d:'移速 ×1.15 · 冲刺冷却 ×0.60 · 无敌 −0.3s' },
+  iron_skin:    { n:'薄甲', d:'生命上限固定 2 · 开局复活 +1 · 每清一波 +150 分' },
+  no_dash:      { n:'重履', d:'禁用冲刺 · 移速 ×1.25 · 无敌 +0.4s' },
+  bounty_rush:  { n:'悬赏潮', d:'所有事件波必为精英悬赏（押金/奖励不变）' },
+  no_boss_tide: { n:'无主之潮', d:'要塞波不出现 BOSS：常规构成 ×1.5、上限 +4，清波仍给 3 次选卡' },
+  tight_draft:  { n:'紧缩草案', d:'清波选卡 5→3 张 · 每波「换一批」最多 2 次' },
+  glass_cannon: { n:'玻璃大炮', d:'造成伤害 ×1.5 · 受到伤害 ×2' },
+  drop_ops:     { n:'空降潮', d:'所有「突袭」波改为「空降」（场内空位落点，入场环 0.85s）' }
+};
+
+/* v48 模式线文案（中文原文 → 英文整串查表；并入共享 EN） */
+const V48M_TXT = {
+  chip: '模式',
+  title: '模式',
+  dailySub: '今日最佳 {n} · 今日词缀 {m}',
+  weeklyRow: '周常挑战 WEEK {wk}',
+  weeklyRowSub: '词缀 {a} + {b} · 本周最佳 {n}',
+  rushRow: 'Boss Rush',
+  rushRowSub: '5 连战 · 最佳 评级 {r} {s}',
+  endlessRow: '无尽模式',
+  endlessRowSub: '最佳 第 {w} 波 / {s} 分（{diff}·H{heat}）',
+  codeRow: '输入挑战码…',
+  codeSub: '回放最近 7 天的每日',
+  codeUnavailable: '挑战码功能未加载',
+  lockWeekly: '完成一次每日挑战后解锁周常挑战',
+  lockRush: '击败任意 BOSS 后解锁 Boss Rush',
+  lockEndless: '到达第 20 波后解锁无尽模式',
+  modeWeekly: '周常',
+  modeEndless: '无尽',
+  modeRush: '连战',
+  weeklyHud: '周常 {wk} · {a} + {b}',
+  weeklyBadge: '周常首通 · 徽章 +{n}',
+  rushBadge: '连战首通 · 徽章 +{n}',
+  overWeeklyTitle: '周常挑战',
+  overWeeklyTag: '周常 {wk} · 词缀 {a} + {b} · 本周最佳 {best} · 近 7 周最佳 {n}',
+  overWeeklyBtn1: '重开本周挑战',
+  overWeeklyHint: '每周一刷新 · 固定普通难度 · Heat 0',
+  copyShareWeekly: 'TINCAN 周常 {wk} · 词缀 {a}+{b} · 第 {wave} 波 · 得分 {score} · 本周最佳 {best} · {url}',
+  rushBroken: '连战中断',
+  overRushTag: '评级 {r} · 用时 {t} · 得分 {score} · 最佳 {bs}（{br}） · 到达 {st}/5',
+  rushAgain: '再来一次',
+  rushHint: '5 关连战 · 计时评级 S/A/B/C',
+  overEndlessTag: '无尽 · 到达第 {wave} 波 · 得分 {score} · 击杀 {kills} · 本档最佳 第 {bw} 波 / {bs} 分',
+  overEndlessClearTag: '无尽 · 到达第 {wave} 波 · 通关 · 得分 {score} · 击杀 {kills} · 本档最佳 第 {bw} 波 / {bs} 分',
+  endlessAgain: '重新开始',
+  endlessHint: '200 波封顶 · 死亡后不可继续 · 50 波后开启深潜',
+  rerollLimit: '每波最多换 2 次'
+};
+const EN_V48M = {
+  '精英值守': 'Elite Watch',
+  '每 6 个常规敌人必有 1 个带词缀（轮换）': 'Every 6th regular enemy carries an affix (rotating)',
+  '祭坛加码': 'Altar Plus',
+  '祭坛额外抽卡 1→2 次': 'Shrine bonus picks 1→2',
+  '重弹': 'Heavy Shells',
+  '弹速 ×0.78 · 射击间隔 ×0.83 · 伤害 +1': 'Bullet speed ×0.78 · Fire interval ×0.83 · Damage +1',
+  '轻履': 'Light Treads',
+  '移速 ×1.15 · 冲刺冷却 ×0.60 · 无敌 −0.3s': 'Move speed ×1.15 · Dash cooldown ×0.60 · I-frames −0.3s',
+  '薄甲': 'Iron Skin',
+  '生命上限固定 2 · 开局复活 +1 · 每清一波 +150 分': 'Max HP fixed at 2 · +1 spare tank · +150 pts per wave cleared',
+  '重履': 'No Dash',
+  '禁用冲刺 · 移速 ×1.25 · 无敌 +0.4s': 'Dash disabled · Move speed ×1.25 · I-frames +0.4s',
+  '悬赏潮': 'Bounty Tide',
+  '所有事件波必为精英悬赏（押金/奖励不变）': 'Every event wave is an Elite Bounty (same stake/reward)',
+  '无主之潮': 'BOSS-less Tide',
+  '要塞波不出现 BOSS：常规构成 ×1.5、上限 +4，清波仍给 3 次选卡': 'Fortress waves have no BOSS: regular count ×1.5, cap +4, still 3 picks on clear',
+  '紧缩草案': 'Tight Draft',
+  '清波选卡 5→3 张 · 每波「换一批」最多 2 次': 'Clear picks 5→3 cards · at most 2 rerolls per wave',
+  '造成伤害 ×1.5 · 受到伤害 ×2': 'Damage dealt ×1.5 · Damage taken ×2',
+  '空降潮': 'Drop Ops',
+  '所有「突袭」波改为「空降」（场内空位落点，入场环 0.85s）': 'Rush waves become Drop waves (interior drop points, 0.85s entry ring)',
+  '空降': 'Drop',
+  '模式': 'Mode',
+  '今日最佳 {n} · 今日词缀 {m}': "Best today {n} · Today's modifier {m}",
+  '周常挑战 WEEK {wk}': 'Weekly Challenge WEEK {wk}',
+  '词缀 {a} + {b} · 本周最佳 {n}': 'Modifiers {a} + {b} · Weekly best {n}',
+  '5 连战 · 最佳 评级 {r} {s}': '5-bout gauntlet · Best rank {r} {s}',
+  '无尽模式': 'Endless',
+  '最佳 第 {w} 波 / {s} 分（{diff}·H{heat}）': 'Best Wave {w} / {s} pts ({diff}·H{heat})',
+  '输入挑战码…': 'Enter challenge code…',
+  '回放最近 7 天的每日': 'Replay the last 7 days of dailies',
+  '挑战码功能未加载': 'Challenge code is unavailable',
+  '完成一次每日挑战后解锁周常挑战': 'Complete a Daily Challenge to unlock Weekly',
+  '击败任意 BOSS 后解锁 Boss Rush': 'Defeat any BOSS to unlock Boss Rush',
+  '到达第 20 波后解锁无尽模式': 'Reach Wave 20 to unlock Endless',
+  '周常': 'Weekly',
+  '无尽': 'Endless',
+  '连战': 'Rush',
+  '周常 {wk} · {a} + {b}': 'Weekly {wk} · {a} + {b}',
+  '周常首通 · 徽章 +{n}': 'Weekly first clear · Badges +{n}',
+  '连战首通 · 徽章 +{n}': 'Gauntlet first clear · Badges +{n}',
+  '周常挑战': 'Weekly Challenge',
+  '周常 {wk} · 词缀 {a} + {b} · 本周最佳 {best} · 近 7 周最佳 {n}': 'Weekly {wk} · Modifiers {a} + {b} · Weekly best {best} · 7-week best {n}',
+  '重开本周挑战': 'Replay This Week',
+  '每周一刷新 · 固定普通难度 · Heat 0': 'Resets Monday · Normal difficulty · Heat 0',
+  'TINCAN 周常 {wk} · 词缀 {a}+{b} · 第 {wave} 波 · 得分 {score} · 本周最佳 {best} · {url}': 'TINCAN Weekly {wk} · Modifiers {a}+{b} · Wave {wave} · Score {score} · Weekly best {best} · {url}',
+  '连战中断': 'Gauntlet Broken',
+  '评级 {r} · 用时 {t} · 得分 {score} · 最佳 {bs}（{br}） · 到达 {st}/5': 'Rank {r} · Time {t} · Score {score} · Best {bs} ({br}) · Reached {st}/5',
+  '再来一次': 'Retry',
+  '5 关连战 · 计时评级 S/A/B/C': '5-bout gauntlet · Timed ranks S/A/B/C',
+  '无尽 · 到达第 {wave} 波 · 得分 {score} · 击杀 {kills} · 本档最佳 第 {bw} 波 / {bs} 分': 'Endless · Reached Wave {wave} · Score {score} · Kills {kills} · Tier best Wave {bw} / {bs} pts',
+  '无尽 · 到达第 {wave} 波 · 通关 · 得分 {score} · 击杀 {kills} · 本档最佳 第 {bw} 波 / {bs} 分': 'Endless · Reached Wave {wave} · CLEARED · Score {score} · Kills {kills} · Tier best Wave {bw} / {bs} pts',
+  '重新开始': 'Restart',
+  '200 波封顶 · 死亡后不可继续 · 50 波后开启深潜': 'Capped at Wave 200 · No continue after death · Deep dive after Wave 50',
+  '每波最多换 2 次': 'At most 2 rerolls per wave'
+};
+Object.assign(EN, EN_V48M);
+
+/* ---------- 公共：词缀判定 / 起始词缀 / 临时模板替换 / 复制 ---------- */
+function v48Mod(id){ return !!(typeof S !== 'undefined' && S && S.mods && S.mods.indexOf(id) >= 0); }
+function v48mFmt(s, o){
+  let out = tr(s);
+  if(o) for(const k in o) out = out.split('{' + k + '}').join(String(o[k]));
+  return out;
+}
+function v48mAffixName(id){ const m = V48_MODS[id]; return m ? tr(m.n) : String(id || ''); }
+function v48ApplyStartMods(){
+  if(typeof S === 'undefined' || !S || !S.mods || !S.mods.length) return;   // 空词缀：零副作用
+  if(v48Mod('heavy_shells')){ P.bspd *= 0.78; P.rate *= 0.83; P.dmg += 1; }
+  if(v48Mod('light_treads')){ P.spd *= 1.15; P.dashCdMul *= 0.60; P.shield = Math.max(0, P.shield - 0.3); }
+  if(v48Mod('iron_skin')){ P.maxhp = Math.min(P.maxhp, 2); P.hp = P.maxhp; S.lives += 1; }
+  if(v48Mod('no_dash')){ P.spd *= 1.25; P.shield += 0.4; }
+  if(v48Mod('glass_cannon')){ P.dmg = Math.round(P.dmg * 1.5 * 10) / 10; }
+  clampStats();
+}
+/* elite_watch：每 6 个常规敌人必有 1 个带词缀（swift→shield→burst→split 轮换；照抄 v47AnnotateSpawnQ 的 forcedEvery 段，不耗 grnd） */
+const V48_AFFIX_CYCLE = ['swift', 'shield', 'burst', 'split'];
+function v48AnnotateSpawnQ(list, baseN){
+  if(!v48Mod('elite_watch')) return;
+  for(let i = 0; i < baseN; i++){
+    const q = list[i];
+    if(!q || q.type === 'boss' || q.affix) continue;     // 不覆盖别人已写的 affix
+    if(i >= 6 && i % 6 === 0) q.affix = V48_AFFIX_CYCLE[((i / 6) - 1) % 4];
+  }
+}
+function v48mCopyResult(text){
+  const done = function(ok){ v46Toast(ok ? tr(V46_TXT.copyOk) : tr(V46_TXT.copyFail)); };
+  try{
+    if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(v46LegacyCopy(text)); });
+      return;
+    }
+  }catch(e){}
+  done(v46LegacyCopy(text));
+}
+
+/* ---------- 私有 FNV / ISO 周 / 周常种子与词缀 ---------- */
+function v48mFnv(s){
+  let h = 0x811C9DC5;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+function v48mIsoWeek(date8){
+  const y = +String(date8).slice(0, 4), m = +String(date8).slice(4, 6), d = +String(date8).slice(6, 8);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const day = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - day);                 // 本周周四
+  const y0 = dt.getUTCFullYear();
+  const start = new Date(Date.UTC(y0, 0, 1));
+  const wk = Math.ceil((((dt - start) / 86400000) + 1) / 7);
+  return y0 + '-W' + (wk < 10 ? '0' : '') + wk;
+}
+function v48mWeekMonday(wk){
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(wk));
+  if(!m) return null;
+  const jan4 = new Date(Date.UTC(+m[1], 0, 4));
+  const day = jan4.getUTCDay() || 7;
+  return new Date(jan4.getTime() - (day - 1) * 86400000 + (+m[2] - 1) * 7 * 86400000);   // 该 ISO 周的周一
+}
+function v48mNextWeek(wk){
+  const mon = v48mWeekMonday(wk);
+  if(!mon) return '';
+  const nx = new Date(mon.getTime() + 7 * 86400000);
+  const p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return v48mIsoWeek('' + nx.getUTCFullYear() + p(nx.getUTCMonth() + 1) + p(nx.getUTCDate()));
+}
+function v48WeekSeed(wk){
+  return v48mFnv('TINCAN-WEEKLY|' + wk) || 1;
+}
+function v48mBannedPair(a, b){
+  return (a === 'iron_skin' && b === 'glass_cannon') || (a === 'glass_cannon' && b === 'iron_skin') ||
+         (a === 'no_dash' && b === 'light_treads') || (a === 'light_treads' && b === 'no_dash');
+}
+/* 选词：FNV('TINCAN-DAILY2|WEEK|'+wk) → i / j；命中禁配或与上一周组合相同 → j 顺移（至多 11 次必终止） */
+function v48mWeekPick(wk, prev){
+  const ids = Object.keys(V48_MODS);                        // 固定顺序 11 条
+  const h = v48mFnv('TINCAN-DAILY2|WEEK|' + wk);
+  const i = h % ids.length;
+  let j = (h >>> 7) % (ids.length - 1); if(j >= i) j++;
+  for(let k = 0; k < ids.length; k++){
+    const a = ids[i], b = ids[j];
+    const sameAsPrev = !!prev && ((a === prev[0] || a === prev[1]) && (b === prev[0] || b === prev[1]));
+    if(!v48mBannedPair(a, b) && !sameAsPrev) break;
+    j = (j + 1) % ids.length; if(j === i) j = (j + 1) % ids.length;
+  }
+  return [ids[i], ids[j]];
+}
+/* 纯函数：自固定锚点周（2026-W01）逐周累积前一组合，保证「相邻周不同组合」；
+   锚点之前/超长跨度回退为单周选取（只保证互异/无禁配）。 */
+const V48_WEEK_ANCHOR = '2026-W01';
+function v48WeekMods(wk){
+  wk = String(wk);
+  if(!/^\d{4}-W\d{2}$/.test(wk) || wk < V48_WEEK_ANCHOR) return v48mWeekPick(wk, null);
+  let cur = V48_WEEK_ANCHOR, prev = null, out = null;
+  for(let k = 0; k < 2000; k++){
+    out = v48mWeekPick(cur, prev);
+    if(cur === wk) return out;
+    prev = out;
+    cur = v48mNextWeek(cur);
+    if(!cur || cur > wk) break;
+  }
+  return v48mWeekPick(wk, null);
+}
+
+/* ---------- 记录键读写（防御式解析；写失败静默） ---------- */
+const V48_WEEKLY_KEY = 'tincan.weekly', V48_RUSH_KEY = 'tincan.rush', V48_ENDLESS_KEY = 'tincan.endless';
+function v48mPos(v){ const n = parseInt(v, 10); return (isFinite(n) && n > 0) ? n : 0; }
+function v48mWeeklyLoad(){
+  const o = { v:1, weeks:{} };
+  try{
+    const d = JSON.parse(load(V48_WEEKLY_KEY) || 'null');
+    if(d && typeof d === 'object' && !Array.isArray(d) && d.weeks && typeof d.weeks === 'object' && !Array.isArray(d.weeks)){
+      for(const k in d.weeks){
+        if(!/^\d{4}-W\d{2}$/.test(k)) continue;
+        const w = d.weeks[k]; if(!w || typeof w !== 'object') continue;
+        o.weeks[k] = { best: v48mPos(w.best), runs: v48mPos(w.runs), lastScore: v48mPos(w.lastScore), lastWave: v48mPos(w.lastWave),
+          cleared: w.cleared ? 1 : 0, mods: (Array.isArray(w.mods) && w.mods.length >= 2) ? [String(w.mods[0]), String(w.mods[1])] : [], ts: v48mPos(w.ts) };
+      }
+    }
+  }catch(e){}
+  return o;
+}
+function v48mWeeklySave(o){
+  try{
+    const keys = Object.keys(o.weeks).sort();
+    while(keys.length > 8) delete o.weeks[keys.shift()];     // 仅留最近 8 周
+    store(V48_WEEKLY_KEY, JSON.stringify({ v:1, weeks:o.weeks }));
+  }catch(e){}
+}
+function v48mWeeklyRecord(){
+  const wk = v48mIsoWeek(v46DateStr());
+  const d = v48mWeeklyLoad();
+  const cur = d.weeks[wk] || { best:0, runs:0, lastScore:0, lastWave:0, cleared:0, mods:[], ts:0 };
+  cur.runs = (cur.runs | 0) + 1;
+  cur.lastScore = S.score | 0;
+  cur.lastWave = S.wave | 0;
+  if((S.score | 0) > (cur.best | 0)) cur.best = S.score | 0;
+  if(S._v48Cleared) cur.cleared = 1;
+  cur.mods = (S.mods || []).slice(0, 2);
+  cur.ts = Date.now();
+  d.weeks[wk] = cur;
+  v48mWeeklySave(d);
+  return cur;
+}
+function v48mWeeklyRecentBest(){
+  const d = v48mWeeklyLoad();
+  const keys = Object.keys(d.weeks).sort().slice(-7);
+  let b = 0;
+  for(const k of keys) if((d.weeks[k].best | 0) > b) b = d.weeks[k].best | 0;
+  return b;
+}
+function v48WeeklyShareText(){
+  const wk = v48mIsoWeek(v46DateStr());
+  const rec = v48mWeeklyLoad().weeks[wk] || { best: 0 };
+  const mods = (S.mods && S.mods.length === 2) ? S.mods : v48WeekMods(wk);
+  return v48mFmt(V48M_TXT.copyShareWeekly, { wk: wk, a: v48mAffixName(mods[0]), b: v48mAffixName(mods[1]),
+    wave: S.wave | 0, score: S.score | 0, best: rec.best | 0, url: V46_SITE_URL });
+}
+function v48mRushLoad(){
+  const o = { v:1, best:{} };
+  try{
+    const d = JSON.parse(load(V48_RUSH_KEY) || 'null');
+    if(d && typeof d === 'object' && !Array.isArray(d) && d.best && typeof d.best === 'object' && !Array.isArray(d.best)){
+      for(const k of ['0', '1', '2']){
+        const b = d.best[k]; if(!b || typeof b !== 'object') continue;
+        const rk = (b.rank === 'S' || b.rank === 'A' || b.rank === 'B' || b.rank === 'C') ? b.rank : '—';
+        o.best[k] = { score: v48mPos(b.score), time: v48mPos(b.time), rank: rk, stage: clamp(parseInt(b.stage, 10) || 0, 0, 4), cleared: b.cleared ? 1 : 0, ts: v48mPos(b.ts) };
+      }
+    }
+  }catch(e){}
+  return o;
+}
+function v48mRushStore(cleared, rank, timeSec){
+  const d = v48mRushLoad();
+  const k = String(OPT.diff | 0);
+  const cur = d.best[k] || null;
+  const rec = { score: Math.max(0, S.score | 0), time: Math.max(0, timeSec | 0), rank: rank || '—', stage: clamp(S.brStage | 0, 0, 4), cleared: cleared ? 1 : 0, ts: Date.now() };
+  const better = !cur || (rec.cleared > (cur.cleared | 0)) || (rec.cleared === (cur.cleared | 0) && rec.score > (cur.score | 0));
+  if(better){ d.best[k] = rec; try{ store(V48_RUSH_KEY, JSON.stringify({ v:1, best:d.best })); }catch(e){} return rec; }
+  return cur;
+}
+function v48mEndlessLoad(){
+  const o = { v:1, best:{} };
+  try{
+    const d = JSON.parse(load(V48_ENDLESS_KEY) || 'null');
+    if(d && typeof d === 'object' && !Array.isArray(d) && d.best && typeof d.best === 'object' && !Array.isArray(d.best)){
+      for(const k in d.best){
+        if(!/^[0-2]-(10|[0-9])$/.test(k)) continue;
+        const b = d.best[k]; if(!b || typeof b !== 'object') continue;
+        o.best[k] = { wave: Math.min(200, v48mPos(b.wave)), score: Math.min(999999999, v48mPos(b.score)), kills: v48mPos(b.kills), ts: v48mPos(b.ts) };
+      }
+    }
+  }catch(e){}
+  return o;
+}
+function v48mEndlessKey(){ return (OPT.diff | 0) + '-' + clamp(heatOn(), 0, V47_HEATMAX); }
+function v48mEndlessBest(){ return v48mEndlessLoad().best[v48mEndlessKey()] || null; }
+function v48mEndlessRecord(){
+  const d = v48mEndlessLoad();
+  const k = v48mEndlessKey();
+  const cur = d.best[k] || null;
+  const rec = { wave: clamp(S.wave | 0, 0, 200), score: Math.min(999999999, Math.max(0, S.score | 0)), kills: Math.max(0, S.kills | 0), ts: Date.now() };
+  if(!cur || rec.wave > (cur.wave | 0) || (rec.wave === (cur.wave | 0) && rec.score > (cur.score | 0))){
+    d.best[k] = rec;
+    try{ store(V48_ENDLESS_KEY, JSON.stringify({ v:1, best:d.best })); }catch(e){}
+    return rec;
+  }
+  return cur;
+}
+
+/* ---------- 无尽深潜曲线（纯函数；无参版本仅 kind==='endless' 生效，否则恒等元） ---------- */
+const V48_ENDLESS_WAVE_MAX = 200;
+function v48EndlessL(w){
+  if(w === undefined || w === null) w = (typeof S !== 'undefined' && S) ? (S.wave | 0) : 0;
+  w = w | 0;
+  if(w < 1) return 0;
+  return clamp(Math.floor((w - 1) / 10) - 4, 0, 15);
+}
+function v48mEndlessActiveW(){ return (typeof S !== 'undefined' && S && S.kind === 'endless') ? (S.wave | 0) : 0; }
+function v48EndlessHpMul(w){ const x = (w === undefined || w === null) ? v48mEndlessActiveW() : (w | 0); return Math.pow(1.06, v48EndlessL(x)); }
+function v48EndlessCntAdd(w){ const x = (w === undefined || w === null) ? v48mEndlessActiveW() : (w | 0); return Math.ceil(v48EndlessL(x) / 4); }
+function v48EndlessSpdMul(w){ const x = (w === undefined || w === null) ? v48mEndlessActiveW() : (w | 0); return Math.pow(1.01, v48EndlessL(x)); }
+function v48EndlessRateMul(w){ const x = (w === undefined || w === null) ? v48mEndlessActiveW() : (w | 0); return 1 - 0.01 * v48EndlessL(x); }
+function v48FmtScore(n){
+  n = Math.max(0, Math.floor(+n || 0));
+  if(n >= 1000000) return (Math.floor(n / 10000) / 100).toFixed(2) + 'M';
+  if(n >= 100000) return (Math.floor(n / 100) / 10).toFixed(1) + 'K';
+  return String(n);
+}
+function v48RushRank(t){
+  t = Math.max(0, Math.round(+t || 0));
+  if(t <= 180) return 'S';
+  if(t <= 300) return 'A';
+  if(t <= 450) return 'B';
+  return 'C';
+}
+
+/* ---------- 守卫 ---------- */
+function v48NoRunSave(){
+  return !!(typeof S !== 'undefined' && S && (S.kind === 'weekly' || S.kind === 'bossrush'));
+}
+const BR_WAVES = [10, 20, 30, 40, 50];
+
+/* ---------- 结算：无尽封顶 / Boss Rush 通关 / 各模式记录 ---------- */
+function v48EndlessFinish(){
+  if(typeof S === 'undefined' || !S || S.kind !== 'endless' || S.endlessClear) return;
+  S.endlessClear = 1;
+  S.score = Math.min(S.score | 0, 999999999);
+  const first = !S._runRecorded; S._runRecorded = true;
+  v48mEndlessRecord();
+  if(first) v46HistPut(false);
+  S.mode = 'over';
+  try{ clearRunSave(); }catch(e){}
+  try{ SFX.clear(); }catch(e){}
+}
+function v48RushFinish(){
+  if(typeof S === 'undefined' || !S || S.kind !== 'bossrush') return;
+  if(S._rushDone) return;                               // 幂等：同一局只结算一次（防重复加分/重复发徽章）
+  S._rushDone = 1;
+  const t = Math.max(0, Math.round(S.brT || 0));
+  S.score = Math.min(999999999, (S.score | 0) + 1000 + Math.max(0, 1200 - 4 * t));
+  S.rushRank = v48RushRank(t);
+  S.rushClear = 1;
+  S.brReward = 0;
+  v48mRushStore(1, S.rushRank, t);
+  v47MetaGrant('rush:clear', 20, V48M_TXT.rushBadge);   // 首通 +20（幂等 key）
+  if(!S._runRecorded){ S._runRecorded = true; v46HistPut(false); }
+  S.mode = 'over';
+  try{ SFX.clear(); }catch(e){}
+}
+function v48OnRunOverAlt(){
+  const first = !S._runRecorded;
+  S._runRecorded = true;
+  if(S.kind === 'weekly'){
+    if(first) v48mWeeklyRecord();
+  } else if(S.kind === 'bossrush'){
+    S.rushRank = S.rushRank || '—';
+    v48mRushStore(0, '—', Math.round(S.brT || 0));
+  } else if(S.kind === 'endless'){
+    v48mEndlessRecord();
+    if(S.kind === 'endless') v47MetaOnRunOver();          // 无尽：wave:30/50 照发（v47MetaOnBoss 内 gate 掉 weekly/bossrush）
+  }
+  v46HistPut(false);
+  S.mode = 'over';
+}
+
+/* ---------- 开局 / 退出 ---------- */
+function v48ExitAlt(){
+  if(typeof S === 'undefined' || !S) return;
+  if(S.kind === 'weekly') grndRestore();
+  if(typeof S._altPrevDiff === 'number'){ OPT.diff = S._altPrevDiff; S._altPrevDiff = null; }
+  S.kind = 'normal';                                       // 回到标题/其它模式：模式身份复位（下次开局由 reset 再清零）
+}
+function v48StartAlt(kind, opts){
+  paused = false; settingsFromMenu = false;
+  try{ if(typeof goFullscreen === 'function') goFullscreen(); }catch(e){}
+  if(S.isDaily) v46ExitDaily();
+  v48ExitAlt();
+  S._altPrevDiff = OPT.diff | 0;
+  if(kind === 'weekly'){ OPT.diff = 1; S.heat = 0; }
+  else if(kind === 'bossrush'){ S.heat = 0; }
+  else { S.heat = ASC.unlocked ? clamp(ASC.sel | 0, 0, V47_HEATMAX) : 0; }
+  S.kind = kind;                           // 预置：reset 内的 clearRunSave 守卫读取 kind（周常/连战保留普通续玩档）
+  reset();                                 // 清 tincan.run 与全部 S 状态（结尾把 v48 字段归零、kind='normal'）
+  S.kind = kind;
+  const wk = v48mIsoWeek(v46DateStr());
+  S.runSeed = (kind === 'weekly') ? v48WeekSeed(wk)
+            : (URLSeed != null ? (URLSeed >>> 0) : (((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1));
+  if(kind === 'weekly'){ S.mods = (opts && opts.mods) ? opts.mods.slice(0, 2) : v48WeekMods(wk); grndSeed(S.runSeed); }
+  S._runId = v46Session + '-' + (++v46RunSeq); S._runRecorded = false; S._usedRevive = false; S.runCards = 0;
+  S.startWave = 1;
+  if(kind === 'bossrush'){
+    S.wave = BR_WAVES[0] - 1; S.lives = 1; S.brStage = 0; S.brT = 0; S.brDown = 0; S.brReward = 0;
+  } else S.wave = 0;
+  v48ApplyStartMods();
+  nextWave();                              // 设 S.theme/waveType/genMap/spawnQ/S.mode='play'（saveRun 已被守卫）
+  if(kind === 'bossrush'){
+    // 开局草稿：3 张里选 1 张（S.brReward=1 → clickCard 选完最后一张后回 play，不调 nextWave）
+    S.brReward = 1; S.mode = 'cards'; S.runPicks = 1; S.runPickShown = 0; S.bonusPicks = 0; cards = pickCards();
+  }
+}
+function v48StartWeekly(){ v48StartAlt('weekly'); }
+function v48StartEndless(){ v48StartAlt('endless'); }
+function v48StartBossRush(){ v48StartAlt('bossrush'); }
+
+/* ---------- drop_ops：空降波型 / 场内落点 ---------- */
+function v48WaveTypeFor(w){
+  const wt = waveTypeFor(w);
+  if(wt === 'rush' && v48Mod('drop_ops')) return 'drop';
+  return wt;
+}
+function v48DropSpot(){
+  for(let k = 0; k < 48; k++){
+    const gx = rndi(3, GW - 3), gy = rndi(3, GH - 4);
+    const t = tileIdx(gx, gy);
+    if(t === BRICK || t === STEEL || t === WATER) continue;
+    const px = gx * T + T / 2, py = gy * T + T / 2;
+    if(Math.hypot(px - P.x, py - P.y) < 170) continue;     // 不贴脸空降
+    return { x:px, y:py };
+  }
+  return freeSpot(170, false);
+}
+
+/* ---------- 标题「模式」chip + 模式面板（v48Modal） ---------- */
+function v48ModeChipRect(){
+  const r = { x:8, y:H - 32, w:96, h:24 };
+  let B = null;
+  try{ B = titleBtns(); }catch(e){ B = null; }
+  if(B){
+    for(let pass = 0; pass < 3; pass++){
+      let hit = null;
+      for(const k in B){
+        const b = B[k]; if(!b) continue;
+        if(r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y){ hit = b; break; }
+      }
+      if(!hit) break;
+      const nw = Math.floor(hit.x - 4 - r.x);
+      if(nw >= 48) r.w = nw;                               // 窄屏：按第二行按钮左边界收窄，保证不相交
+      else { r.y = Math.max(4, hit.y - 4 - r.h); break; }
+    }
+  }
+  return r;
+}
+function v48DrawModeChip(){
+  const r = v48ModeChipRect();
+  const T = ART.tok;
+  const hv = !touchMode && inRect(mouse, r);
+  uiPanel(r.x, r.y, r.w, r.h, { fill: hv ? 'rgba(42,52,60,0.95)' : 'rgba(20,24,28,0.88)', border: hv ? (T.primaryHi || '#FFDFA8') : (T.border || '#3A4A52'), stripe: 0 });
+  cnFit(tr(V48M_TXT.chip), r.x + r.w / 2, r.y + r.h / 2 + 5, 13, hv ? (T.primaryHi || '#FFDFA8') : 'rgba(214,210,205,0.86)', 'center', r.w - 8, 'bold');
+}
+function v48mModesLayout(){
+  const L = v46PanelLayout();
+  const ids = ['daily', 'weekly', 'rush', 'endless', 'code'];
+  const rh = 44, gap = 8, y0 = L.py + 70, x = L.px + 20, w = L.pw - 40;
+  const rows = [];
+  for(let i = 0; i < ids.length; i++) rows.push({ id: ids[i], x: x, y: y0 + i * (rh + gap), w: w, h: rh });
+  return { L: L, rows: rows };
+}
+function v48mAchUnlocked(id){
+  try{ const a = v46AchLoad(); return !!(a && a.unlocked && a.unlocked[id]); }catch(e){ return false; }
+}
+function v48mRowInfo(id){
+  if(id === 'daily'){
+    let best = 0;
+    try{ best = v46DailyLoad().best | 0; }catch(e){ best = 0; }
+    const aff = (typeof v48DailyAffix === 'function') ? v48DailyAffix(v46DateStr()) : '';
+    const m = aff ? v48mAffixName(aff) : '—';
+    return { title: V46_TXT.daily, sub: v48mFmt(V48M_TXT.dailySub, { n: best, m: m }), locked: false, lock: '' };
+  }
+  if(id === 'weekly'){
+    const wk = v48mIsoWeek(v46DateStr());
+    const rec = v48mWeeklyLoad().weeks[wk] || { best: 0 };
+    const mods = v48WeekMods(wk);
+    return { title: v48mFmt(V48M_TXT.weeklyRow, { wk: wk }),
+      sub: v48mFmt(V48M_TXT.weeklyRowSub, { a: v48mAffixName(mods[0]), b: v48mAffixName(mods[1]), n: rec.best | 0 }),
+      locked: !v48mAchUnlocked('daily_done'), lock: V48M_TXT.lockWeekly };
+  }
+  if(id === 'rush'){
+    const b = v48mRushLoad().best[String(OPT.diff | 0)] || null;
+    return { title: V48M_TXT.rushRow, sub: v48mFmt(V48M_TXT.rushRowSub, { r: b ? b.rank : '—', s: b ? (b.score | 0) : 0 }),
+      locked: !v48mAchUnlocked('boss_first'), lock: V48M_TXT.lockRush };
+  }
+  if(id === 'endless'){
+    const d = OPT.diff | 0;
+    const h = ASC.unlocked ? clamp(ASC.sel | 0, 0, V47_HEATMAX) : 0;
+    const b = v48mEndlessLoad().best[d + '-' + h] || null;
+    return { title: V48M_TXT.endlessRow,
+      sub: v48mFmt(V48M_TXT.endlessRowSub, { w: b ? (b.wave | 0) : 0, s: b ? (b.score | 0) : 0, diff: tr((DIFF[d] || DIFF[1]).n), heat: h }),
+      locked: !v48mAchUnlocked('wave_20'), lock: V48M_TXT.lockEndless };
+  }
+  return { title: V48M_TXT.codeRow, sub: V48M_TXT.codeSub, locked: false, lock: '' };
+}
+function v48DrawModal(){
+  if(!v48Modal) return;
+  if(v48Modal === 'code'){ if(typeof v48DrawCodeModal === 'function') v48DrawCodeModal(); return; }
+  if(v48Modal !== 'modes') return;
+  const T = ART.tok;
+  const G = v48mModesLayout(), L = G.L;
+  ctx.save();
+  ctx.fillStyle = 'rgba(6,8,11,0.80)'; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  uiPanel(L.px, L.py, L.pw, L.ph, { fill: 'rgba(12,16,20,0.985)', main: true, accent: T.accent || '#74CFC6', border: T.border || '#3A4A52' });
+  txt('MODES', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
+  cnFit(tr(V48M_TXT.title), L.px + L.pw - 104, L.py + 32, 14, T.muted || '#A7B2B8', 'right', 200);
+  for(const r of G.rows){
+    const info = v48mRowInfo(r.id);
+    const hv = !touchMode && inRect(mouse, r);
+    const locked = info.locked;
+    uiPanel(r.x, r.y, r.w, r.h, {
+      fill: locked ? 'rgba(16,19,23,0.72)' : (hv ? 'rgba(42,52,60,0.96)' : 'rgba(20,24,28,0.92)'),
+      main: !locked && hv, accent: T.primary,
+      border: locked ? 'rgba(86,94,102,0.7)' : (hv ? (T.primaryHi || '#FFDFA8') : (T.border || '#3A4A52')),
+      stripe: locked ? 0 : undefined
+    });
+    ctx.save();
+    if(locked) ctx.globalAlpha = 0.62;
+    cnFit(tr(info.title), r.x + 16, r.y + Math.round(r.h * 0.44), 16, locked ? 'rgba(206,204,200,0.85)' : (T.primaryHi || '#FFDFA8'), 'left', r.w - (locked ? 110 : 32), 'bold');
+    cnFit(info.sub, r.x + 16, r.y + Math.round(r.h * 0.80), 12, locked ? 'rgba(186,184,180,0.85)' : 'rgba(240,236,226,0.86)', 'left', r.w - 32);
+    ctx.restore();
+    if(locked) cnFit('✕ ' + tr(V46_TXT.locked), r.x + r.w - 14, r.y + Math.round(r.h * 0.44), 12, 'rgba(150,158,168,0.88)', 'right', 100);
+  }
+  uiBtn(L.close, V46_TXT.close, { fs: 14 });
+}
+function v48ClickModal(p){
+  if(v48Modal === 'code') return;
+  if(v48Modal !== 'modes') return;
+  const G = v48mModesLayout(), L = G.L;
+  if(inRect(p, L.close) || !inRect(p, { x: L.px, y: L.py, w: L.pw, h: L.ph })){ v48Modal = ''; SFX.ui(); return; }
+  for(const r of G.rows){
+    if(!inRect(p, r)) continue;
+    const info = v48mRowInfo(r.id);
+    if(info.locked){ v46Toast(tr(info.lock)); SFX.ui(); return; }   // 锁定：toast 条件原文，不启动
+    SFX.pick();
+    if(r.id === 'daily'){ v48Modal = ''; startGame(1, true); }
+    else if(r.id === 'weekly'){ v48Modal = ''; v48StartWeekly(); }
+    else if(r.id === 'rush'){ v48Modal = ''; v48StartBossRush(); }
+    else if(r.id === 'endless'){ v48Modal = ''; v48StartEndless(); }
+    else if(r.id === 'code'){
+      if(typeof v48OpenCodeInput === 'function') v48OpenCodeInput();   // 55 提供（HTML input 浮层）
+      else v46Toast(tr(V48M_TXT.codeUnavailable));
+    }
+    return;
+  }
+}
+
+/* ---------- 结算页（weekly / bossrush / endless）与点击 ---------- */
+function v48mOverLayout(){
+  const L = v46OverDailyLayout();
+  return { reset: L.reset, copy: L.copy, home: L.home, titleY: L.titleY, scoreY: L.scoreY, tagY: L.tagY, hintY: L.hintY };
+}
+function v48DrawOverAlt(){
+  const T = ART.tok;
+  const OL = v48mOverLayout();
+  const hintCol = 'rgba(167,178,184,0.72)';
+  if(S.kind === 'weekly'){
+    const wk = v48mIsoWeek(v46DateStr());
+    const rec = v48mWeeklyLoad().weeks[wk] || { best: 0 };
+    const mods = (S.mods && S.mods.length === 2) ? S.mods : v48WeekMods(wk);
+    txt('GAME OVER', W / 2, OL.titleY, 50, T.danger || '#FF5A5F', 'center');
+    txt(String(S.score | 0), W / 2, OL.scoreY, 40, T.primaryHi || '#FFDFA8', 'center');
+    cnFit(v48mFmt(V48M_TXT.overWeeklyTag, { wk: wk, a: v48mAffixName(mods[0]), b: v48mAffixName(mods[1]), best: rec.best | 0, n: v48mWeeklyRecentBest() }), W / 2, OL.tagY, 17, T.accent || '#74CFC6', 'center', W - 60, 'bold');
+    uiBtn(OL.reset, V48M_TXT.overWeeklyBtn1, { main: true, fs: Math.min(24, Math.round(OL.reset.h * 0.42)) });
+    uiBtn(OL.copy, V46_TXT.copyBtn, { main: false, fs: Math.min(22, Math.round(OL.copy.h * 0.42)) });
+    uiBtn(OL.home, V46_TXT.overDailyBtn2, { main: false, fs: Math.min(22, Math.round(OL.home.h * 0.42)) });
+    cnFit(V48M_TXT.overWeeklyHint, W / 2, OL.hintY, 14, hintCol, 'center', W - 40);
+    return;
+  }
+  if(S.kind === 'bossrush'){
+    const cleared = !!S.rushClear;
+    const bt = Math.max(0, Math.round(S.brT || 0));
+    const tstr = v46Pad2(Math.floor(bt / 60)) + ':' + v46Pad2(bt % 60);
+    const best = v48mRushLoad().best[String(OPT.diff | 0)] || null;
+    const rank = cleared ? (S.rushRank || v48RushRank(bt)) : '—';
+    txt(cleared ? 'ALL CLEAR' : tr(V48M_TXT.rushBroken), W / 2, OL.titleY, cleared ? 54 : 44, cleared ? (T.primaryHi || '#FFDFA8') : (T.danger || '#FF5A5F'), 'center');
+    txt(String(S.score | 0), W / 2, OL.scoreY, 40, T.primaryHi || '#FFDFA8', 'center');
+    cnFit(v48mFmt(V48M_TXT.overRushTag, { r: rank, t: tstr, score: S.score | 0, bs: best ? (best.score | 0) : 0, br: best ? best.rank : '—', st: (S.brStage | 0) + 1 }), W / 2, OL.tagY, 17, T.accent || '#74CFC6', 'center', W - 60, 'bold');
+    uiBtn(OL.reset, V48M_TXT.rushAgain, { main: true, fs: Math.min(24, Math.round(OL.reset.h * 0.42)) });
+    uiBtn(OL.copy, V46_TXT.overDailyBtn2, { main: false, fs: Math.min(22, Math.round(OL.copy.h * 0.42)) });
+    cnFit(V48M_TXT.rushHint, W / 2, OL.hintY, 14, hintCol, 'center', W - 40);
+    return;
+  }
+  if(S.kind === 'endless'){
+    const b = v48mEndlessBest();
+    const sc = S.score | 0;
+    const scStr = (sc >= 100000) ? v48FmtScore(sc) : String(sc);
+    const bw = b ? (b.wave | 0) : 0, bs = b ? (b.score | 0) : 0;
+    const tagTpl = S.endlessClear ? V48M_TXT.overEndlessClearTag : V48M_TXT.overEndlessTag;
+    txt(S.endlessClear ? 'ENDLESS CLEAR' : 'GAME OVER', W / 2, OL.titleY, S.endlessClear ? 46 : 50, S.endlessClear ? (T.primaryHi || '#FFDFA8') : (T.danger || '#FF5A5F'), 'center');
+    txt(scStr, W / 2, OL.scoreY, 40, T.primaryHi || '#FFDFA8', 'center');
+    cnFit(v48mFmt(tagTpl, { wave: S.wave | 0, score: scStr, kills: S.kills | 0, bw: bw, bs: bs }), W / 2, OL.tagY, 17, T.accent || '#74CFC6', 'center', W - 60, 'bold');
+    uiBtn(OL.reset, V48M_TXT.endlessAgain, { main: true, fs: Math.min(24, Math.round(OL.reset.h * 0.42)) });
+    uiBtn(OL.copy, V46_TXT.overDailyBtn2, { main: false, fs: Math.min(22, Math.round(OL.copy.h * 0.42)) });
+    cnFit(V48M_TXT.endlessHint, W / 2, OL.hintY, 14, hintCol, 'center', W - 40);
+    return;
+  }
+}
+function v48OverClick(p){
+  const OL = v48mOverLayout();
+  if(S.kind === 'weekly'){
+    if(inRect(p, OL.reset)){ SFX.pick(); v48ExitAlt(); v48StartWeekly(); return; }
+    if(inRect(p, OL.copy)){ SFX.ui(); v48mCopyResult(v48WeeklyShareText()); return; }
+    if(inRect(p, OL.home)){ SFX.ui(); v48ExitAlt(); S.mode = 'title'; return; }
+    return;
+  }
+  if(S.kind === 'bossrush'){
+    if(inRect(p, OL.reset)){ SFX.pick(); v48ExitAlt(); v48StartBossRush(); return; }
+    if(inRect(p, OL.copy)){ SFX.ui(); v48ExitAlt(); S.mode = 'title'; return; }
+    return;
+  }
+  if(S.kind === 'endless'){
+    if(inRect(p, OL.reset)){ SFX.pick(); v48ExitAlt(); v48StartEndless(); return; }
+    if(inRect(p, OL.copy)){ SFX.ui(); v48ExitAlt(); S.mode = 'title'; return; }
+    return;
+  }
+}
+
+/* ---------- 测试/调试钩子（增量挂载；daily 线的 __v48 字段由 55 自己挂） ---------- */
+window.__v48 = Object.assign(window.__v48 || {}, {
+  mods: V48_MODS,
+  modOf: v48Mod,
+  weekSeed: v48WeekSeed,
+  weekMods: v48WeekMods,
+  weekly: v48mWeeklyLoad,
+  rush: v48mRushLoad,
+  endless: v48mEndlessLoad,
+  startWeekly: v48StartWeekly,
+  startBossRush: v48StartBossRush,
+  startEndless: v48StartEndless,
+  endlessMods: function(w){ return { L: v48EndlessL(w), hp: v48EndlessHpMul(w), cntAdd: v48EndlessCntAdd(w), spd: v48EndlessSpdMul(w), rateMul: v48EndlessRateMul(w) }; },
+  devJump: function(w){ if(typeof S === 'undefined' || S.kind !== 'endless') return false; S.wave = Math.max(0, (w | 0) - 1); nextWave(); return true; },
+  /* 以下为测试/截图便利接口（不属于设计契约） */
+  isoWeek: v48mIsoWeek,
+  chipRect: v48ModeChipRect,
+  rows: function(){ return v48mModesLayout().rows; },
+  rowInfo: function(id){ return v48mRowInfo(id); },
+  overLayout: v48mOverLayout,
+  rushRank: v48RushRank,
+  fmtScore: v48FmtScore,
+  weeklyShare: v48WeeklyShareText,
+  exitAlt: v48ExitAlt,
+  overClick: v48OverClick,
+  clickModal: v48ClickModal,
+  applyMods: v48ApplyStartMods,
+  annotateSpawnQ: v48AnnotateSpawnQ,
+  waveTypeFor: v48WaveTypeFor,
+  dropSpot: v48DropSpot,
+  rushFinish: v48RushFinish,
+  endlessFinish: v48EndlessFinish,
+  state: function(){ return { kind:S.kind, mods:(S.mods || []).slice(), modal:v48Modal, brStage:S.brStage | 0, brT:+(+S.brT || 0).toFixed(3), brReward:S.brReward | 0, brDown:S.brDown | 0, brClear:S.rushClear ? 1 : 0, rushRank:S.rushRank || '', reroll:S.v48Reroll ? { w:S.v48Reroll.w, n:S.v48Reroll.n } : null, endlessClear:S.endlessClear | 0 }; }
+});
 /* v48 · 主题扩展（57-v48-themes.js）— 预留占位（v49：主题 6 霜港 + BOSS 霜环监工；v48 不实现） */
 /* ---------- 循环 ---------- */
 let last=0;

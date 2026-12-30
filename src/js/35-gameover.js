@@ -6,6 +6,7 @@ function overBtn(i){
 function drawOver(){
   const T = ART.tok;
   ctx.fillStyle='rgba(10,13,16,0.86)'; ctx.fillRect(0,0,W,H);
+  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48DrawOverAlt(); return; }   // v48：周常/连战/无尽结算
   if(S.isDaily){
     if(S.dailyReplay && typeof v48DrawOverReplay === 'function'){ v48DrawOverReplay(); return; }   // v48：回放结算（复用 v46OverDailyLayout 几何）
     // v46.1：每日结算 —— 三按钮（重开今日挑战 / 复制成绩 / 返回标题）+ 今日最佳 + 近 7 日最佳

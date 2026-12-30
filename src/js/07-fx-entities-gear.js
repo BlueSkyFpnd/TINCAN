@@ -189,7 +189,9 @@ const S = {
   })(),
   runPicks: 0, runPickShown: 0,
   /* v47 波间事件（events 线）：本局事件种子与事件状态（旧档缺省=0/null → 不补发事件） */
-  runSeed: 0, evt: null, pickMode: null, buff: null, bounty: null, bonusPicks: 0
+  runSeed: 0, evt: null, pickMode: null, buff: null, bounty: null, bonusPicks: 0,
+  /* v48 模式线默认值（reset() 会统一清零；此处保证标题界面即有合法 kind='normal'） */
+  kind:'normal', mods:[], dailyReplay:false, brStage:0, brT:0, brReward:0, brDown:0, v48Reroll:null, endlessClear:0, rushRank:'', rushClear:0, _v48Cleared:0, _rushDone:0
 };
 function savePins(){ try{ store('tincan.pins', JSON.stringify(S.pins)); }catch(e){} }
 function togglePin(id){

@@ -159,7 +159,7 @@ const V47_HEAT_SUM = (function(){            // 启动时折叠好 0..10 的累�
 })();
 function heatOn(){ return (typeof S !== 'undefined' && S && !S.isDaily) ? clamp(S.heat|0, 0, V47_HEATMAX) : 0; }
 function heatMods(h){ return V47_HEAT_SUM[(h === undefined) ? heatOn() : clamp(h|0, 0, V47_HEATMAX)]; }
-function v47CardCount(){ return heatMods().cards; }           // H5：清波选卡 5→4（Heat 0 / 每日恒 5）
+function v47CardCount(){ if(S.kind==='bossrush') return 3; if(v48Mod('tight_draft')) return 3; return heatMods().cards; }   // H5：清波选卡 5→4（Heat 0 / 每日恒 5）；v48：连战 3 / 紧缩草案 3
 
 /* ---------- 确定性规则：精英保底 + BOSS 护卫（只写 spawnQ 条目，不掷骰） ---------- */
 const V47_AFFIX_CYCLE = ['swift','shield','burst','split'];
@@ -310,6 +310,7 @@ function v47MetaOnAch(id){
   return v47MetaGrant('ach:' + id, n, null);   // 静默入账：成就解锁自身已有 toast，不再叠一条徽章提示（避免把旧成就 toast 挤出 4 条栈）
 }
 function v47MetaOnBoss(wave, heat){
+  if(typeof S !== 'undefined' && S && (S.kind==='weekly' || S.kind==='bossrush')) return;   // v48：周常/连战不发 boss:20/30、heat5:*
   wave = wave|0; heat = heat|0;
   if(wave >= 20) v47MetaGrant('boss:20', 15, V47_TXT.badgePlus);
   if(wave >= 30) v47MetaGrant('boss:30', 20, V47_TXT.badgePlus);
@@ -328,13 +329,15 @@ function v47MetaOnRunOver(){
 function v47OnBossKilled(e, waveOpt){
   const wave = (waveOpt === undefined) ? ((typeof S !== 'undefined' && S) ? (S.wave|0) : 0) : (waveOpt|0);
   const heat = heatOn();
+  if(S.kind==='bossrush') S.brDown = 1;                                              // v48 连战：BOSS 已击破（随从清完才进奖励）
+  if(S.kind==='weekly' && wave >= 10){ S._v48Cleared = 1; v47MetaGrant('weekly:' + v48mIsoWeek(v46DateStr()), 10, V48M_TXT.weeklyBadge); }   // v48 周常：首通第 10 波 BOSS +10（每周幂等）
   if(heat >= 1){
     v46AchUnlock('asc_first');                                   // 以 Heat>=1 击败任意要塞 BOSS
     if(heat >= 10 && wave >= 20) v46AchUnlock('asc_melt');      // 以 Heat 10 击败第 20 波要塞 BOSS
     if(wave >= 30 && !ASC.cleared[heat]){ ASC.cleared[heat] = 1; v47AscSave(); }   // 第 30 波 BOSS 印记
   }
   if(heat >= 3 && wave >= 10 && !ASC.flags.h3_boss10){ ASC.flags.h3_boss10 = 1; v47AscSave(); }
-  if(!S.isDaily && wave >= 30) v47AscUnlock();                   // 任意基础难度 · 非每日 · 击败第 30 波 BOSS → 解锁 Heat
+  if(S.kind==='normal' && !S.isDaily && wave >= 30) v47AscUnlock();   // v48：Heat 解锁仅标准局（每日/周常/连战/无尽不解锁）
   v47MetaOnBoss(wave, heat);
 }
 

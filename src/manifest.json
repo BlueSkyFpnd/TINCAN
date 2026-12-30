@@ -344,8 +344,8 @@
     {
       "file": "js/56-v48-modes.js",
       "title": "v48 模式与词缀：V48_MODS、周常、Boss Rush、无尽、模式面板",
-      "lines": 1,
-      "bytes": 151
+      "lines": 693,
+      "bytes": 36406
     },
     {
       "file": "js/57-v48-themes.js",

@@ -23,7 +23,7 @@ function betweenLayout(){
     const cw = Math.max(48, Math.min(92, Math.floor((w-(WAVES_TO.length-1)*12)/WAVES_TO.length)));
     const total = WAVES_TO.length*cw + (WAVES_TO.length-1)*12;
     // v46.1：每日挑战不生成波次芯片（隐藏 + 不可点）；普通模式不变
-    chips = S.isDaily ? [] : WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 }));
+    chips = (S.kind === 'normal' && !S.isDaily) ? WAVES_TO.map((n,i)=>({ n:n, x: (W-total)/2 + i*(cw+12), y: Math.round(H*0.635), w:cw, h:34 })) : [];   // v48：波次芯片仅标准局（每日/周常/无尽/连战无芯片；!S.isDaily 兜底 55 未合入时的每日局）
   }
   const evtBtns = evt ? evtLayoutBtns(evt) : [];
   return {w:w, x:x, btns:btns, chips:chips, evtBtns:evtBtns, evt:evt};
@@ -93,7 +93,7 @@ function clickBetween(p){
     SFX.pick();
     if(b.id==='next'){ S.mode='play'; nextWave(); }
     else if(b.id==='opt'){ paused = true; mouse.down=false; }
-    else { v46ExitDaily(); v46Panel=null; S.mode='title'; }
+    else { v46ExitDaily(); v48ExitAlt(); v46Panel=null; S.mode='title'; }
     return;
   }
   if(!S.isDaily) for(const c of L.chips){       // v46.1：每日挑战不可用芯片改波次（jumpTo 内亦有兜底）

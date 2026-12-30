@@ -85,6 +85,7 @@ function evtTypeFor(seed, w){                        // 设计 B.2.1：同 (seed
 /* 实发类型：v47.1 起精英悬赏已实装，evtOfferType 不再降级 —— 直接返回 evtTypeFor 的真实类型；
    保留该函数名以兼容既有 QA 钩子 / 旧调用点。 */
 function evtOfferType(seed, w){
+  if(evtWave(w) && v48Mod('bounty_rush')) return 'elite';   // v48 悬赏潮：所有事件波必为精英悬赏
   return evtTypeFor(seed, w);
 }
 function evtMeta(type){
@@ -200,6 +201,7 @@ function evtDrawPanel(L){
 
 /* ---------- v47 事件：单入口（clickCard 置 mode='between' 之前调用） ---------- */
 function evtOnEnterBetween(){
+  if(S.kind==='bossrush') return;                        // v48 连战：关闭波间事件
   if(S.evt && typeof S.evt === 'object' && S.evt.wave === S.wave){
     if(S.evt.state === 'picked') S.evt = null;     // 额外抽卡已抽完回到 between：清掉事件，回普通整备（不再 offer）
     return;                                        // 本波已给过/已处理：不重摇

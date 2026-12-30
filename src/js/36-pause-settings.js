@@ -61,7 +61,7 @@ function pauseLayout(){
     acts = defs.map((a,i)=>({ id:a.id, label:a.label, main:!!a.main,
         x: px+28+i*(bw+16), y: by, w: bw, h: bh }));
   }
-  const showJump = !S.isDaily;              // v46.1：每日挑战暂停菜单不提供跳波（不绘制、不可点）
+  const showJump = !S.isDaily && S.kind==='normal';   // v46.1：每日挑战暂停菜单不提供跳波（不绘制、不可点）；v48：仅标准局有跳波
   const jumpH = compact ? 24 : 30, jGap = 6, jAw = 34, jw = 84;
   const jumpY = by + bh + (compact ? 5 : 9);
   const jnw = Math.min(200, inner - 4*jAw - 5*jGap - jw);
@@ -211,7 +211,7 @@ function clickPause(p){
     else if(a.id==='back'){ paused=false; settingsFromMenu=false; }
     else if(a.id==='replay'){ SFX.ui(); startTutorialReplay(); return; }
     else if(a.id==='retry'){ paused=false; retryWave(false); }
-    else { paused=false; settingsFromMenu=false; v46ExitDaily(); v46Panel=null; S.mode='title'; }
+    else { paused=false; settingsFromMenu=false; v46ExitDaily(); v48ExitAlt(); v46Panel=null; S.mode='title'; }
     SFX.ui(); return;
   }
   if(L.showJump){                             // v46.1：每日挑战无跳波入口（jumpTo 内亦有 isDaily 兜底）
