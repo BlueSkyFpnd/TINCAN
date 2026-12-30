@@ -421,9 +421,9 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ---
 
-## 19. v47.2.0 上线记录（发布进行中）
+## 19. v47.2.0 上线记录（已上线）
 
-> 状态：**发布进行中，结果由 Lead 回填**（GitHub Release v47.2.0、Pages、Actions 与 itch 上传 / 描述 / 安装说明 / Devlog 的核验结果均待回填；完整记录将写入 `docs/project/RELEASE_RECORD_v47.2.0.md`）。
+> 状态：**已上线（2026-12-30 深夜；itch/GitHub 操作跨至 12-31 00:0x）** —— GitHub Release v47.2.0、Pages、Actions 与 itch 上传 / 描述 / 安装说明 / Devlog 均已完成并核验（结果见 19.2–19.4；完整记录见 `docs/project/RELEASE_RECORD_v47.2.0.md`）。
 > 版本 **v47.2.0** · 入口 `index.html` = `index.v47.2.0.html`，**989,736 字节**，SHA-256 `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`（56 个 src 模块，scriptBytes 988,174）。
 
 ### 19.1 这一版写进页面描述的要点
@@ -440,10 +440,10 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 | 项 | 文件名 / 位置 | 用途 | 状态 |
 |---|---|---|---|
-| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.2.0.zip`（路径待回填） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 | 待构建 / 待上传（字节数、SHA-256 由 Lead 回填，见 `docs/project/RELEASE_RECORD_v47.2.0.md`） |
-| 离线下载包 | `TINCAN-v47.2.0.zip`（`github-publish/dist/`，即 GitHub Release v47.2.0 资产） | itch 离线下载 + GitHub Release 资产 | 待构建 / 待上传（字节数与 SHA-256 见 GitHub Release `v47.2.0` 与 `docs/project/RELEASE_RECORD_v47.2.0.md`） |
-| 页面描述 | 待回填 | 粘贴到 itch 项目描述（HTML 源模式） | 待更新 |
-| Devlog | 待回填 | itch 公告 | 待发布 |
+| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.2.0.zip`（`v48/v472/launch/itch-html5-build/`） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 | **1,030,981 字节 / SHA-256 `929A558D1EB1ED84926700895BDA137DF28015EAA04E5D3271493D181CB52BDD`**；已上传（页面显示 1,007kb）并勾选 browser play；旧 v47.1.0 包已删除 |
+| 离线下载包 | `TINCAN-v47.2.0.zip`（`github-publish/dist/`，即 GitHub Release v47.2.0 资产） | itch 离线下载 + GitHub Release 资产 | **1,085,320 字节 / SHA-256 `A30FB61126A18361149FF7D7AE961157C4D71AEA653508A0A24F19BB76702898`**；已上传（页面显示 1mb，Executable：Win/Linux/macOS）；旧 v47.1.0 包已删除 |
+| 页面描述 | `v48/v472/launch/ITCH_DESCRIPTION_v5.html`（23,920 字符） | 粘贴到 itch 项目描述（HTML 源模式） | 已更新并刷新核对（含 `New in v47.2.0`、「同一份 v47.2.0」，无旧句/旧包名残留） |
+| Devlog | https://cest.itch.io/tincan/devlog/1939498/tincan-v4720-is-out-gamepad-support-key-rebinding-colour-blind-palettes-and-reduce-flashing | itch 公告 | 已发布（General Update；封面 cover-1200x630.png；Comments 开；Visibility Published；无 sticky 未置顶） |
 
 - 入口：`index.html` = `index.v47.2.0.html`，**989,736 字节**，SHA-256 `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`。
 - 回退资产：v47.1.0 的 `index.v47.1.0.html`（968,929 字节 / `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`）、`dist/TINCAN-v47.1.0.zip`（1,050,528 字节 / `F87AB21E31DE4276A4F3958E5D8F92C6957425B3ED312DE484C689EEA6814483`）与 GitHub Release `v47.1.0` 保留；itch 上的 v47.1.0 HTML5 包为 `tincan-html5-v47.1.0.zip`（1,007,646 字节 / `A2FF072E090EA75F498F519AEEE22447B743531EDB541864C0DC1C70892969FA`）。回退见 `docs/ROLLBACK_v47.2.0.md`。
@@ -459,10 +459,10 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ### 19.4 线上核验（待 Lead 填）
 
-- [ ] itch HTML5 包已上传并页内试玩通过：待回填（文件名 / 字节数 / SHA-256 / 时间）
-- [ ] itch 离线包已上传：待回填（`TINCAN-v47.2.0.zip` / 字节数 / SHA-256 / 时间）
-- [ ] 页面描述已更新：待回填（文件 / 字符数 / 核对结果）
-- [ ] Devlog 已发布：待回填（URL）
-- [ ] GitHub Release `v47.2.0` 已创建：待回填（target / asset digest / Latest / draft / prerelease）
-- [ ] GitHub Pages 线上入口哈希与本地一致：待回填（时间 / `index.html` 与 `index.v47.2.0.html` 字节数 / SHA / manifest / sw）
-- [ ] 线上真实浏览器冒烟通过：待回填（mode / wave / ver / lang / renderGL / sw / exceptions / consoleErrors / 截图）
+- [x] itch HTML5 包已上传并页内试玩通过：2026-12-31 00:07（Asia/Shanghai）；`tincan-html5-v47.2.0.zip` 1,030,981 B / SHA-256 `929A558D1EB1ED84926700895BDA137DF28015EAA04E5D3271493D181CB52BDD`；公开页点 Run game 加载标题界面，设置面板 19 行（含 色弱配色 / 减少闪屏 / 按键设置）可见
+- [x] itch 离线包已上传：2026-12-31 00:07；`TINCAN-v47.2.0.zip` 1,085,320 B / SHA-256 `A30FB61126A18361149FF7D7AE961157C4D71AEA653508A0A24F19BB76702898`；Executable（Win/Linux/macOS）
+- [x] 页面描述已更新：`v48/v472/launch/ITCH_DESCRIPTION_v5.html` / 23,920 字符；保存后刷新核对 + 公开页匿名 curl（200，51,505 B）含 `TINCAN-v47.2.0.zip`、`New in v47.2.0`、`Gamepad support` 等，不含旧包名
+- [x] Devlog 已发布：https://cest.itch.io/tincan/devlog/1939498/tincan-v4720-is-out-gamepad-support-key-rebinding-colour-blind-palettes-and-reduce-flashing （匿名 curl 200，30,136 B，`<title>` 含标题）
+- [x] GitHub Release `v47.2.0` 已创建：target `25dc1944db8ed7b5d8a5b1ec1a6ce6edf5c65223`；资产 `TINCAN-v47.2.0.zip` 1,085,320 B，digest `sha256:a30fb61126a18361149ff7d7ae961157c4d71aea653508a0a24f19bb76702898`（与本地一致）；Latest，非 draft/prerelease
+- [x] GitHub Pages 线上入口哈希与本地一致：2026-12-31 00:05–00:06 核验；`index.html` / `index.v47.2.0.html` = 200 / 989,736 B / `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`；`manifest.json`「TINCAN 铁罐 v47.2.0」；`sw.js` `tincan-v47.2.0` / `./index.v47.2.0.html`；`index.v47.1.0.html` 200；`dist/TINCAN-v47.2.0.zip` 200
+- [x] 线上真实浏览器冒烟通过（`v48/v472/shared/live-check-v472.mjs`）：`mode=play wave=1 ver=v47.2.0 lang=en renderGL=true sw=true`；`exceptions=[]`、`consoleErrors=[]`；截图 `v48/v472/shared/live-v47.2-en.png`（824,338 B）
