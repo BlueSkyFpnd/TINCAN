@@ -469,51 +469,45 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ---
 
-## 20. v48.0.0 上线记录（发布进行中）
+## 20. v48.0.0 上线记录（已上线）
 
-> 状态：**发布进行中** —— GitHub Release `v48.0.0`、Pages / Actions、itch HTML5 / 离线包 / 页面描述 / Devlog 与线上核验由 Lead 执行并回填（占位处写「待回填」；完整记录见 `docs/project/RELEASE_RECORD_v48.0.0.md`）。
-> 版本 **v48.0.0** · 发布日 2026-12-31（凌晨） · 入口 `index.html` = `index.v48.0.0.html`，**1,076,294 字节**，SHA-256 `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`（59 个 src 模块，scriptBytes 1,074,732；`<title>TINCAN · 铁罐 v48.0.0</title>`、`VER='v48.0.0'`）。
-> 内容基线提交 `57c5fc1`（bump v48.0.0 + ci-smoke 锚点）；其前：`161f628`（编号让位）、`e5aed1e`（daily2）、`4e1b588`（modes）、`00b54ce` / `3d0e01b`（两次合并）。发布提交哈希 **待回填**。
+> 状态：**已上线（2026-12-31 凌晨）** —— GitHub Release v48.0.0、Pages、Actions 与 itch 上传 / 描述 / 安装说明 / Devlog 均已完成并核验（结果见 20.2–20.4；完整记录见 `docs/project/RELEASE_RECORD_v48.0.0.md`）。
+> 版本 **v48.0.0** · 发布日 2026-12-31 · 入口 `index.html` = `index.v48.0.0.html`，**1,076,294 字节**，SHA-256 `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`（59 个 src 模块，scriptBytes 1,074,732；`<title>TINCAN · 铁罐 v48.0.0</title>`、`VER='v48.0.0'`）。
+> 提交链：`161f628`（编号让位）→ `e5aed1e`（daily2 线）→ `4e1b588`（modes 线）→ `00b54ce` / `3d0e01b`（两次合并）→ `57c5fc1`（bump v48.0.0 + ci-smoke 锚点）→ **`6a5d02e`（Release TINCAN v48.0.0，14 files，+18,126/−140）** → 文档回填提交（`docs: record v48.0.0 release`）。
 
 ### 20.1 这一版写进页面描述的要点
 
 - **每日挑战 2.0**：挑战码 `TINCAN-YYYYMMDD-XXXX`（20 字符；Crockford Base32 4 位校验 = FNV-1a 32bit over `"TINCAN-DAILY2|"+date8` 低 20 bit；**只编码日期，不是防作弊**，无周榜 / 无联网 / 纯本地）。6 关防呆（归一化 `O→0`、`I/L→1`、格式、日历、校验、未来、过期 7 天），HTML `<input>` 浮层（`Enter` 确认 / `Esc` 取消 / 打开时键盘隔离 / 剪贴板兜底不依赖）。今日码 = 今日局（写 `tincan.daily/.hist`、`daily_done`、`daily:<date>`）；过去 7 天 = 回放局（只写 `tincan.daily2.replay/prev/bestWave` + 战绩条目 `replay:1`，不写每日记录 / 连续 / 徽章 / 成就）。每日带 1 条 D 级词缀（6 条池，日期哈希纯函数零 `grnd`，整局只读）。连续 3/7/14 天徽章 +10/+25/+50，本周完成 3 天 `weekgoal:<YYYY-Www>` +15（周幂等），均与 `daily:<date>` +5 并存；不新增成就（仍 11 条）。成就面板第三 tab「每日」（今日挑战码 + 复制、词缀卡、今日最佳/次数/连续/本周 x/3、7 日柱状曲线、该日回放最佳、输入挑战码按钮、底部小字），640×360 / 844×390 / 2560×1600 不溢出。复制成绩新模板含「词缀 … · 挑战码 …」（旧 `v46ShareText` 保留）；结算轻幽灵「上次 {score}（±N）」「该日最佳到达 第 {W} 波」。
 - **模式入口**：标题左下「模式」chip（`{x:8,y:H-32,w:96,h:24}`；窄屏自动收窄）+ 固定快捷键 **`M`**（不进 `OPT.keys` 重绑定）。模式面板 5 行：每日挑战 / 周常挑战 WEEK {ISO}（解锁 `daily_done`）/ Boss Rush（解锁 `boss_first`）/ 无尽模式（解锁 `wave_20`）/ 输入挑战码…；未解锁点击只 toast 条件原文、不启动；`Esc` 关闭。战绩面板模式列 5 种（每日 / 普通 / 周常 / 无尽 / 连战）。
 - **11 条词缀**（`V48_MODS`）：每日池 6 条 `elite_watch 精英值守 / altar_plus 祭坛加码 / heavy_shells 重弹 / light_treads 轻履 / iron_skin 薄甲 / no_dash 重履`；周常池另 5 条 `bounty_rush 悬赏潮 / no_boss_tide 无主之潮 / tight_draft 紧缩草案 / glass_cannon 玻璃大炮 / drop_ops 空降潮`。空降波型 `drop` 只由 `drop_ops` 触发，不进标准循环。
-- **周常挑战**：每周一两词缀（11 取 2 不重复、禁配 `iron_skin+glass_cannon`、`no_dash+light_treads`、相邻周不同组合；104 周实测各词缀 ≥8 次、相邻同组合 0）；固定普通难度 + Heat 0、第 1 波、无跳波 / 无芯片、不写 `tincan.run`；`tincan.weekly.weeks[wk]{best,runs,lastScore,lastWave,cleared,mods,ts}` 留 8 周；击杀第 10 波 BOSS → `weekly:<wk>` 徽章 +10（周幂等）；不发 `boss:20/30`、`wave:30/50`、`heat5:*`，不解锁 Heat；`no_boss_tide` 周无 BOSS 自然拿不到首通。
+- **周常挑战**：每周一两词缀（11 取 2 不重复、禁配 `iron_skin+glass_cannon`、`no_dash+light_treads`、相邻周不同组合；2026-W01…2027-W52 共 105 个 ISO 周实测各词缀 ≥8 次、相邻同组合 0、无禁配）；固定普通难度 + Heat 0、第 1 波、无跳波 / 无芯片、不写 `tincan.run`；`tincan.weekly.weeks[wk]{best,runs,lastScore,lastWave,cleared,mods,ts}` 留 8 周；击杀第 10 波 BOSS → `weekly:<wk>` 徽章 +10（周幂等）；不发 `boss:20/30`、`wave:30/50`、`heat5:*`，不解锁 Heat；`no_boss_tide` 周无 BOSS 自然拿不到首通。
 - **Boss Rush**：5 关连战（熔渣暴君 → 残垣炮垒 → 荒原头狼 → 泥沼潜鳄 → 沙暴旋涡）；开局 `lives=1` + 3 张草稿；每关清场三选一 → 回满血、`lives=min(3,lives+1)`、下一关；计时 `S.brT`（hitstop 前真实 dt）；通关 `S.score += 1000 + max(0, 1200 − 4*round(T))`；评级 S ≤180s / A ≤300s / B ≤450s / C 其余；`tincan.rush.best[难度档]{score,time,rank,stage,cleared,ts}`；`rush:clear` 徽章 +20 一次；结算 `ALL CLEAR` / 「连战中断」+ 评级 / 用时 / 得分 / 最佳 / 到达 x/5 + [再来一次][返回标题]；不写 `tincan.run/best/asc.best`；HUD `mm:ss {stage+1}/5`；不参与 Heat 解锁与 `boss:20/30` 徽章。
 - **无尽模式**：200 波封顶；禁跳波 / 无芯片 / 结算无「继续」；50 波后深潜 `L(w)=clamp(floor((w-1)/10)-4,0,15)`（敌 HP ×1.06^L 上限 1e7 含 BOSS、每波数量 +ceil(L/4)（maxN≤30）、移速 ×1.01^L、开火间隔 ×(1−0.01L)）；`tincan.endless.best['d-h']{wave,score,kills,ts}` 33 槽；写 `tincan.run`（`kind:'endless'` 可续玩）但不写 `tincan.best/asc.best`；不发 Heat 解锁与 `asc_*`，`boss:20/30`、`wave:30/50` 照发。
 - **兼容性**：新存储键 `tincan.daily2 / tincan.weekly / tincan.rush / tincan.endless`（旧版忽略不崩）；`tincan.history` 条目新增 `mode` 值（weekly / endless / rush）与可选 `replay:1`；`tincan.run` 增 `kind/mods/v48Reroll`（旧档缺省 normal/[]/null）；`tincan.daily/.hist` 结构未变；`OPT.keys` 9 动作、设置 19 行、军械库 11 件 295、成就 11 条均不变。**v48 起每日带词缀：同一日期的每日成绩 / 体验与 v47.x 不再逐位相同。** 普通 Heat 0 局与 v47.2.0 行为一致（integration 1.3–1.5 对 v46.0.0 基线逐字节 ===）。PWA 缓存名 `tincan-v48.0.0`（旧缓存 activate 时清）。手柄仍不能操作模式面板 / 每日 tab / 输入浮层；主题 6 霜港未做（`57-v48-themes.js` 占位，v49 计划）。
 
-### 20.2 发布物命名（待回填）
+### 20.2 发布物
 
-| 项 | 文件名 / 位置 | 用途 | 状态 |
-|---|---|---|---|
-| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v48.0.0.zip`（`v48/v480/launch/itch-html5-build/`，路径待 Lead 确认） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 | **待回填**（字节数 / SHA-256 / 上传结果） |
-| 离线下载包 | `TINCAN-v48.0.0.zip`（`github-publish/dist/`，即 GitHub Release v48.0.0 资产） | itch 离线下载 + GitHub Release 资产 | **待回填**（字节数 / SHA-256 / 上传结果） |
-| 页面描述 | `v48/v480/launch/ITCH_DESCRIPTION_*.html`（文件路径待 Lead 确认） | 粘贴到 itch 项目描述（HTML 源模式） | **待回填**（字符数 / 是否含 `New in v48.0.0`、无旧包名残留） |
-| Devlog | URL 待回填 | itch 公告 | **待回填**（发布时间 / 标题 / 封面 / 状态） |
+| 项 | 值 |
+|---|---|
+| 发布提交 | **`6a5d02e22aa92a034cd677c35b99916dd57a6345`**（`6a5d02e`）`Release TINCAN v48.0.0: Daily Challenge 2.0 (challenge codes, replay, daily affixes, streak), Weekly modifiers, Boss Rush, Endless + 11-affix mode panel`（14 files changed，+18,126/−140）；其前 `57c5fc1`（bump v48.0.0 + ci-smoke 锚点，6 files） |
+| 入口 `index.html` / `index.v48.0.0.html` | **1,076,294 字节**，SHA-256 `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`（59 个 src 模块，scriptBytes 1,074,732） |
+| `dist/TINCAN-v48.0.0.zip`（离线包 / Release 资产） | **1,167,399 字节**，SHA-256 `8D9C3F30A8014268CFB33D1098EA0F59C506B8A5FD13DAD51D8CCF2B5BE2E98D`，17 条目，未压缩 3,070,656 B；Release digest `sha256:8d9c3f30…5be2e98d` 与本地一致 |
+| `tincan-html5-v48.0.0.zip`（itch 页内试玩包） | **1,099,796 字节**，SHA-256 `CE0D4991A8962CC4071499A1DB9FF9D9A95B5AC4B610D99E819543433B70DA7E`，11 条目，未压缩 2,933,469 B；itch 页显示 `1mb`，已勾「该文件将在浏览器中运行」 |
+| 页面描述 | `v48/v480/launch/ITCH_DESCRIPTION_v6.html`（27,912 字符，129 行；含 `New in v48.0.0` 段与 `Play it your way` 更新；公开页匿名 curl 200 / 56,138 B，含 `TINCAN-v48.0.0.zip` / `New in v48.0.0` / `Weekly Challenge` / `Boss Rush` / `Endless mode` / `html_embed_widget` / `Run game`，不含 `TINCAN-v47.2.0.zip`） |
+| 下载与安装说明 | 已更新为 v48.0.0（`v48.0.0 browser build loads in-page`、`TINCAN-v48.0.0.zip`、`index.v48.0.0.html`；编辑页刷新后核对持久） |
+| Devlog | https://cest.itch.io/tincan/devlog/1940183/tincan-v4800-is-out-daily-challenge-20-weekly-modifiers-boss-rush-and-endless-mode （General Update；封面 `cover-1200x630.png`；Comments 开；Published；无 sticky/pin 选项未置顶）；公开页匿名 curl 200 / 30,279 B，标题 =「TINCAN v48.0.0 is out — Daily Challenge 2.0, Weekly modifiers, Boss Rush and Endless mode - TINCAN by Aurora」 |
+| 包清单 | `v48/v480/publish/dist-manifest.json`、`v48/v480/launch/itch-html5-build/build-manifest.json` |
 
-- 入口：`index.html` = `index.v48.0.0.html`，**1,076,294 字节**，SHA-256 `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`。
-- 回退资产：v47.2.0 的 `index.v47.2.0.html`（989,736 字节 / `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`）、`dist/TINCAN-v47.2.0.zip`（1,085,320 字节 / `A30FB61126A18361149FF7D7AE961157C4D71AEA653508A0A24F19BB76702898`）与 GitHub Release `v47.2.0` 保留；itch 上 v47.2.0 的 HTML5 包为 `tincan-html5-v47.2.0.zip`（1,030,981 字节 / `929A558D1EB1ED84926700895BDA137DF28015EAA04E5D3271493D181CB52BDD`）。回退见 `docs/ROLLBACK_v48.0.0.md`。
+- 回退资产保留：v47.2.0 的 `index.v47.2.0.html`（989,736 字节 / `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`，线上 200）、Release `v47.2.0`（资产 `TINCAN-v47.2.0.zip` 1,085,320 B / `A30FB61126A18361149FF7D7AE961157C4D71AEA653508A0A24F19BB76702898`）；itch 上 v47.2.0 两包已删除（沿用只保留最新两包的前例），旧版可从 GitHub Release / Pages 回退入口取得。回退步骤见 `docs/ROLLBACK_v48.0.0.md`。
 - 玩家侧存档按 origin 隔离（itch 页内试玩、离线 ZIP、GitHub Pages 三处互不相通）；同 origin 下存档键兼容，v47.2.0 旧档可直接读取；v48 新键在 v47.2.0 下被忽略但保留。
-- 验证（最终候选 `1,076,294 B / 5B3E3754…C9486`）：`build --check` PASS、`build.test` 5/5、`ci-smoke` 13/13；`verify-v48` ALL PASS（qa_daily 89/89、qa_i18n 132/132、ci-smoke 13/13）；`qa_v48_daily2` 112/112、`qa_v48_modes` 122/122；既有回归 486/486（integration 64、extra 26、pad 98、access 47、boss3 94、elite 58、armory2 99）；性能 60s live round 1：avgFps 236.22、p99.9 37.4ms、max 187.5ms、frames 14,203、pageErrors 0。
+- 验证（最终候选 `1,076,294 B / 5B3E3754…C9486`）：`build --check` PASS、`build.test` 5/5、`ci-smoke` 13/13；`verify-v48` ALL PASS（qa_daily 89/89、qa_i18n 132/132、ci-smoke 13/13）；`qa_v48_daily2` 112/112、`qa_v48_modes` 122/122；既有回归 486/486（integration 64、extra 26、pad 98、access 47、boss3 94、elite 58、armory2 99）；性能 60s live round 1：avgFps 236.22、p99.9 37.4ms、max 187.5ms、frames 14,203、wave 6、pageErrors 0；无尽 w=120 抽查 15s：avgFps 227.08、p99.9 45.8ms、max 412.5ms（跳波后批量生成瞬间）、0 error。
 
-### 20.3 上线步骤（Lead / 用户执行）
+### 20.3 线上核验（已执行，2026-12-31 02:04–02:20）
 
-1. 发布 `index.v48.0.0.html` 副本、更新根 `manifest.json`（name / description / version → v48.0.0）与 `sw.js`（`CACHE='tincan-v48.0.0'`、`CORE` 含 `./index.v48.0.0.html`）、`tools/ci-smoke.mjs` 锚点（已由 bump 提交 `57c5fc1` 更新为 v48.0.0 / 1,076,294 / `5B3E3754…C9486`），推送 main 并等 Actions / Pages 重建。
-2. 构建 `dist/TINCAN-v48.0.0.zip` 与 itch HTML5 包 `tincan-html5-v48.0.0.zip`，记录字节数 / SHA-256。
-3. 创建 GitHub Release `v48.0.0`（Latest，非 draft / prerelease），上传 `TINCAN-v48.0.0.zip`，核对 digest 与本地一致。
-4. itch：上传 `tincan-html5-v48.0.0.zip` 到 HTML5 项目并勾选 browser play，亲自在 itch 页内试玩通过（标题 `v48.0.0`、标题左下「模式」chip、模式面板 5 行、成就面板第三 tab「每日」可见）；上传 `TINCAN-v48.0.0.zip` 作为离线下载，版本号填 `v48.0.0`；更新页面描述；发布 Devlog。
-5. 线上核验：GitHub Pages `index.html` / `index.v48.0.0.html` 哈希与本地一致（1,076,294 B / `5B3E3754…C9486`）；`manifest.json`「TINCAN 铁罐 v48.0.0」；`sw.js` `tincan-v48.0.0`；`index.v47.2.0.html` 仍 200；`dist/TINCAN-v48.0.0.zip` 200；线上真实浏览器冒烟（标题版本、模式 chip、无异常）。
-6. 回填：本文 §20 状态与 20.2 / 20.4，`docs/project/RELEASE_RECORD_v48.0.0.md`（发布提交哈希、Release 资产 digest、Pages / Actions run、itch 包与 Devlog、线上核验）。
-
-### 20.4 线上核验（待 Lead 填）
-
-- [ ] itch HTML5 包已上传并页内试玩通过：待回填（时间 / 字节数 / SHA-256 / 页面显示大小）
-- [ ] itch 离线包已上传：待回填（时间 / 字节数 / SHA-256 / Executable 平台）
-- [ ] 页面描述已更新：待回填（文件 / 字符数 / 公开页匿名 curl 结果）
-- [ ] Devlog 已发布：待回填（URL / 标题）
-- [ ] GitHub Release `v48.0.0` 已创建：待回填（target、资产字节数、digest、Latest 状态）
-- [ ] GitHub Pages 线上入口哈希与本地一致：待回填（核验时间、`index.html` / `index.v48.0.0.html`、`manifest.json`、`sw.js`、`index.v47.2.0.html`、`dist/TINCAN-v48.0.0.zip`）
-- [ ] 线上真实浏览器冒烟通过：待回填（门禁脚本、`ver=v48.0.0`、异常与截图）
+- **GitHub Actions**：run `52809189547`（`smoke.yml`，headSha `6a5d02e`）→ `completed / success`；**Pages `built@6a5d02e22aa92a034cd677c35b99916dd57a6345`**。
+- **GitHub Pages 线上**：`index.html` 200 / 1,076,294 B / `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`；`index.v48.0.0.html` 200 / 同字节同哈希；`index.v47.2.0.html` 200 / 989,736 B；`manifest.json` name「TINCAN 铁罐 v48.0.0」；`sw.js` `CACHE='tincan-v48.0.0'`、`CORE` 含 `./index.v48.0.0.html`、无 v47.2.0 残留；`dist/TINCAN-v48.0.0.zip` 200 / 1,167,399 B；`docs/RELEASE_NOTES_v48.0.0.md` 200 / 25,257 B。
+- **GitHub Release**：`v48.0.0`（Latest，非 draft / 非 prerelease，target `6a5d02e22aa92a034cd677c35b99916dd57a6345`，说明 = `docs/RELEASE_NOTES_v48.0.0.md` 16,027 字符）；资产 `TINCAN-v48.0.0.zip` 1,167,399 B，digest `sha256:8d9c3f30a8014268cfb33d1098ea0f59c506b8a5fd13dad51d8ccf2b5be2e98d`（与本地一致）。仓库描述已更新 v48.0.0。
+- **线上真机冒烟**（`v48/v480/shared/live-check-v48.mjs`，`https://blueskyfpnd.github.io/TINCAN/?auto=1&gl=1&wave=1&seed=43&lang=en`）：`mode=play`、`wave=1`、`ver=v48.0.0`、`lang=en`、`title=TINCAN v48.0.0`、`renderGL=true`、`sw=true`、`exceptions=[]`、`consoleErrors=[]`；截图 `v48/v480/shared/live-v48-en.png`（830,625 B）。
+- **itch 编辑页**（`itch.io/game/edit/5827200`）：上传 `tincan-html5-v48.0.0.zip`（Success，已勾「该文件将在浏览器中运行」）与 `TINCAN-v48.0.0.zip`（Success，Executable，Win/Linux/macOS 三平台已勾）；旧 `tincan-html5-v47.2.0.zip` 与 `TINCAN-v47.2.0.zip` 已删除（弹窗勾确认后 Delete）；描述 v6 与安装说明已保存；F5 刷新后核对：新描述 / 新包名 / 新安装说明均在，旧包名 / 旧安装说明 / `index.v47.2.0.html` 引用均已消失。
+- **itch 页内试玩**：公开页点「跑动游戏 / Run game」加载出标题界面（中文，含「继续 · 第 65 波」「每日挑战」等）；点「成就」→ 面板出现三个 tab「成就 / 军械库 / 每日」；点「每日」→ `DAILY`、今日挑战码 `TINCAN-20261231-NX42` +「复制」、「词缀 · 祭坛加码」「今日最佳 0 · 次数 0 · 连续 0 天（最佳 0）· 本周 0/3 天」、7 日柱状曲线（12-25…12-31）、「该日回放最佳：暂无回放记录」「输入挑战码…」 → 确认 itch 页内是 v48.0.0。
+- **文档回填**：本 §20 与 `docs/project/RELEASE_RECORD_v48.0.0.md` 经 `docs: record v48.0.0 release` 提交推送（不改 `index.html` / `src/` / `manifest.json` / `sw.js` / `dist/`）；线上 `index.html` 哈希应保持不变（发布后二次核对见 `RELEASE_RECORD_v48.0.0.md`）。
