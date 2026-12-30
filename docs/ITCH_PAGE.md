@@ -418,3 +418,51 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 - [x] GitHub Release `v47.1.0` 已创建：target `56a4c875fc0b8bfbd860dfbe212b95953164fd58`；资产 `TINCAN-v47.1.0.zip` 1,050,528 B，digest `sha256:f87ab21e31de4276a4f3958e5d8f92c6957425b3ed312de484c689eea6814483`（与本地一致）；Latest，非 draft/prerelease
 - [x] GitHub Pages 线上入口哈希与本地一致：2026-12-30 22:16–22:17 核验；`index.html` / `index.v47.1.0.html` = 200 / 968,929 B / `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`；`manifest.json` v47.1.0；`sw.js` `tincan-v47.1.0`；`index.v47.0.0.html` 200；`dist/TINCAN-v47.1.0.zip` 200
 - [x] 线上真实浏览器冒烟通过（`v48/v471/shared/live-check-v471.mjs`）：`mode=play wave=1 ver=v47.1.0 lang=en renderGL=true sw=true`；`exceptions=[]`、`consoleErrors=[]`；截图 `v48/v471/shared/live-v47.1-en.png`（821,544 B）
+
+---
+
+## 19. v47.2.0 上线记录（发布进行中）
+
+> 状态：**发布进行中，结果由 Lead 回填**（GitHub Release v47.2.0、Pages、Actions 与 itch 上传 / 描述 / 安装说明 / Devlog 的核验结果均待回填；完整记录将写入 `docs/project/RELEASE_RECORD_v47.2.0.md`）。
+> 版本 **v47.2.0** · 入口 `index.html` = `index.v47.2.0.html`，**989,736 字节**，SHA-256 `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`（56 个 src 模块，scriptBytes 988,174）。
+
+### 19.1 这一版写进页面描述的要点
+
+- **BOSS 手感可见性（v47.1.1）**：荒原头狼首轮扑击提前（`lungeFirst 3.5→2.0`）；泥沼潜鳄首轮下潜在二阶段之前落地（`subFirst 5.0→1.2`、`subDur 1.15→0.90`、`subDur2 0.95→0.75`、`hpMul 1.00→0.86`）；二阶段转场不再重置已累计的签名计时（`sigCd = min(剩余冷却, P2 间隔)`）。TTK 复跑 15 行全在 ±15%（max 14.9%），bot mire 下潜占比 8.06% / 7.44% / 6.05%（v47.1.0：0% / 0% / 6.37%）。
+- **手柄（Gamepad API 标准映射）**：左摇杆 + D-pad 移动（死区 0.2）、右摇杆瞄准（松手回落鼠标）、RT / RB 开火、A 冲刺、Start 暂停 / 恢复、Back / Select 切视角；标题界面 D-pad 左右选起始波、A 开始。覆盖局内 + 标题，菜单与选卡仍需鼠标 / 触屏 / 键盘。
+- **键盘按键重绑定**：设置面板末行「按键设置」→ 子面板 9 个动作（上 / 下 / 左 / 右移动、开火、冲刺、切换视角、扫描线、全屏）；点击动作 → 按新键；Esc 取消；冲突自动交换；恢复默认；存 `tincan.opt`。固定不可改：暂停 P / Esc、确认 Space / Enter；固定别名：方向键 = 移动、ShiftRight = 冲刺、鼠标左键 = 开火。
+- **色弱配色**：三态 关 / 红绿色弱（敌方危险主色 `enemyAlert` → `#FF4DA6` 品红）/ 蓝黄色弱（→ `#FF2E63` 玫瑰红）；只重映射敌方危险主色，2D 与 GL 即时生效。
+- **减少闪屏**：全屏白闪与泥沼雷光洗屏不再绘制（状态不变），telegraph / 预警亮芯 8 处 sin 闪烁改常量（0.95 为主；出生预警环 0.93；无敌护盾 sheen 0.5）；屏幕震动与扫描线仍是独立设置。
+- **设置面板 16 → 19 行**（新增 色弱配色、减少闪屏、按键设置）；面板高度上限 520→600、行高自适应，5 视口不溢出可点。
+- **兼容性**：无新增存储键；`tincan.run` 仍 `v:2`；旧 `tincan.opt` 缺 `keys/cb/reduceFlash` → 默认（默认键位、`cb='off'`、`reduceFlash=false`），不改键位 / 无手柄 / 默认关时行为与 v47.1.0 一致；PWA 缓存名 `tincan-v47.2.0`（旧缓存 activate 时清）。成就仍 11 个、Heat 1–10、波间事件、军械库 11 件、5 主题 BOSS 均不变。
+
+### 19.2 发布物命名（待 Lead 回填）
+
+| 项 | 文件名 / 位置 | 用途 | 状态 |
+|---|---|---|---|
+| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.2.0.zip`（路径待回填） | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 | 待构建 / 待上传（字节数、SHA-256 由 Lead 回填，见 `docs/project/RELEASE_RECORD_v47.2.0.md`） |
+| 离线下载包 | `TINCAN-v47.2.0.zip`（`github-publish/dist/`，即 GitHub Release v47.2.0 资产） | itch 离线下载 + GitHub Release 资产 | 待构建 / 待上传（字节数与 SHA-256 见 GitHub Release `v47.2.0` 与 `docs/project/RELEASE_RECORD_v47.2.0.md`） |
+| 页面描述 | 待回填 | 粘贴到 itch 项目描述（HTML 源模式） | 待更新 |
+| Devlog | 待回填 | itch 公告 | 待发布 |
+
+- 入口：`index.html` = `index.v47.2.0.html`，**989,736 字节**，SHA-256 `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`。
+- 回退资产：v47.1.0 的 `index.v47.1.0.html`（968,929 字节 / `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`）、`dist/TINCAN-v47.1.0.zip`（1,050,528 字节 / `F87AB21E31DE4276A4F3958E5D8F92C6957425B3ED312DE484C689EEA6814483`）与 GitHub Release `v47.1.0` 保留；itch 上的 v47.1.0 HTML5 包为 `tincan-html5-v47.1.0.zip`（1,007,646 字节 / `A2FF072E090EA75F498F519AEEE22447B743531EDB541864C0DC1C70892969FA`）。回退见 `docs/ROLLBACK_v47.2.0.md`。
+- 玩家侧存档按 origin 隔离（itch 页内试玩、离线 ZIP、GitHub Pages 三处互不相通）；同 origin 下存档键兼容，v47.1.0 旧档可直接读取。
+
+### 19.3 上线步骤（Lead / 用户执行）
+
+1. 上传 `tincan-html5-v47.2.0.zip` 到 itch HTML5 项目并勾选 browser play，亲自在 itch 页内试玩并通过（标题 `v47.2.0`、设置 19 行、色弱配色 / 减少闪屏 / 按键设置可见）。
+2. 上传 `TINCAN-v47.2.0.zip` 作为离线下载，版本号填 `v47.2.0`。
+3. 更新 itch 页面描述（手柄、按键重绑定、色弱配色、减少闪屏、v47.1.1 BOSS 可见性校准、兼容性说明）。
+4. 发布 Devlog 并置顶；可选更新短简介。
+5. 核对 GitHub Release `v47.2.0` 已创建、Pages 线上 `index.html` 哈希与本地一致（结果由 Lead 记入 `docs/project/RELEASE_RECORD_v47.2.0.md`）。
+
+### 19.4 线上核验（待 Lead 填）
+
+- [ ] itch HTML5 包已上传并页内试玩通过：待回填（文件名 / 字节数 / SHA-256 / 时间）
+- [ ] itch 离线包已上传：待回填（`TINCAN-v47.2.0.zip` / 字节数 / SHA-256 / 时间）
+- [ ] 页面描述已更新：待回填（文件 / 字符数 / 核对结果）
+- [ ] Devlog 已发布：待回填（URL）
+- [ ] GitHub Release `v47.2.0` 已创建：待回填（target / asset digest / Latest / draft / prerelease）
+- [ ] GitHub Pages 线上入口哈希与本地一致：待回填（时间 / `index.html` 与 `index.v47.2.0.html` 字节数 / SHA / manifest / sw）
+- [ ] 线上真实浏览器冒烟通过：待回填（mode / wave / ver / lang / renderGL / sw / exceptions / consoleErrors / 截图）
