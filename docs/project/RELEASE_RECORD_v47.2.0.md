@@ -81,4 +81,5 @@
 
 - 手柄仅覆盖局内 + 标题；选卡/整备/车间/面板等菜单仍需鼠标/触屏/键盘；无实体手柄实测（仅 `simPad` 注入 + 标准映射代码路径）；新手引导文案仍写 WASD/Shift（改键不动态更新）；色弱仅重映射 `enemyAlert` 一族；减少闪屏覆盖白闪/雷光/8 处 sin 振荡，其余低频脉冲未逐一改造；设置 19 行在 640×360 行高约 15.4px 偏密（已测不重叠、可点）；wilds 在 greedy 极端构筑（约 2.3 战斗秒）下仍可能来不及扑击（观察项）。
 - itch 的浏览器版与离线包为不同 origin，存档互不相通（既有行为）。
-- 发布提交后本记录与 `docs/ITCH_PAGE.md` §19 的回填以文档提交推送（`docs: record v47.2.0 release`），不改 `index.html` / `src/` / `manifest.json` / `sw.js` / `dist/`；线上入口指纹应保持不变（发布后二次核对见下）。
+- 发布提交后本记录与 `docs/ITCH_PAGE.md` §19 的回填以文档提交推送（`docs: record v47.2.0 release`），不改 `index.html` / `src/` / `manifest.json` / `sw.js` / `dist/`；线上入口指纹保持不变：
+  - **文档回填提交** `b8d5fc0` `docs: record v47.2.0 release (release record + itch record)`（2 files changed，+97/−13）已推送；Actions run `52789126040` **success**、Pages `built@b8d5fc0`；线上 `index.html` 二次核对 2026-12-31 00:14 → 200 / 989,736 B / `FB69B8D50C581D7C89C78980E9EE787F5C40B5ECCB4A1A9F1CB8BD22A36BD157`（未变）；本记录线上 200（12,040 B）。
