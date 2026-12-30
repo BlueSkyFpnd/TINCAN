@@ -274,7 +274,7 @@ const OPT = (function(){
   const o = { vol:0.32, music:0.55, shake:0.5, crt:true, sticks:true, assist:false, diff:1,
               load:{hull:0, turret:0, ammo:0, armor:0, track:0, gadget:0, engine:0, decal:0},
               col:{hull:0, turret:2, track:0, gadget:2}, ui:1.0, zoom:1.4, warm:0.65, themeAmt:1.0, tilt:33, yaw:0,
-              tutorialDone:false, tutorial:null, perf:1 };
+              tutorialDone:false, tutorial:null, perf:1, cb:'off', reduceFlash:false };
   try{
     const raw = load('tincan.opt');
     if(raw){
@@ -303,6 +303,9 @@ const OPT = (function(){
       o.perf = Math.max(0, Math.min(2, Math.round(o.perf)));
     }
   }catch(e){}
+  // v47.2 无障碍：色弱配色只接受 off/rg/by，其余回落 off；减少闪屏强制布尔（旧档缺省=关）
+  if(o.cb !== 'rg' && o.cb !== 'by') o.cb = 'off';
+  o.reduceFlash = !!o.reduceFlash;
   if(!o.tutorial || typeof o.tutorial !== 'object') o.tutorial = tutNormalize(null, o.tutorialDone);
   o.tutorialDone = !!o.tutorial.done;
   return o;

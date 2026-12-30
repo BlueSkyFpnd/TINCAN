@@ -15,6 +15,8 @@ const ROWDEF = [
   { id:'crt',    label:'扫描线滤镜', kind:'toggle' },
   { id:'sticks', label:'显示摇杆', kind:'toggle' },
   { id:'assist', label:'瞄准辅助', kind:'toggle' },
+  { id:'cb',     label:'色弱配色', kind:'cycle' },
+  { id:'reduceFlash', label:'减少闪屏', kind:'toggle' },
   { id:'ui',     label:'界面大小', kind:'slider', step:0.1 },
   { id:'zoom',   label:'镜头缩放', kind:'slider', step:0.1 },
   { id:'warm',   label:'色调（冷↔暖）', kind:'slider', step:0.1 },
@@ -30,7 +32,7 @@ const ROWDEF = [
 function pauseLayout(){
   const compact = H < 560;                 // 小横屏/小窗：压缩头部间距，让 16 行设置完整落在面板内
   const pw = Math.min(600, W-70);
-  const ph = Math.min(520, H - (compact ? 16 : 40));
+  const ph = Math.min(600, H - (compact ? 16 : 40));   // v47.2：面板上限 520→600，为新增的色弱配色/减少闪屏两行留出行高（18 行）
   const px = (W-pw)/2, py = (H-ph)/2;
   const inner = pw - 56;
   const bh = Math.min(48, Math.round(ph*(compact ? 0.075 : 0.095)));
@@ -73,7 +75,7 @@ function pauseLayout(){
 
   const sy0 = (showJump ? (jumpY + jumpH) : (by + bh)) + (compact ? 6 : 10);   // 每日局隐藏跳转行后设置行上移
   const bottomPad = compact ? 10 : 20;
-  const rh = Math.max(compact ? 16 : 21, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内
+  const rh = Math.max(compact ? 16 : 18, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内；v47.2：18 行（+色弱配色/+减少闪屏），最小行高 21→18
   const rows = ROWDEF.map((d,i)=>({ def:d, id:d.id, label:d.label, x:px+28, y: sy0+i*rh, w: inner, h: rh }));
   return {px,py,pw,ph,acts,rows,rh,jump:jump,compact,showJump:showJump,titleY:py + (compact ? 26 : Math.round(ph*0.10))};
 }
@@ -101,6 +103,8 @@ function optVal(id){
   if(id==='crt') return OPT.crt;
   if(id==='sticks') return OPT.sticks;
   if(id==='assist') return OPT.assist;
+  if(id==='cb') return OPT.cb;
+  if(id==='reduceFlash') return !!OPT.reduceFlash;
   if(id==='lang') return LANG;
   return DIFF[OPT.diff].n;
 }
@@ -117,6 +121,8 @@ function optSet(id, d){
   else if(id==='crt'){ OPT.crt = !OPT.crt; rebuildFilters(); }
   else if(id==='sticks'){ OPT.sticks = !OPT.sticks; }
   else if(id==='assist'){ OPT.assist = !OPT.assist; }
+  else if(id==='cb'){ OPT.cb = OPT.cb === 'rg' ? 'by' : OPT.cb === 'by' ? 'off' : 'rg'; if(typeof applyCbMode === 'function') applyCbMode(); }
+  else if(id==='reduceFlash'){ OPT.reduceFlash = !OPT.reduceFlash; }
   else if(id==='perf'){ OPT.perf = ((OPT.perf | 0) + 1) % 3; }
   else if(id==='gl'){
     if(RENDER_GL) disableGL();
@@ -233,9 +239,9 @@ function drawPause(){
         : (r.id==='tilt') ? (Math.round((OPT.tilt===undefined?33:OPT.tilt))+'°')
         : r.id==='themeAmt' ? (Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt))*100)+'%') : (Math.round(val*100)+'%'), v.minus.x-14, r.y+r.h/2+6, 15, 'rgba(160,150,195,0.8)', 'right');
     } else if(r.def.kind==='cycle'){
-      cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
+      cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : r.id==='cb' ? tr(OPT.cb === 'rg' ? '红绿色弱' : OPT.cb === 'by' ? '蓝黄色弱' : '关') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
     } else {
-      const on = (r.id==='crt') ? OPT.crt : (r.id==='sticks') ? OPT.sticks : (r.id==='gl') ? RENDER_GL : OPT.assist;
+      const on = (r.id==='crt') ? OPT.crt : (r.id==='sticks') ? OPT.sticks : (r.id==='gl') ? RENDER_GL : (r.id==='reduceFlash') ? !!OPT.reduceFlash : OPT.assist;
       const pw2 = 62, ph2 = Math.min(28, r.h-10);
       const bx = r.x+r.w-pw2-18, by2 = r.y+(r.h-ph2)/2;
       uiPanel(bx, by2, pw2, ph2, { fill: on ? (ART.tok.primary || '#F0A950') : 'rgba(16,20,24,0.85)', border: on ? (ART.tok.primaryHi || '#FFDFA8') : (ART.tok.border || '#3A4A52'), stripe: 0 });
@@ -245,4 +251,3 @@ function drawPause(){
     }
   }
 }
-

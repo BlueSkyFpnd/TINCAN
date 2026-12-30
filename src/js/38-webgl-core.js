@@ -31,6 +31,25 @@ function disableGL(){
   if(GL) GL.canvas.style.display = 'none';
 }
 
+/* v47.2 无障碍：色弱配色切换时刷新 GL 侧按 token 缓存的敌方/预警色（敌弹材质 GL.be、火焰池 FX.cEnemy/FX.cCore/FX.cEnergy）。
+   不重建 GL、不重编译材质：直接改 THREE.Color / 池颜色数组，下一帧生效；GL 未初始化时静默跳过。 */
+function glApplyAlertColors(){
+  if(typeof GL === 'undefined' || !GL || typeof THREE === 'undefined') return false;
+  const ec = hexRgb(ART.tok.energyCore), ac = hexRgb(ART.tok.enemyCore), ar = hexRgb(ART.tok.enemyAlert);
+  if(GL.bf && GL.bf.material && GL.bf.material.color)
+    GL.bf.material.color.setRGB(ec[0]/255 * 1.0, (ec[0]*0.72 + ac[1]*0.28)/255 * 1.0, ec[2]/255 * 0.92);
+  if(GL.be && GL.be.material && GL.be.material.color)
+    GL.be.material.color.setRGB(Math.min(1, ar[0]/255 * 1.0 + 0.12), ar[1]/255 * 0.78, ar[2]/255 * 0.80);
+  const FX = GL.fx;
+  if(FX){
+    const e0 = hexRgb(ART.tok.energy), en = ar;
+    FX.cEnergy = [e0[0]/255, e0[1]/255, e0[2]/255];
+    FX.cCore = [ec[0]/255, ec[1]/255, ec[2]/255];
+    FX.cEnemy = [en[0]/255, en[1]/255 * 0.72 + 0.1, en[2]/255 * 0.72 + 0.08];
+  }
+  return true;
+}
+
 /* 程序化环境球（equirect Canvas → PMREM），给 MeshStandardMaterial 金属反射用；每个画风一套色温 */
 function buildArtEnv(renderer){
   try{

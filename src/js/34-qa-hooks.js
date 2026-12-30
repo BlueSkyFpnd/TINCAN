@@ -158,3 +158,14 @@ function clickTitle(p){
   if(B.hist && inRect(p, B.hist)){ SFX.ui(); v46Panel = 'hist'; return; }        // v46：战绩面板
 }
 
+/* v47.2 无障碍：色弱配色 / 减少闪屏 只读查询（测试/调试用；不写任何状态） */
+window.__v46.cbInfo = function(){
+  const glOn = !!(typeof RENDER_GL !== 'undefined' && RENDER_GL && typeof GL !== 'undefined' && GL);
+  let glBeCol = null, glFxEnemy = null;
+  try{ if(glOn && GL.be && GL.be.material && GL.be.material.color){ const c = GL.be.material.color; glBeCol = [c.r, c.g, c.b]; } }catch(e){}
+  try{ if(glOn && GL.fx && GL.fx.cEnemy) glFxEnemy = Array.prototype.slice.call(GL.fx.cEnemy); }catch(e){}
+  return { cb: OPT.cb, reduceFlash: !!OPT.reduceFlash, art: ART_KEY,
+    enemyAlert: ART.tok.enemyAlert, enemyCore: ART.tok.enemyCore, alertHot: ART.tok.alertHot || '#FFFFFF',
+    pal: { rg: CB_PAL.rg.enemyAlert, by: CB_PAL.by.enemyAlert },
+    gl: glOn, glBeCol: glBeCol, glFxEnemy: glFxEnemy };
+};

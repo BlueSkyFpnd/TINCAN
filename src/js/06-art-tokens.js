@@ -221,6 +221,49 @@ const ART_KEY = (function(){
 })();
 const ART = ART_DEFS[ART_KEY];
 
+/* ---------- v47.2 无障碍：色弱配色（红绿色弱 rg / 蓝黄色弱 by） ----------
+   只覆盖「敌方/预警」专色 enemyAlert；玩家琥珀、地图、UI 不动（enemyCore/alertHot 保持原值）。
+   色板依据（Machado 2009 严重度 1.0 模拟，线性 sRGB，Lab CIE76 ΔE，见 tests-access/cvd-sim.mjs）：
+     rg 品红 #FF4DA6：与玩家琥珀 ΔE protan 84–98 / deutan 61–72（原警示红仅 47–57 / 28–30）；
+     by 玫瑰红 #FF2E63：tritan 下与玩家琥珀 ΔE 47–58、暖橙主题强调色 23–32、水面 111–115、白芯 85–94。
+   cb='off' 时所有派生函数返回原硬编码串，画面/数值逐字节不变。 */
+const CB_PAL = {
+  rg: { enemyAlert:'#FF4DA6' },
+  by: { enemyAlert:'#FF2E63' }
+};
+const _cbBaseTok = {};
+function cbIsOn(){ return OPT.cb === 'rg' || OPT.cb === 'by'; }
+function applyCbMode(){
+  const mode = cbIsOn() ? OPT.cb : 'off';
+  const tok = ART.tok;
+  if(_cbBaseTok.enemyAlert === undefined) _cbBaseTok.enemyAlert = tok.enemyAlert;
+  const pal = mode === 'off' ? null : CB_PAL[mode];
+  tok.enemyAlert = (pal && pal.enemyAlert) || _cbBaseTok.enemyAlert;
+  // GL 侧缓存色（敌弹材质 / 火焰池）随 token 刷新；GL 未初始化或被禁用时安全跳过（初始化时直接读取新 token）
+  try{ if(typeof glApplyAlertColors === 'function') glApplyAlertColors(); }catch(e){}
+  return mode;
+}
+/* 预警 15% 填充：off 返回原串 'rgba(255,74,94,0.15)'，cb 开时按 enemyAlert 派生 */
+function cbAlertFill(a){
+  if(!cbIsOn()) return 'rgba(255,74,94,' + a + ')';
+  const c = hexRgb(ART.tok.enemyAlert);
+  return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+}
+/* 预警加色辉光/外环 RGB 三元组：off 返回原字面量，cb 开时按 enemyAlert 向白混入（hot 更亮） */
+function cbAlertGlowRGB(hot){
+  if(!cbIsOn()) return hot ? '255,190,120' : '255,180,210';
+  const c = hexRgb(ART.tok.enemyAlert), k = hot ? 0.62 : 0.50;
+  return Math.round(c[0] + (255 - c[0]) * k) + ',' + Math.round(c[1] + (255 - c[1]) * k) + ',' + Math.round(c[2] + (255 - c[2]) * k);
+}
+/* 2D 敌弹（拖尾/弹体）：off 返回原字面量，cb 开时按 enemyAlert 派生（拖尾=原色，弹体=向白混 42%） */
+function cbEnemyShot(part, a){
+  if(!cbIsOn()) return part === 'trail' ? ('rgba(255,120,140,' + a + ')') : '#ffc0cc';
+  const c = hexRgb(ART.tok.enemyAlert);
+  if(part === 'trail') return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  return 'rgb(' + Math.round(c[0] + (255 - c[0]) * 0.42) + ',' + Math.round(c[1] + (255 - c[1]) * 0.42) + ',' + Math.round(c[2] + (255 - c[2]) * 0.42) + ')';
+}
+applyCbMode();
+
 /* ?seed=N：mulberry32 固定「游戏随机流」grnd()（仅调试/截图样张用，保证同 URL 可复现）。
    注意：不覆盖 Math.random —— three.js 的 generateUUID 等内部也调用 Math.random，若与游戏共用一个流，
    任何新增 THREE 对象都会推移序列、改变地图/敌位（P0 修复时定位到的样张不确定根因）。 */
@@ -436,4 +479,3 @@ function genMap(){
   for(const [cx,cy] of [[2,2],[GW-5,2],[2,GH-5],[GW-5,GH-5]])
     for(let y=cy;y<cy+2;y++) for(let x=cx;x<cx+2;x++) setTile(x,y,0);
 }
-

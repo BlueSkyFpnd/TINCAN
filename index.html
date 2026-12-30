@@ -438,6 +438,13 @@ function setLanguage(lang){
 }
 syncDocLang();
 
+/* v47.2 无障碍：色弱配色 / 减少闪屏 文案（独立块，便于并行线合并） */
+Object.assign(EN, {
+  "色弱配色": "Color-blind Palette",
+  "减少闪屏": "Reduce Flashing",
+  "红绿色弱": "Red-green",
+  "蓝黄色弱": "Blue-yellow"
+});
 /* ---------- 3D 视图参数 ----------
    正交俯视 + 倾角 TILT：世界 (x,y) 在屏幕上纵向压缩 cos，高度 z 沿屏幕纵向
    偏移 -z*sin。所有绘制仍然发生在「压扁后的 2D 空间」，高度等价于向上平移
@@ -714,7 +721,7 @@ const OPT = (function(){
   const o = { vol:0.32, music:0.55, shake:0.5, crt:true, sticks:true, assist:false, diff:1,
               load:{hull:0, turret:0, ammo:0, armor:0, track:0, gadget:0, engine:0, decal:0},
               col:{hull:0, turret:2, track:0, gadget:2}, ui:1.0, zoom:1.4, warm:0.65, themeAmt:1.0, tilt:33, yaw:0,
-              tutorialDone:false, tutorial:null, perf:1 };
+              tutorialDone:false, tutorial:null, perf:1, cb:'off', reduceFlash:false };
   try{
     const raw = load('tincan.opt');
     if(raw){
@@ -743,6 +750,9 @@ const OPT = (function(){
       o.perf = Math.max(0, Math.min(2, Math.round(o.perf)));
     }
   }catch(e){}
+  // v47.2 无障碍：色弱配色只接受 off/rg/by，其余回落 off；减少闪屏强制布尔（旧档缺省=关）
+  if(o.cb !== 'rg' && o.cb !== 'by') o.cb = 'off';
+  o.reduceFlash = !!o.reduceFlash;
   if(!o.tutorial || typeof o.tutorial !== 'object') o.tutorial = tutNormalize(null, o.tutorialDone);
   o.tutorialDone = !!o.tutorial.done;
   return o;
@@ -1397,7 +1407,7 @@ function v47BDrawLanes(map, x, y, a, startOff, len, offs, progress, lwk, u){
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.55 + 0.35 * progress; ctx.lineWidth = 2.6 * lwk;
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
     ctx.lineWidth = 1.8 * lwk; ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
@@ -1414,11 +1424,11 @@ function v47BDrawLaneChannel(map, x, y, a, len, halfW, progress, lwk, u){
   ];
   ctx.save();
   ctx.beginPath(); ctx.moveTo(c[0].x, c[0].y); ctx.lineTo(c[1].x, c[1].y); ctx.lineTo(c[2].x, c[2].y); ctx.lineTo(c[3].x, c[3].y); ctx.closePath();
-  ctx.fillStyle = 'rgba(255,74,94,0.15)'; ctx.fill();
+  ctx.fillStyle = cbAlertFill(0.15); ctx.fill();
   ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.60 + 0.35 * progress; ctx.lineWidth = 2.6 * lwk; ctx.stroke();
   const p0 = map(x, y, 0), p1 = map(x + ca * len, y + sa * len, 0);
   ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = 1.8 * lwk;
-  ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+  ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
   ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
   ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   ctx.restore();
@@ -1435,7 +1445,7 @@ function v47BDrawArms(map, x, y, theta, len, k, lwk, u, flash){
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.55 + 0.35 * k; ctx.lineWidth = 2.8 * lwk;
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = 0.86 + 0.14 * Math.abs(Math.sin(S.t * 26));
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.86 + 0.14 * Math.abs(Math.sin(S.t * 26)));
     ctx.lineWidth = (1.9 + 1.8 * (flash || 0)) * lwk; ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
@@ -1455,7 +1465,7 @@ function v47BDrawBossTelegraph(e, map, s, lwk, u){
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = (hot ? 3.0 : 2.5) * lwk; ctx.stroke();
     ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2 * lwk, (hot ? 3.0 : 2.5) * lwk * 0.62); ctx.stroke();
     ctx.globalCompositeOperation = 'lighter';
-    const c2 = hot ? '255,190,120' : '255,180,210';
+    const c2 = cbAlertGlowRGB(hot);
     ctx.strokeStyle = 'rgba(' + c2 + ',' + (0.22 + 0.35 * k).toFixed(3) + ')';
     ctx.lineWidth = 1.4 * lwk;
     const ringMode = hot && (B.id === 'sand' ? e.atkIdx === 0 : e.bossAtk === 1);
@@ -1505,7 +1515,7 @@ function v47BDrawZones(map, s, lwk){
     const o = map(z.x, z.y, 0);
     const rx = z.r * s, ry = z.r * s * COS_T;
     ctx.save();
-    ctx.fillStyle = 'rgba(255,74,94,0.15)';
+    ctx.fillStyle = cbAlertFill(0.15);
     ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.fill();
     if(z.kind === 'rubble'){
       ctx.fillStyle = 'rgba(201,138,90,0.16)';
@@ -1556,7 +1566,6 @@ window.__v47.zones = function(){
 };
 window.__v47.bossConfig = function(){ return { enabled: Object.assign({}, BOSS_ENABLED), byTheme: BOSS_BY_THEME.map(function(B){ return B.id; }), cap: BOSS_BULLET_CAP.slice() }; };
 let paused = false, settingsFromMenu = false;
-
 /* ---------- 音频（全合成，带混响总线） ---------- */
 let AC=null, master=null, comp=null, wet=null, engine=null, NB=null;
 
@@ -2094,6 +2103,49 @@ const ART_KEY = (function(){
 })();
 const ART = ART_DEFS[ART_KEY];
 
+/* ---------- v47.2 无障碍：色弱配色（红绿色弱 rg / 蓝黄色弱 by） ----------
+   只覆盖「敌方/预警」专色 enemyAlert；玩家琥珀、地图、UI 不动（enemyCore/alertHot 保持原值）。
+   色板依据（Machado 2009 严重度 1.0 模拟，线性 sRGB，Lab CIE76 ΔE，见 tests-access/cvd-sim.mjs）：
+     rg 品红 #FF4DA6：与玩家琥珀 ΔE protan 84–98 / deutan 61–72（原警示红仅 47–57 / 28–30）；
+     by 玫瑰红 #FF2E63：tritan 下与玩家琥珀 ΔE 47–58、暖橙主题强调色 23–32、水面 111–115、白芯 85–94。
+   cb='off' 时所有派生函数返回原硬编码串，画面/数值逐字节不变。 */
+const CB_PAL = {
+  rg: { enemyAlert:'#FF4DA6' },
+  by: { enemyAlert:'#FF2E63' }
+};
+const _cbBaseTok = {};
+function cbIsOn(){ return OPT.cb === 'rg' || OPT.cb === 'by'; }
+function applyCbMode(){
+  const mode = cbIsOn() ? OPT.cb : 'off';
+  const tok = ART.tok;
+  if(_cbBaseTok.enemyAlert === undefined) _cbBaseTok.enemyAlert = tok.enemyAlert;
+  const pal = mode === 'off' ? null : CB_PAL[mode];
+  tok.enemyAlert = (pal && pal.enemyAlert) || _cbBaseTok.enemyAlert;
+  // GL 侧缓存色（敌弹材质 / 火焰池）随 token 刷新；GL 未初始化或被禁用时安全跳过（初始化时直接读取新 token）
+  try{ if(typeof glApplyAlertColors === 'function') glApplyAlertColors(); }catch(e){}
+  return mode;
+}
+/* 预警 15% 填充：off 返回原串 'rgba(255,74,94,0.15)'，cb 开时按 enemyAlert 派生 */
+function cbAlertFill(a){
+  if(!cbIsOn()) return 'rgba(255,74,94,' + a + ')';
+  const c = hexRgb(ART.tok.enemyAlert);
+  return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+}
+/* 预警加色辉光/外环 RGB 三元组：off 返回原字面量，cb 开时按 enemyAlert 向白混入（hot 更亮） */
+function cbAlertGlowRGB(hot){
+  if(!cbIsOn()) return hot ? '255,190,120' : '255,180,210';
+  const c = hexRgb(ART.tok.enemyAlert), k = hot ? 0.62 : 0.50;
+  return Math.round(c[0] + (255 - c[0]) * k) + ',' + Math.round(c[1] + (255 - c[1]) * k) + ',' + Math.round(c[2] + (255 - c[2]) * k);
+}
+/* 2D 敌弹（拖尾/弹体）：off 返回原字面量，cb 开时按 enemyAlert 派生（拖尾=原色，弹体=向白混 42%） */
+function cbEnemyShot(part, a){
+  if(!cbIsOn()) return part === 'trail' ? ('rgba(255,120,140,' + a + ')') : '#ffc0cc';
+  const c = hexRgb(ART.tok.enemyAlert);
+  if(part === 'trail') return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  return 'rgb(' + Math.round(c[0] + (255 - c[0]) * 0.42) + ',' + Math.round(c[1] + (255 - c[1]) * 0.42) + ',' + Math.round(c[2] + (255 - c[2]) * 0.42) + ')';
+}
+applyCbMode();
+
 /* ?seed=N：mulberry32 固定「游戏随机流」grnd()（仅调试/截图样张用，保证同 URL 可复现）。
    注意：不覆盖 Math.random —— three.js 的 generateUUID 等内部也调用 Math.random，若与游戏共用一个流，
    任何新增 THREE 对象都会推移序列、改变地图/敌位（P0 修复时定位到的样张不确定根因）。 */
@@ -2309,7 +2361,6 @@ function genMap(){
   for(const [cx,cy] of [[2,2],[GW-5,2],[2,GH-5],[GW-5,GH-5]])
     for(let y=cy;y<cy+2;y++) for(let x=cx;x<cx+2;x++) setTile(x,y,0);
 }
-
 /* ---------- 特效状态 ---------- */
 let hitstop=0, shakeMag=0, sx=0, sy=0, flashA=0;
 const LIGHT_TINT = ['255,176,96','143,208,255','255,246,220'];
@@ -5485,7 +5536,7 @@ function drawEnemyTelegraphs(){
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF';
       ctx.lineWidth = lwS; ctx.lineCap = 'butt'; ctx.setLineDash([16 * 0.55, 4 * 0.55]);
-      ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
@@ -5496,7 +5547,7 @@ function drawEnemyTelegraphs(){
       const rr = (e.size||1) * ((hot ? 34 : 30) + 26*k);
       const radial = hot && e.bossAtk === 1;
       const c1 = hot ? '255,115,90' : '255,150,190';
-      const c2 = hot ? '255,190,120' : '255,180,210';
+      const c2 = cbAlertGlowRGB(hot);
       ctx.save();
       // P1-9：BOSS 蓄力环三层同 GL 叠加层口径（暗描边 + enemyAlert + alertHot 亮芯）
       const lwb = (hot ? 3.0 : 2.5) / ZS;
@@ -5571,7 +5622,7 @@ function drawPlayer3(){
   // 护盾纹闪（R3A）：无敌相位在车体内部叠柔边加色青白护盾纹（radial sheen，落在车体 bbox 内）+ 外缘青白细环；
   // 只做加色提亮、不降 alpha；闪烁 26Hz 相位但 sheen 主体维持低幅常亮，保证受击/无敌相位亮度稳定可读。
   if(P.inv > 0){
-    const k1 = 0.5 + 0.5*Math.sin(S.t*26);
+    const k1 = OPT.reduceFlash ? 0.5 : (0.5 + 0.5*Math.sin(S.t*26));
     // R3A 自适应（只读渲染侧状态，不改玩法）：受击时附近爆炸烟/火环/闪光或点光越强，车体加色护盾纹略增强以抵消遮蔽；受击白闪 P.flash 本身已抬亮时降低 sheen 防过冲。
     let hot = 0, plEVal = 0, hSm = 0, hFl = 0, hRg = 0, hLt = 0;
     try{
@@ -5653,10 +5704,10 @@ function drawBullets3(){
     const sp = Math.hypot(b.vx,b.vy) || 1;
     const tl = b.friendly ? 16 : 12;
     const tx = b.x - b.vx/sp*tl, ty = b.y - b.vy/sp*tl;
-    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.44)' : 'rgba(255,120,140,0.44)';
+    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.44)' : cbEnemyShot('trail', 0.44);
     ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.moveTo(tx + oX, ty + oY); ctx.lineTo(b.x + oX, b.y + oY); ctx.stroke();
-    ctx.fillStyle = b.friendly ? '#fff6d0' : '#ffc0cc';
+    ctx.fillStyle = b.friendly ? '#fff6d0' : cbEnemyShot('body');
     ctx.fillRect(b.x + oX - 3, b.y + oY - 3, 6, 6);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(b.x + oX - 1, b.y + oY - 1, 2, 2);
@@ -5700,7 +5751,6 @@ function drawTiles(layer){
     }
   }
 }
-
 /* ---------- 绘制：坦克 ---------- */
 function drawTank(o){
   if(o.look) return drawTankLook(o);
@@ -6257,9 +6307,9 @@ function drawBullets(){
     const sp=Math.hypot(b.vx,b.vy)||1;
     const tl = b.friendly?16:12;
     const tx=b.x-b.vx/sp*tl, ty=b.y-b.vy/sp*tl;
-    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.42)' : 'rgba(255,120,140,0.42)';
+    ctx.strokeStyle = b.friendly ? 'rgba(255,214,130,0.42)' : cbEnemyShot('trail', 0.42);
     ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(b.x,b.y); ctx.stroke();
-    ctx.fillStyle = b.friendly ? '#fff6d0' : '#ffc0cc';
+    ctx.fillStyle = b.friendly ? '#fff6d0' : cbEnemyShot('body');
     ctx.fillRect(b.x-3, b.y-3, 6, 6);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(b.x-1, b.y-1, 2, 2);
@@ -6348,7 +6398,6 @@ function drawParticles(){
   ctx.globalAlpha=1;
   try{ if(R3A_STATE){ R3A_STATE.fadeSmN = fSmN; R3A_STATE.fadeSmMin = +fSmMin.toFixed(3); R3A_STATE.fadeRgN = fRgN; R3A_STATE.fadeRgMin = +fRgMin.toFixed(3); } }catch(e){}
 }
-
 /* ---------- 文本 ---------- */
 function txt(s,x,y,size,col,align,bold){
   s = tr(s);
@@ -8632,6 +8681,17 @@ function clickTitle(p){
   if(B.hist && inRect(p, B.hist)){ SFX.ui(); v46Panel = 'hist'; return; }        // v46：战绩面板
 }
 
+/* v47.2 无障碍：色弱配色 / 减少闪屏 只读查询（测试/调试用；不写任何状态） */
+window.__v46.cbInfo = function(){
+  const glOn = !!(typeof RENDER_GL !== 'undefined' && RENDER_GL && typeof GL !== 'undefined' && GL);
+  let glBeCol = null, glFxEnemy = null;
+  try{ if(glOn && GL.be && GL.be.material && GL.be.material.color){ const c = GL.be.material.color; glBeCol = [c.r, c.g, c.b]; } }catch(e){}
+  try{ if(glOn && GL.fx && GL.fx.cEnemy) glFxEnemy = Array.prototype.slice.call(GL.fx.cEnemy); }catch(e){}
+  return { cb: OPT.cb, reduceFlash: !!OPT.reduceFlash, art: ART_KEY,
+    enemyAlert: ART.tok.enemyAlert, enemyCore: ART.tok.enemyCore, alertHot: ART.tok.alertHot || '#FFFFFF',
+    pal: { rg: CB_PAL.rg.enemyAlert, by: CB_PAL.by.enemyAlert },
+    gl: glOn, glBeCol: glBeCol, glFxEnemy: glFxEnemy };
+};
 /* ---------- 结束 ---------- */
 function overBtn(i){
   const w = Math.min(340, W-120), h = Math.round(H*0.107);
@@ -8704,6 +8764,8 @@ const ROWDEF = [
   { id:'crt',    label:'扫描线滤镜', kind:'toggle' },
   { id:'sticks', label:'显示摇杆', kind:'toggle' },
   { id:'assist', label:'瞄准辅助', kind:'toggle' },
+  { id:'cb',     label:'色弱配色', kind:'cycle' },
+  { id:'reduceFlash', label:'减少闪屏', kind:'toggle' },
   { id:'ui',     label:'界面大小', kind:'slider', step:0.1 },
   { id:'zoom',   label:'镜头缩放', kind:'slider', step:0.1 },
   { id:'warm',   label:'色调（冷↔暖）', kind:'slider', step:0.1 },
@@ -8719,7 +8781,7 @@ const ROWDEF = [
 function pauseLayout(){
   const compact = H < 560;                 // 小横屏/小窗：压缩头部间距，让 16 行设置完整落在面板内
   const pw = Math.min(600, W-70);
-  const ph = Math.min(520, H - (compact ? 16 : 40));
+  const ph = Math.min(600, H - (compact ? 16 : 40));   // v47.2：面板上限 520→600，为新增的色弱配色/减少闪屏两行留出行高（18 行）
   const px = (W-pw)/2, py = (H-ph)/2;
   const inner = pw - 56;
   const bh = Math.min(48, Math.round(ph*(compact ? 0.075 : 0.095)));
@@ -8762,7 +8824,7 @@ function pauseLayout(){
 
   const sy0 = (showJump ? (jumpY + jumpH) : (by + bh)) + (compact ? 6 : 10);   // 每日局隐藏跳转行后设置行上移
   const bottomPad = compact ? 10 : 20;
-  const rh = Math.max(compact ? 16 : 21, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内
+  const rh = Math.max(compact ? 16 : 18, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内；v47.2：18 行（+色弱配色/+减少闪屏），最小行高 21→18
   const rows = ROWDEF.map((d,i)=>({ def:d, id:d.id, label:d.label, x:px+28, y: sy0+i*rh, w: inner, h: rh }));
   return {px,py,pw,ph,acts,rows,rh,jump:jump,compact,showJump:showJump,titleY:py + (compact ? 26 : Math.round(ph*0.10))};
 }
@@ -8790,6 +8852,8 @@ function optVal(id){
   if(id==='crt') return OPT.crt;
   if(id==='sticks') return OPT.sticks;
   if(id==='assist') return OPT.assist;
+  if(id==='cb') return OPT.cb;
+  if(id==='reduceFlash') return !!OPT.reduceFlash;
   if(id==='lang') return LANG;
   return DIFF[OPT.diff].n;
 }
@@ -8806,6 +8870,8 @@ function optSet(id, d){
   else if(id==='crt'){ OPT.crt = !OPT.crt; rebuildFilters(); }
   else if(id==='sticks'){ OPT.sticks = !OPT.sticks; }
   else if(id==='assist'){ OPT.assist = !OPT.assist; }
+  else if(id==='cb'){ OPT.cb = OPT.cb === 'rg' ? 'by' : OPT.cb === 'by' ? 'off' : 'rg'; if(typeof applyCbMode === 'function') applyCbMode(); }
+  else if(id==='reduceFlash'){ OPT.reduceFlash = !OPT.reduceFlash; }
   else if(id==='perf'){ OPT.perf = ((OPT.perf | 0) + 1) % 3; }
   else if(id==='gl'){
     if(RENDER_GL) disableGL();
@@ -8922,9 +8988,9 @@ function drawPause(){
         : (r.id==='tilt') ? (Math.round((OPT.tilt===undefined?33:OPT.tilt))+'°')
         : r.id==='themeAmt' ? (Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt))*100)+'%') : (Math.round(val*100)+'%'), v.minus.x-14, r.y+r.h/2+6, 15, 'rgba(160,150,195,0.8)', 'right');
     } else if(r.def.kind==='cycle'){
-      cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
+      cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : r.id==='cb' ? tr(OPT.cb === 'rg' ? '红绿色弱' : OPT.cb === 'by' ? '蓝黄色弱' : '关') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
     } else {
-      const on = (r.id==='crt') ? OPT.crt : (r.id==='sticks') ? OPT.sticks : (r.id==='gl') ? RENDER_GL : OPT.assist;
+      const on = (r.id==='crt') ? OPT.crt : (r.id==='sticks') ? OPT.sticks : (r.id==='gl') ? RENDER_GL : (r.id==='reduceFlash') ? !!OPT.reduceFlash : OPT.assist;
       const pw2 = 62, ph2 = Math.min(28, r.h-10);
       const bx = r.x+r.w-pw2-18, by2 = r.y+(r.h-ph2)/2;
       uiPanel(bx, by2, pw2, ph2, { fill: on ? (ART.tok.primary || '#F0A950') : 'rgba(16,20,24,0.85)', border: on ? (ART.tok.primaryHi || '#FFDFA8') : (ART.tok.border || '#3A4A52'), stripe: 0 });
@@ -8934,7 +9000,6 @@ function drawPause(){
     }
   }
 }
-
 /* ---------- 新手引导 ---------- */
 const TUT_STEPS = [
   { t:'移动 · 瞄准 · 开火', en:'MOVE · AIM · FIRE', rows:[
@@ -9304,6 +9369,25 @@ function enableGL(){
 function disableGL(){
   RENDER_GL = false;
   if(GL) GL.canvas.style.display = 'none';
+}
+
+/* v47.2 无障碍：色弱配色切换时刷新 GL 侧按 token 缓存的敌方/预警色（敌弹材质 GL.be、火焰池 FX.cEnemy/FX.cCore/FX.cEnergy）。
+   不重建 GL、不重编译材质：直接改 THREE.Color / 池颜色数组，下一帧生效；GL 未初始化时静默跳过。 */
+function glApplyAlertColors(){
+  if(typeof GL === 'undefined' || !GL || typeof THREE === 'undefined') return false;
+  const ec = hexRgb(ART.tok.energyCore), ac = hexRgb(ART.tok.enemyCore), ar = hexRgb(ART.tok.enemyAlert);
+  if(GL.bf && GL.bf.material && GL.bf.material.color)
+    GL.bf.material.color.setRGB(ec[0]/255 * 1.0, (ec[0]*0.72 + ac[1]*0.28)/255 * 1.0, ec[2]/255 * 0.92);
+  if(GL.be && GL.be.material && GL.be.material.color)
+    GL.be.material.color.setRGB(Math.min(1, ar[0]/255 * 1.0 + 0.12), ar[1]/255 * 0.78, ar[2]/255 * 0.80);
+  const FX = GL.fx;
+  if(FX){
+    const e0 = hexRgb(ART.tok.energy), en = ar;
+    FX.cEnergy = [e0[0]/255, e0[1]/255, e0[2]/255];
+    FX.cCore = [ec[0]/255, ec[1]/255, ec[2]/255];
+    FX.cEnemy = [en[0]/255, en[1]/255 * 0.72 + 0.1, en[2]/255 * 0.72 + 0.08];
+  }
+  return true;
 }
 
 /* 程序化环境球（equirect Canvas → PMREM），给 MeshStandardMaterial 金属反射用；每个画风一套色温 */
@@ -14628,9 +14712,9 @@ function drawGLOverlay2D(){
       const rx = rr * Z, ry = rr * Z * COS_T;
       const lwm = Math.max(4.2, 1.9 * Z);
       ctx.save();
-      ctx.fillStyle = 'rgba(255,74,94,0.15)';
+      ctx.fillStyle = cbAlertFill(0.15);
       ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rx, ry, 0, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 0.86 + 0.14 * Math.abs(Math.sin(S.t * 22));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.93 : (0.86 + 0.14 * Math.abs(Math.sin(S.t * 22)));
       ctx.strokeStyle = 'rgba(5,7,9,0.92)'; ctx.lineWidth = lwm + 3.6;
       ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwm;
@@ -14695,7 +14779,7 @@ function drawGLOverlay2D(){
       // 白热亮芯虚线（占空比 80%，保证虚线间隔不削弱辨认）
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF';
       ctx.lineWidth = lwS; ctx.setLineDash([16 * Z * 0.55, 4 * Z * 0.55]); ctx.lineCap = 'butt';
-      ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.95 : (0.88 + 0.12 * Math.abs(Math.sin(S.t * 26)));
       ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
       ctx.restore();
     } else if(e.type === 'boss'){
@@ -14719,7 +14803,6 @@ function drawGLOverlay2D(){
   v47BDrawZones(v47BMapGL, ZS, 1);   // v47 地面区（喷口/落石）叠加预警
   ctx.restore();
 }
-
 
 /* ---------- 主绘制 ---------- */
 function draw(){
@@ -14790,9 +14873,9 @@ function draw(){
       // P1-9：2D 回退预警环与 GL 叠加层同口径（填充 15% + 暗描边 + 警示色环 + 亮芯，闪烁下限 0.86）
       const lwm = Math.max(4.2, 1.9 * ZS) / ZS;
       ctx.save();
-      ctx.fillStyle = 'rgba(255,74,94,0.15)';
+      ctx.fillStyle = cbAlertFill(0.15);
       ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr*COS_T, 0, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 0.86 + 0.14 * Math.abs(Math.sin(S.t*22));
+      ctx.globalAlpha = OPT.reduceFlash ? 0.93 : (0.86 + 0.14 * Math.abs(Math.sin(S.t*22)));
       ctx.strokeStyle = 'rgba(5,7,9,0.92)'; ctx.lineWidth = lwm + 3.6 / ZS; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwm; ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2, lwm * 0.62 * ZS) / ZS; ctx.stroke();
@@ -14924,7 +15007,6 @@ function drawAtmosphere(){
   }
   ctx.restore();
 }
-
 /* ---------- 主题环境天气（解析式粒子，无状态、无更新数组） ---------- */
 function hash01(i, k){
   const x = Math.sin(i * 127.1 + k * 311.7 + 17.13) * 43758.5453;
@@ -15109,7 +15191,7 @@ function drawAmbientEvents(){
       const fl = Math.max(pulse1, pulse2);
       if(fl > 0.01){
         ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = 'rgba(130,220,190,' + (0.10*fl).toFixed(3) + ')'; ctx.fillRect(0, 0, w, h);
+        if(!OPT.reduceFlash){ ctx.fillStyle = 'rgba(130,220,190,' + (0.10*fl).toFixed(3) + ')'; ctx.fillRect(0, 0, w, h); }   // v47.2：减少闪屏时去掉全屏雷光洗屏（保留就地闪电折线）
         const ex = w*(0.15 + 0.7*hash01(ci,61)), ey = h*(0.25 + 0.55*hash01(ci,62));
         let x = w*(0.35 + 0.3*hash01(ci,63)), y = -10;
         ctx.strokeStyle = 'rgba(210,255,235,' + (0.55*fl).toFixed(3) + ')';
@@ -15165,7 +15247,7 @@ function drawAmbientEvents(){
 }
 
 function overlay(){
-  if(flashA>0){
+  if(flashA>0 && !OPT.reduceFlash){   // v47.2：减少闪屏时全屏白闪不绘制（flashA 状态/衰减逻辑不变）
     ctx.globalCompositeOperation='lighter';
     ctx.fillStyle='rgba(255,220,190,'+clamp(flashA,0,1)*0.55+')';
     ctx.fillRect(0,0,W,H);
@@ -15183,7 +15265,6 @@ function drawScreenFx(){
     ctx.restore();
   }
 }
-
 /* ---------- 循环 ---------- */
 let last=0;
 function frame(t){
