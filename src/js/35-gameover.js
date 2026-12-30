@@ -7,6 +7,7 @@ function drawOver(){
   const T = ART.tok;
   ctx.fillStyle='rgba(10,13,16,0.86)'; ctx.fillRect(0,0,W,H);
   if(S.isDaily){
+    if(S.dailyReplay && typeof v48DrawOverReplay === 'function'){ v48DrawOverReplay(); return; }   // v48：回放结算（复用 v46OverDailyLayout 几何）
     // v46.1：每日结算 —— 三按钮（重开今日挑战 / 复制成绩 / 返回标题）+ 今日最佳 + 近 7 日最佳
     const L = v46OverDailyLayout();
     const db = v46DailyLoad();
@@ -15,9 +16,9 @@ function drawOver(){
     ctx.save(); ctx.strokeStyle='rgba(58,74,82,0.9)'; ctx.lineWidth=1; ctx.setLineDash([8,6]);
     ctx.beginPath(); ctx.moveTo(W/2-140, L.divY); ctx.lineTo(W/2+140, L.divY); ctx.stroke();
     ctx.setLineDash([]); ctx.restore();
-    cnFit(tr(V46_TXT.overDailyTag) + '  ·  ' + v46Fmt(V46_TXT.overDailyBest, db.best) + '  ·  ' + v46Fmt(V46_TXT.overDailyWeek, v46DailyWeekBest(db)), W/2, L.tagY, 18, T.accent || '#74CFC6', 'center', W-60, 'bold');
+    cnFit(tr(V46_TXT.overDailyTag) + '  ·  ' + v46Fmt(V46_TXT.overDailyBest, db.best) + '  ·  ' + v46Fmt(V46_TXT.overDailyWeek, v46DailyWeekBest(db)) + (typeof v48OverTagExtra === 'function' ? v48OverTagExtra() : ''), W/2, L.tagY, 18, T.accent || '#74CFC6', 'center', W-60, 'bold');
     if(S._newBest){
-      cnFit(V46_TXT.overDailyNew, W/2, L.newY, 15, T.accent || '#74CFC6', 'center', W-80, 'bold');
+      cnFit(tr(V46_TXT.overDailyNew) + (typeof v48OverNewExtra === 'function' ? v48OverNewExtra() : ''), W/2, L.newY, 15, T.accent || '#74CFC6', 'center', W-80, 'bold');
       ctx.fillStyle = T.accent || '#74CFC6'; ctx.fillRect(W/2 - 26, L.newY + 4, 52, 1);
     }
     uiBtn(L.reset, V46_TXT.overDailyBtn1, { main: true,  fs: Math.min(24, Math.round(L.reset.h * 0.42)) });
@@ -52,4 +53,3 @@ function drawOver(){
   }
   cn('继续会保留已获得的升级', W/2, Math.round(H*0.90), 16, 'rgba(167,178,184,0.72)', 'center');
 }
-

@@ -471,10 +471,11 @@ function v47DrawHeatBadge(){
 
 /* ---------- 成就面板 tab：成就 / 军械库 ---------- */
 function v47PanelTabRects(L){
-  const w = Math.min(120, (L.pw - 52) / 2), h = 24, y = L.py + 42;
+  const w = Math.min(96, (L.pw - 52 - 16) / 3), h = 24, y = L.py + 42;
   return [
     { key:'ach',    label: V46_TXT.ach,    x: L.px + 20, y: y, w: w, h: h },
-    { key:'armory', label: V47_TXT.armory, x: L.px + 20 + w + 8, y: y, w: w, h: h }
+    { key:'armory', label: V47_TXT.armory, x: L.px + 20 + w + 8, y: y, w: w, h: h },
+    { key:'daily',  label: V48D_TXT.dailyTab, x: L.px + 20 + (w + 8) * 2, y: y, w: w, h: h }   // v48：每日（第三 tab）
   ];
 }
 function v47DrawPanelTabs(L, active){
@@ -554,4 +555,3 @@ function v47ClickArmory(p){
   }
   return false;
 }
-

@@ -54,15 +54,15 @@ function reset(){
 }
 /* 从指定波次开局：按波次补发起步升级，避免高波次裸奔
    v46：第二个参数 daily=true 表示每日挑战（固定第 1 波 / 普通难度 / 日期种子） */
-function startGame(wave, daily){
+function startGame(wave, daily, opts){
   paused=false; settingsFromMenu=false;
   S._newBest = false;   // P1b-5 UI：新纪录标记（只在结算页显示一次）
   goFullscreen();
   if(daily){
     if(!S.isDaily) S._dailyPrevDiff = OPT.diff|0;     // 记住玩家原难度，离开每日时恢复
     S.isDaily = true;
-    S.dailyDate = v46DateStr();
-    S.dailySeed = v46DateSeed();
+    S.dailyDate = (opts && typeof opts.date === 'string' && /^\d{8}$/.test(opts.date)) ? opts.date : v46DateStr();   // v48：第 3 参可指定日期（回放）
+    S.dailySeed = (parseInt(S.dailyDate, 10) || 0) >>> 0;
     OPT.diff = 1;                                     // 每日挑战固定「普通」难度
     grndSeed(S.dailySeed);                            // 固定当日种子，接管游戏随机流
     wave = 1;
@@ -73,6 +73,10 @@ function startGame(wave, daily){
   // v47：本局 Heat 快照（每日/演示/未解锁恒 0）。必须在 reset() 之前赋值：baseStats 要读 livesPenalty
   S.heat = (daily || demo || !ASC.unlocked) ? 0 : clamp(ASC.sel|0, 0, V47_HEATMAX);
   reset();
+  // v48 每日 2.0：模式身份 + 回放标记 + 每日词缀（普通局 S.mods=[] / kind='normal' 零副作用）
+  S.kind = S.isDaily ? 'daily' : 'normal';
+  S.dailyReplay = S.isDaily ? (S.dailyDate !== v46DateStr()) : false;
+  S.mods = S.isDaily ? [v48DailyAffix(S.dailyDate)] : [];
   // v47 波间事件：本局事件种子（每日=当日种；?seed=N=N；否则开局取一次随机。不消耗 grnd）
   S.runSeed = S.isDaily ? (S.dailySeed >>> 0) : (URLSeed != null ? (URLSeed >>> 0) : (((Date.now() ^ Math.floor(Math.random()*0xFFFFFFFF)) >>> 0) || 1));
   S._runId = v46Session + '-' + (++v46RunSeq); S._runRecorded = false; S._usedRevive = false; S.runCards = 0;   // v46：单局唯一 id（跨刷新不碰撞）
@@ -92,6 +96,7 @@ function startGame(wave, daily){
     if((taken[u.id]||0) < u.max){ u.f(); taken[u.id]=(taken[u.id]||0)+1; }
   }
   clampStats();
+  if(typeof v48ApplyStartMods === 'function') v48ApplyStartMods();   // v48 词缀：在前期保底/起步补发之后、nextWave() 之前（空词缀直接 return）
   nextWave();
   if(!OPT.tutorialDone && !demo && !REPLAY_TUT && !S.isDaily && wave === 1) beginTutorialV2(false);
 }

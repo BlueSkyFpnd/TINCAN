@@ -189,6 +189,7 @@ function v46HistPut(wasDaily){
   const now = Date.now();
   const entry = { ts: now, date: v46TimeStr(now), run: S._runId || 0, mode: wasDaily ? 'daily' : 'normal',
                   wave: S.wave|0, score: S.score|0, kills: S.kills|0, diff: OPT.diff|0, heat: wasDaily ? 0 : (S.heat|0) };
+  if(wasDaily && S.dailyReplay) entry.replay = 1;   // v48：回放局战绩条目带 replay:1（mode 仍 daily，列表仍显示「每日」）
   let idx = -1;
   for(let i=a.length-1;i>=0;i--){ if(entry.run && a[i].run === entry.run){ idx = i; break; } }
   if(idx >= 0){ entry.ts = a[idx].ts; entry.date = a[idx].date || v46TimeStr(entry.ts); a[idx] = entry; }  // 同一局续玩后再次结束：原地更新，不重复追加
@@ -199,6 +200,13 @@ function v46OnRunOver(wasDaily){
   const first = !S._runRecorded;
   S._runRecorded = true;
   v46HistPut(wasDaily);
+  if(wasDaily && S.dailyReplay){                       // v48：每日回放局 —— 只写 daily2.replay/prev/bestWave + 战绩（replay:1）；不碰每日档/连续/周目标/每日徽章/daily_done
+    if(first && typeof v48Daily2OnReplay === 'function') v48Daily2OnReplay(S.dailyDate || v46DateStr(), S.score|0, S.wave|0);
+    S._newBest = false;
+    v46CheckAch();
+    v47MetaOnRunOver();
+    return;
+  }
   if(wasDaily){
     const prev = v46DailyLoad();
     let d = prev;
@@ -209,7 +217,10 @@ function v46OnRunOver(wasDaily){
     }
     S._newBest = S.score > prev.best;                  // 今日新纪录（区别于普通模式总最佳）
     v46AchUnlock('daily_done');
-    if(first) v47MetaOnDaily(d.date);                  // v47：每日首局结算 +5 徽章（按日期幂等；0 分也算）
+    if(first){
+      v47MetaOnDaily(d.date);                          // v47：每日首局结算 +5 徽章（按日期幂等；0 分也算）
+      if(typeof v48Daily2OnCommit === 'function') v48Daily2OnCommit(d.date, S.score|0, S.wave|0);   // v48：连续天数 / 周目标 / 里程碑徽章
+    }
   }
   v46CheckAch();
   v47MetaOnRunOver();                                  // v47：到达第 30 / 50 波里程碑徽章（任意模式）
@@ -218,6 +229,7 @@ function v46OnRunOver(wasDaily){
 function v46ExitDaily(){
   if(!S.isDaily) return;
   S.isDaily = false;
+  S.dailyReplay = false; S.mods = [];                  // v48：离开每日局清回放标记与每日词缀
   if(typeof S._dailyPrevDiff === 'number'){ OPT.diff = S._dailyPrevDiff; S._dailyPrevDiff = null; }
   grndRestore();
 }
@@ -263,7 +275,7 @@ function v46LegacyCopy(text){
 }
 /* v46.1：复制成绩 —— navigator.clipboard.writeText 优先，失败走 execCommand 兜底，最终失败弹提示 */
 function v46CopyResult(){
-  const text = v46ShareText();
+  const text = (typeof v48ShareText === 'function') ? v48ShareText() : v46ShareText();   // v48：每日新模板（含词缀/挑战码）；v46ShareText 保留旧模板
   const done = function(ok){ v46Toast(ok ? tr(V46_TXT.copyOk) : tr(V46_TXT.copyFail)); };
   try{
     if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
@@ -328,6 +340,7 @@ function clickV46Panel(p){
     for(const t of v47PanelTabRects(L)){
       if(inRect(p, t)){ if(v47PanelTab !== t.key){ v47PanelTab = t.key; v47ArmoryMsg = ''; } SFX.ui(); return; }
     }
+    if(v47PanelTab === 'daily' && v48ClickDailyTab(p)) return;   // v48：每日 tab（复制挑战码 / 输入挑战码…）
     if(v47PanelTab === 'armory' && v47ClickArmory(p)) return;
   }
 }
@@ -343,8 +356,11 @@ function drawV46Panel(){
   if(kind === 'ach'){
     // v47：成就面板顶部加两个 tab 芯片（成就 / 军械库）；列表从 py+74 起（原 py+48 下移 26）
     const arm = (v47PanelTab === 'armory');
+    const dly = (v47PanelTab === 'daily');               // v48：第三 tab「每日」
     let data = null, total = 0, got = 0;
-    if(arm){
+    if(dly){
+      // 每日 tab：标题行（DAILY + 今日挑战码/复制）由 v48DrawDailyTab(L) 绘制
+    } else if(arm){
       txt('ARMORY', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
       cnFit('◆ ' + (META.badges|0), L.px + L.pw - 104, L.py + 32, 14, T.primaryHi || '#FFDFA8', 'right', 200);
     } else {
@@ -354,9 +370,11 @@ function drawV46Panel(){
       txt('ACHIEVEMENTS', L.px + 24, L.py + 33, 18, T.primaryHi || '#FFDFA8');
       cnFit(tr(V46_TXT.achTitle) + ' ' + got + '/' + total, L.px + L.pw - 104, L.py + 32, 14, T.muted || '#A7B2B8', 'right', 200);
     }
-    v47DrawPanelTabs(L, arm ? 'armory' : 'ach');
+    v47DrawPanelTabs(L, dly ? 'daily' : (arm ? 'armory' : 'ach'));
     const x0 = L.px + 20, y0 = L.py + 74, lw = L.pw - 40, lh = L.ph - 74 - 14;
-    if(arm){
+    if(dly){
+      v48DrawDailyTab(L);
+    } else if(arm){
       v47DrawArmory(L);
       v47DrawArmoryMsg(L);
     } else {

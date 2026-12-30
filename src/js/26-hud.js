@@ -55,6 +55,7 @@ function drawHUD(){
   txt('WAVE', 16, 29, 19, '#ffffff');
   txt(String(S.wave), 76, 28, 22, '#ffd79a');
   cn(tr(TH(S.theme).n) + '  ' + (((S.wave-1)%5)+1) + '/5', 16, 47, 13, '#F0ECE2');
+  if(typeof v48HudAffixLine === 'function'){ const _al = v48HudAffixLine(); if(_al) cn(_al, 16, 62, 12, 'rgba(255,214,158,0.88)'); }
   txt('SCORE', W-16, 29, 19, '#ffffff', 'right');
   txt(String(S.score), W-16, 52, 26, '#ffffff', 'right');
   v47DrawHeatBadge();                // v47：Heat 徽标（仅 S.heat>0 时在左面板右上角画 H{n}）
@@ -276,4 +277,3 @@ function drawReticle(){
   ctx.beginPath(); ctx.arc(x,y,1.6,0,TAU); ctx.fill();
   ctx.restore();
 }
-

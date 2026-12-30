@@ -269,7 +269,7 @@ function evtResolveShrine(action, E){
   } else return false;
   // 奖励（v1 简化）：立刻额外一次常规五选一 —— 复用 S.runPicks / S.runPickShown 循环（抽完 clickCard 自动回 between）
   E.state = 'picked'; E.rerolls = 0;
-  S.runPicks = 1; S.runPickShown = 0; S.pickMode = null;
+  S.runPicks = (typeof v48Mod === 'function' && v48Mod('altar_plus')) ? 2 : 1; S.runPickShown = 0; S.pickMode = null;
   cards = evtPickCardsIso(0);
   S.mode = 'cards';
   return true;

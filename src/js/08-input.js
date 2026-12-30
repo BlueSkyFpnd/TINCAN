@@ -253,6 +253,7 @@ function pollGamepad(){
 }
 
 addEventListener('keydown', e=>{
+  if(v48CodeInputOpen) return;                       // v48：挑战码输入浮层打开时键盘交给 HTML input（Space/Enter 不得触发开局/选卡）
   /* v47.2：按键设置子面板打开时吞掉输入；捕获中把新键绑定给当前动作 */
   if(keysPanel){
     e.preventDefault();
@@ -327,6 +328,12 @@ cv.addEventListener('pointerdown', e=>{
   if(S.mode==='over'){
     if(S.isDaily){
       const OL = v46OverDailyLayout();     // v46.1：每日结算三按钮（重开今日挑战 / 复制成绩 / 返回标题）
+      if(S.dailyReplay){                   // v48：回放局结算（重试本日回放 / 复制成绩 / 返回标题）
+        if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true, { date:S.dailyDate }); return; }
+        if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }
+        if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
+        return;
+      }
       if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true); return; }
       if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }               // 仅复制文案：不改 mode / 波次 / 分数
       if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }

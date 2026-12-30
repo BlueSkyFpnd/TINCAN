@@ -49,6 +49,7 @@ function los(x1,y1,x2,y2){
    CD 1.15s，HUD 左下有一根细条显示可用状态。 */
 const DASH_T = 0.18, DASH_CD = 1.15;
 function tryDash(){
+  if(typeof v48Mod === 'function' && v48Mod('no_dash')) return;
   if(S.mode!=='play' || paused) return;
   if(P.dashCd > 0 || P.dashT > 0) return;
   let dx=0, dy=0;
