@@ -1,7 +1,7 @@
 {
-  "name": "TINCAN 铁罐 v47.0.0",
+  "name": "TINCAN 铁罐 v47.1.0",
   "short_name": "TINCAN",
-  "description": "正交3D俯视坦克 Roguelite：v47.0.0（中英双语、每日挑战、成就、战绩；主题BOSS、波间事件、Heat 进阶难度与军械库）。",
+  "description": "正交3D俯视坦克 Roguelite：v47.1.0（中英双语、每日挑战、成就、战绩；5 主题 BOSS、波间事件与精英悬赏、Heat 进阶难度与军械库 11 件）。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",

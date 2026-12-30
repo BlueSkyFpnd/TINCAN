@@ -1,16 +1,16 @@
 # TINCAN · 铁罐
 
 > 正交俯视坦克 Roguelite：改装一辆坦克，清波、选卡、打要塞，尽量活得久。  
-> 当前发布版本：**v47.0.0（2026-12-30）** · 单人、离线可玩、单文件 HTML 游戏 · **简体中文 / English**
+> 当前发布版本：**v47.1.0（2026-12-30）** · 单人、离线可玩、单文件 HTML 游戏 · **简体中文 / English**
 
-TINCAN 是一个以“装一辆自己的坦克、在随机波次里活下去”为核心的俯视坦克 Roguelite。游戏包含五种主题、五类波型、每 10 波一次的要塞 BOSS（二阶段）、三档难度、五选一升级卡、8 槽改装车间、自动存档与 2D 回退。**v47.0.0 新增：主题专属 BOSS（熔炉·熔渣暴君、废墟·残垣炮垒）、波间事件（补给箱、祭坛）、Heat 1–10 进阶难度、钢铁徽章与军械库（5 件 MVP）、成就 9→11。** v46 系列带来的每日挑战、中英双语界面（设置内即时切换）、战绩、长帧性能修复与换波整备优化继续保留。
+TINCAN 是一个以“装一辆自己的坦克、在随机波次里活下去”为核心的俯视坦克 Roguelite。游戏包含五种主题、五类波型、每 10 波一次的要塞 BOSS（二阶段）、三档难度、五选一升级卡、8 槽改装车间、自动存档与 2D 回退。**v47.1.0 新增：5/5 主题专属 BOSS 齐备（荒野·荒原头狼、泥沼·泥沼潜鳄、砂岩·沙暴旋涡补齐）、精英悬赏（事件 P1）、军械库二期 6 件（共 11 件 / 295 徽章）、主题 BOSS TTK 平衡校准。** v47.0.0 带来的主题 BOSS（熔炉·熔渣暴君、废墟·残垣炮垒）、波间事件（补给箱、祭坛）、Heat 1–10 进阶难度、钢铁徽章与军械库、成就 11 个继续保留；v46 系列的每日挑战、中英双语界面（设置内即时切换）、战绩、长帧性能修复与换波整备优化同样保留。
 
 ## 立即游玩
 
 - **在线试玩（GitHub Pages）**：<https://blueskyfpnd.github.io/TINCAN/>（根 `index.html`，支持中文 / English）。
-- **itch.io 页面**：<https://cest.itch.io/tincan>（可免费下载 TINCAN-v47.0.0.zip，并可在页内直接试玩 HTML5 版）。
-- **下载正式包**：`dist/TINCAN-v47.0.0.zip`（字节数与 SHA-256 见 [docs/project/RELEASE_RECORD_v47.0.0.md](docs/project/RELEASE_RECORD_v47.0.0.md) 与 GitHub Release `v47.0.0`）。解压后打开 `index.html`（或 `index.v47.0.0.html`）即可。
-- **仓库内直接打开**：`index.v47.0.0.html`（与 `index.html` 相同字节；**935,186 字节**，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`）。
+- **itch.io 页面**：<https://cest.itch.io/tincan>（可免费下载 TINCAN-v47.1.0.zip，并可在页内直接试玩 HTML5 版）。
+- **下载正式包**：`dist/TINCAN-v47.1.0.zip`（字节数与 SHA-256 见 [docs/project/RELEASE_RECORD_v47.1.0.md](docs/project/RELEASE_RECORD_v47.1.0.md) 与 GitHub Release `v47.1.0`）。解压后打开 `index.html`（或 `index.v47.1.0.html`）即可。
+- **仓库内直接打开**：`index.v47.1.0.html`（与 `index.html` 相同字节；**968,929 字节**，SHA-256 `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`）。
 - **本地 HTTP 服务（推荐，支持 PWA/离线缓存）**：
 
 ```powershell
@@ -18,7 +18,7 @@ python -m http.server 8080
 # 然后访问 http://127.0.0.1:8080/index.html
 ```
 
-- **旧版本入口**（保留回退）：`index.v46.1.0.html`（846,193 字节，SHA-256 `F0C5FD1AADDC7B4DCAC27BA19EAAA0045A594739FFDA4677031F3DCDEC5CB2FE`）与 `index.v44.1.0.html`（790,615 字节，SHA-256 `90D6815AE456EBB670482EDBEEF648FCF331CAF556AF98AAE7DD4419E7A9777F`）；对应 `dist/TINCAN-v46.1.0.zip`、`dist/TINCAN-v44.1.0.zip` 亦保留（[docs/ROLLBACK_v47.0.0.md](docs/ROLLBACK_v47.0.0.md)）。
+- **旧版本入口**（保留回退）：`index.v47.0.0.html`（935,186 字节，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`）、`index.v46.1.0.html`（846,193 字节，SHA-256 `F0C5FD1AADDC7B4DCAC27BA19EAAA0045A594739FFDA4677031F3DCDEC5CB2FE`）与 `index.v44.1.0.html`（790,615 字节，SHA-256 `90D6815AE456EBB670482EDBEEF648FCF331CAF556AF98AAE7DD4419E7A9777F`）；对应 `dist/TINCAN-v47.0.0.zip`、`dist/TINCAN-v46.1.0.zip`、`dist/TINCAN-v44.1.0.zip` 亦保留（[docs/ROLLBACK_v47.1.0.md](docs/ROLLBACK_v47.1.0.md)）。
 
 ![TINCAN 标题界面（English）](docs/screenshots/title-en.png)
 
@@ -43,18 +43,32 @@ python -m http.server 8080
 
 触屏横屏：左半屏拖动移动、左半屏双击冲刺；右半屏拖动瞄准开火；双指旋转/倾斜/缩放视角。详见 [docs/GAMEPLAY_zh.md](docs/GAMEPLAY_zh.md)。
 
-## v47.0.0 更新内容（在 v46.1.0 基础上）
+## v47.1.0 更新内容（在 v47.0.0 基础上）
 
 | 类别 | 内容 |
 |---|---|
-| **主题专属 BOSS（首批 2 个）** | **熔炉·熔渣暴君**（第 10、60、110… 波）：9 发宽慢扇面、炉口喷发地面区（白环收缩后爆炸并射出环弹，P1 3 落点 / P2 3 落点，爆后 6 / 8 发）、二阶段环形与扇面交替、侧舱点射。**废墟·残垣炮垒**（第 20、70、120… 波）：正面重甲 ×0.65 / 背面 ×1.25（P2 装甲剥落）、绕后打核心、重炮线 P1 2 条 / P2 3 条、落石地面区（P1 3 / P2 4 个）、keepRange 走位。其余 3 主题（Wilds / Mire / Sandstone）仍为现行要塞巨像（回退）。 |
-| **波间事件** | 第 7 波起每 5 波一次（10 的倍数不触发），纯哈希确定性、不耗主随机流、读档不重摇；内嵌整备界面。**补给箱**：抢修 +2 HP（满血 +100 分）/ 整备强化（下一波移速 +12%、射速 +10%、无敌 +0.4s，仅生效一波）/ 拆解换分 +200。**祭坛（简化版）**：血祭 `maxhp−1`（下限 2 禁用）/ 财祭扣 `clamp(floor(score×0.12),150,500)`（分不足禁用）/ 离开；血 / 财均给额外 1 次常规五选一。精英悬赏（P1）与精工三选一（P2）未实装。 |
+| **5/5 主题 BOSS** | 补齐荒野·**荒原头狼** Prairie Alpha（第 30、80、130… 波：绕圈游斗 + 红色通道预警后直线扑击 + 唤群跟班上限 4）、泥沼·**泥沼潜鳄** Mire Lurker（第 40、90、140… 波：下潜不可选中 / 不可见 → 地面白环收完后从出水点冒出发射）、砂岩·**沙暴旋涡** Sirocco Vortex（第 50、100、150… 波：双联旋臂螺旋扫射，实时旋转扇区预警，每轮 6 发、间隔 0.28s，P1 3 轮 step 0.42 / P2 5 轮 step 0.36）。熔炉·熔渣暴君与废墟·残垣炮垒回归（ruins 重甲系数见下行）。 |
+| **精英悬赏（事件 P1）** | 事件池约 30% 权重（原降级逻辑移除）；面板两选项「接单（押 150 分；`score<150` 禁用）/ 不接」。接单后下一波（8+5k 波，永不落 BOSS 波）多来 1 台护盾精英重装（heavy + shield + elite，HP×1.6、得分×2）；击杀 **+350 分**（返还 150 + 奖励 200）+ **下波多抽 1 张卡**（`bonusPicks+1`），横幅「悬赏达成」；未击杀清波 → 「悬赏失败」、押金不退；超时（`waveT>80`）/ 卡关（`stall≥3`）强制清场先置 failed 不算击杀；普通模式跳波 `jumpTo` 清空悬赏押金不退；`retryWave` 重开同波重新压入精英；每日无跳波芯片。 |
+| **军械库二期 6 件** | 5 → **11 件、总价 295 徽章**（MVP 5 件不变）：`hull_shade` 车体·掠影 35（条件：已拥有炉心；生命−1 · 移速+18% · 冲刺冷却−25%）、`gadget_twin` 附件·双联炮座 35（条件：Heat 已解锁；弹丸+1 · 射速−10%）、`armor_ember` 装甲·余烬镀层 30（生命+1 · 受伤无敌+0.3s · 受击反弹 1）、`card_scav` 以战养战 30（每 5 次击杀回复 1 生命，上限 4 级）、`card_phase` 相位校准 25（受伤无敌+0.8s · 暴击+10%，上限 3 级）、`hull_prism` 车体·棱镜 45（条件 `h3_boss10`：Heat≥3 击败第 10 波 BOSS；生命+1 · 移速−4% · 受伤后无敌+0.5s）。购买新卡后卡池 18→22，下次开局 / 每日种子序列会变（预期）。 |
+| **TTK 平衡校准** | Heat 0 × 3 难度 × BOSS 波 10/20/30/40/50，估算模型 + demo 自动机（非人类实战）；已应用 `wilds.hpMul 0.90→0.85`、`ruins.armorFront 0.65→0.70`、`ruins.armorRear 1.25→1.10`——**v47.1 校准后残垣炮垒 P1 正面受伤 70%、背面受伤 110%**，P2 全 1.0 不变；forge / mire / sand 不调。 |
+| **兼容性** | 无新增存储键，`tincan.run` 仍 `v:2`；v47.0.0 旧档照常读取（旧档无新字段 = 默认巨像 / 悬赏空 / 未拥有新件）；回退旧版时 `scav` / `phase` 卡被过滤（少一张不崩）；PWA 缓存名 `tincan-v47.1.0`（旧缓存 activate 时清）。 |
+
+完整说明见 [docs/RELEASE_NOTES_v47.1.0.md](docs/RELEASE_NOTES_v47.1.0.md) 与 [docs/CHANGELOG_v47.1.0.md](docs/CHANGELOG_v47.1.0.md)。
+
+## v47.0.0 更新内容（历史）
+
+> 以下为 v47.0.0 当时的更新内容（保留作历史）。其中「其余 3 主题仍为巨像」「精英悬赏未实装」「军械库仅 5 件」「数值未做 TTK 校准」已在 v47.1.0 补齐；数值以 v47.1.0 小节为准（如废墟重甲 v47.0.0 为 ×0.65 / ×1.25，v47.1.0 校准后为 ×0.70 / ×1.10）。
+
+| 类别 | 内容 |
+|---|---|
+| **主题专属 BOSS（首批 2 个）** | **熔炉·熔渣暴君**（第 10、60、110… 波）：9 发宽慢扇面、炉口喷发地面区（白环收缩后爆炸并射出环弹，P1 3 落点 / P2 3 落点，爆后 6 / 8 发）、二阶段环形与扇面交替、侧舱点射。**废墟·残垣炮垒**（第 20、70、120… 波）：正面重甲 ×0.65 / 背面 ×1.25（P2 装甲剥落）、绕后打核心、重炮线 P1 2 条 / P2 3 条、落石地面区（P1 3 / P2 4 个）、keepRange 走位。当时其余 3 主题（Wilds / Mire / Sandstone）仍为现行要塞巨像（回退）。 |
+| **波间事件** | 第 7 波起每 5 波一次（10 的倍数不触发），纯哈希确定性、不耗主随机流、读档不重摇；内嵌整备界面。**补给箱**：抢修 +2 HP（满血 +100 分）/ 整备强化（下一波移速 +12%、射速 +10%、无敌 +0.4s，仅生效一波）/ 拆解换分 +200。**祭坛（简化版）**：血祭 `maxhp−1`（下限 2 禁用）/ 财祭扣 `clamp(floor(score×0.12),150,500)`（分不足禁用）/ 离开；血 / 财均给额外 1 次常规五选一。当时精英悬赏（P1）与精工三选一（P2）未实装。 |
 | **Heat 进阶难度 1–10** | 任意基础难度非每日局击败第 30 波要塞 BOSS 解锁（旧战绩 wave≥31 回溯）；H1–H10 累计词缀（敌弹 / 敌移速 / 精英保底 / 敌血 / 选卡收缩 / 预警缩减 / 取消回血 / BOSS 阈值 / 护盾重装护卫 / 要塞随从 0.60→0.80，完整表见玩法文档）；每日挑战固定 Heat 0；Heat≥1 最高分写 `tincan.asc.best[h]`，`tincan.best` 语义不变；标题 HEAT 选择器 + HUD / 结算 / 战绩展示；战绩难度列如「困难 · H7」。 |
-| **钢铁徽章 / 军械库（MVP）** | 钢铁徽章：一次性来源（成就、BOSS 20/30、到达 30/50 波、Heat 相关成就等）+ 每日首局 +5。军械库并入成就面板 tab（成就 / 军械库），5 件合计 95 徽章：涂装·锈金 10、涂装·极光 10、玻璃大炮 20（伤害 +2 · 生命上限 −1，上限 3 级）、车体·炉心 25（生命 +2 · 移速 −10% · 余温：每波开始生命为 1 时回 1 点）、磁轨加速 30（弹速 +35% · 穿透 +1 · 射速 −10%，上限 3 级）；不锁任何现有 69 部件 / 18 升级线 / 10 配色。 |
+| **钢铁徽章 / 军械库（MVP）** | 钢铁徽章：一次性来源（成就、BOSS 20/30、到达 30/50 波、Heat 相关成就等）+ 每日首局 +5。军械库并入成就面板 tab（成就 / 军械库），当时 5 件合计 95 徽章：涂装·锈金 10、涂装·极光 10、玻璃大炮 20（伤害 +2 · 生命上限 −1，上限 3 级）、车体·炉心 25（生命 +2 · 移速 −10% · 余温：每波开始生命为 1 时回 1 点）、磁轨加速 30（弹速 +35% · 穿透 +1 · 射速 −10%，上限 3 级）；不锁任何现有 69 部件 / 18 升级线 / 10 配色。 |
 | **成就 9 → 11** | 新增 `asc_first` 初燃（Heat≥1 击败任意要塞 BOSS）、`asc_melt` 熔毁行者（Heat 10 击败第 20 波要塞 BOSS）。 |
 | **存档兼容** | 新键 `tincan.asc`、`tincan.meta`；`tincan.run.S` 追加可选字段 `runSeed / evt / pickMode / buff / bounty / bonusPicks / heat` 与顶层 `bossZones`（≤6 条）；旧档缺省安全，v46.1.0 读新档忽略未知字段。 |
 
-完整说明见 [docs/RELEASE_NOTES_v47.0.0.md](docs/RELEASE_NOTES_v47.0.0.md) 与 [docs/CHANGELOG_v47.0.0.md](docs/CHANGELOG_v47.0.0.md)。
+v47.0.0 完整说明见 [docs/RELEASE_NOTES_v47.0.0.md](docs/RELEASE_NOTES_v47.0.0.md) 与 [docs/CHANGELOG_v47.0.0.md](docs/CHANGELOG_v47.0.0.md)。
 
 ## v46.1.0 更新内容（历史）
 
@@ -73,7 +87,7 @@ python -m http.server 8080
 | **中英双语** | 全站可见文本 364 条可译文案 + 运行时语言切换；英文版面适配（`cnFit` 无溢出，修复设置面板/教程/车库/提示条等 6 项版面问题）。 |
 | **性能 P0 修复** | 碎砖不再触发整图地面重烘焙与 O(n²) 装饰重排：60s 实测 p99.9 141.7–237.5ms → **41.7ms**，avgFps 183.6–206.8 → **228.4**。换波整备阶段的主题重建（约 260–383ms）已由 v46.1.0 的 P1/P2 优化降到 56–64ms。 |
 
-更多截图见 [docs/screenshots/](docs/screenshots/)（标题中文/English、每日挑战、结算、成就、战绩、设置、车库、升级卡、BOSS、教程）。v46 性能剖析见 [docs/perf/PERF_REPORT_v46.md](docs/perf/PERF_REPORT_v46.md)，itch.io 文案包见 [docs/ITCH_PAGE.md](docs/ITCH_PAGE.md)，英文完整 README 见 [README.en.md](README.en.md)。
+更多截图见 [docs/screenshots/](docs/screenshots/)（标题中文/English、每日挑战、结算、成就、战绩、设置、车库、升级卡、BOSS、教程）。性能摘要：[docs/perf/PERF_SUMMARY_v47.1.0.md](docs/perf/PERF_SUMMARY_v47.1.0.md)（v47.1.0）、[docs/perf/PERF_SUMMARY_v47.0.0.md](docs/perf/PERF_SUMMARY_v47.0.0.md)（v47.0.0）、[docs/perf/PERF_REPORT_v46.md](docs/perf/PERF_REPORT_v46.md)（v46 剖析）；itch.io 文案包见 [docs/ITCH_PAGE.md](docs/ITCH_PAGE.md)，英文完整 README 见 [README.en.md](README.en.md)。
 
 ## v44.1.0 内容（继承）
 
@@ -87,30 +101,33 @@ python -m http.server 8080
 | tread v1e | 仅玩家坦克在可通行地面上留下的低对比暖灰褐双轨压纹 | `65D841202EB2` |
 
 主要特性：
-- 五主题轮换（荒野、熔炉、泥沼、废墟、砂岩）、五类普通波型、每 10 波要塞 BOSS（二阶段过载）；v47 起熔炉与废墟的 BOSS 为专属变体。
+- 五主题轮换（荒野、熔炉、泥沼、废墟、砂岩）、五类普通波型、每 10 波要塞 BOSS（二阶段过载）；v47.0 起熔炉与废墟的 BOSS 为专属变体，**v47.1 起 5 个主题 BOSS 均为专属变体**。
 - 简单/普通/困难三档（v47 起可叠加 Heat 1–10）；低/中/高画质三档；默认 WebGL 3D，失败时回退 Canvas2D。
 - 五选一升级卡、锁定卡牌、改装车间、备用坦克复活、自动存档 `tincan.run` 与旧档兼容。
 - 桌面键盘鼠标与横屏触屏操作；PWA 离线缓存。
 
-> 更完整的玩法说明见 [docs/GAMEPLAY_zh.md](docs/GAMEPLAY_zh.md)；版本说明：[v47.0.0](docs/RELEASE_NOTES_v47.0.0.md)、[v46.1.0](docs/RELEASE_NOTES_v46.1.0.md)、[v44.1.0](docs/RELEASE_NOTES_v44.1.0.md)；变更记录：[CHANGELOG_v47.0.0.md](docs/CHANGELOG_v47.0.0.md)、[CHANGELOG_v46.1.0.md](docs/CHANGELOG_v46.1.0.md)。
+> 更完整的玩法说明见 [docs/GAMEPLAY_zh.md](docs/GAMEPLAY_zh.md)；版本说明：[v47.1.0](docs/RELEASE_NOTES_v47.1.0.md)、[v47.0.0](docs/RELEASE_NOTES_v47.0.0.md)、[v46.1.0](docs/RELEASE_NOTES_v46.1.0.md)、[v44.1.0](docs/RELEASE_NOTES_v44.1.0.md)；变更记录：[CHANGELOG_v47.1.0.md](docs/CHANGELOG_v47.1.0.md)、[CHANGELOG_v47.0.0.md](docs/CHANGELOG_v47.0.0.md)、[CHANGELOG_v46.1.0.md](docs/CHANGELOG_v46.1.0.md)。
 
 ## 仓库结构
 
 ```text
-index.v47.0.0.html / index.html   可直接运行的 v47.0.0 正式入口（中/英）
-index.v46.1.0.html                上一版入口（保留回退）
+index.v47.1.0.html / index.html   可直接运行的 v47.1.0 正式入口（中/英）
+index.v47.0.0.html                上一版入口（保留回退）
+index.v46.1.0.html                更早版本入口（保留回退）
 index.v44.1.0.html                更早版本入口（保留回退）
 src/                              模块化源码（E 路线）：template.html + manifest.json + snapshot.json + js/ 56 个有序模块
 tools/build.mjs                   src/ → 单文件 index.html 构建器（--check / --out / --list / --no-syntax）
 tools/build.test.mjs              构建快照/一致性自检（node --test，T1–T5）
-manifest.json / sw.js / icons/    PWA 清单（v47.0.0）、Service Worker（缓存 tincan-v47.0.0）、图标
+manifest.json / sw.js / icons/    PWA 清单（v47.1.0）、Service Worker（缓存 tincan-v47.1.0）、图标
 vendor/                           本地 Three.js 与许可证
-dist/TINCAN-v47.0.0.zip           正式发布包（v47.0.0）
-dist/TINCAN-v46.1.0.zip           上一版发布包（回退用）
+dist/TINCAN-v47.1.0.zip           正式发布包（v47.1.0）
+dist/TINCAN-v47.0.0.zip           上一版发布包（回退用）
+dist/TINCAN-v46.1.0.zip           更早版本发布包（回退用）
 dist/TINCAN-v44.1.0.zip           更早版本发布包（回退用）
 docs/                             发布文档、玩法说明、限制与回退、性能报告、截图
-  RELEASE_NOTES / CHANGELOG / KNOWN_LIMITATIONS / ROLLBACK（v47.0.0、v46.1.0 与 v44.1.0）
-  GAMEPLAY_zh.md                  玩法说明（含 v47 新内容：主题 BOSS / 波间事件 / Heat / 军械库）
+  RELEASE_NOTES / CHANGELOG / KNOWN_LIMITATIONS / ROLLBACK（v47.1.0、v47.0.0、v46.1.0 与 v44.1.0）
+  GAMEPLAY_zh.md                  玩法说明（含 v47.1 新内容：5 主题 BOSS / 精英悬赏 / 军械库二期）
+  perf/PERF_SUMMARY_v47.1.0.md    v47.1.0 60s live 性能复测摘要
   perf/PERF_REPORT_v46.md         60s live 性能尖峰剖析与修复验证
   screenshots/                    中英界面截图
   ITCH_PAGE.md                    itch.io 页面文案与发布记录（已上线 https://cest.itch.io/tincan）
@@ -127,14 +144,14 @@ reports/v441/release/             包内 EVIDENCE 摘要
 
 ## 源码结构与构建（E 路线）
 
-v47.0.0 的内联脚本（933,624 B / 14,761 行）已从 `index.html` 拆出为 `src/` 下的 56 个有序片段模块（`src/js/00-core.js … 55-main-loop.js`）+ 整页骨架 `src/template.html` + 模块清单 `src/manifest.json`。`tools/build.mjs` 按 manifest 顺序拼接片段、替换模板中的唯一标记 `@@TINCAN_SCRIPT_INNER@@`，产出仍是**单文件** `index.html`，且与拆分前的发布文件逐字节一致（纯结构重构，行为/数值/文案零变化）。这样多路并行时可以各改各的模块文件，不必对同一份 14.7k 行内联脚本反复做 3-way merge。
+v47.0.0 的内联脚本（933,624 B / 14,761 行）已从 `index.html` 拆出为 `src/` 下的 56 个有序片段模块（`src/js/00-core.js … 55-main-loop.js`）+ 整页骨架 `src/template.html` + 模块清单 `src/manifest.json`。`tools/build.mjs` 按 manifest 顺序拼接片段、替换模板中的唯一标记 `@@TINCAN_SCRIPT_INNER@@`，产出仍是**单文件** `index.html`，且与拆分前的发布文件逐字节一致（纯结构重构，行为/数值/文案零变化）。这样多路并行时可以各改各的模块文件，不必对同一份 14.7k 行内联脚本反复做 3-way merge。v47.1.0 未增删模块，脚本经 `src/` 构建后为 967,367 B（scriptBytes）。
 
 ```powershell
 cd github-publish
 node tools/build.mjs                    # 重建 index.html 并刷新 src/snapshot.json
 node tools/build.mjs --check            # 校验 index.html == src 构建结果（逐字节）
 node tools/build.mjs --list             # 打印 56 个模块的职责与字节
-node tools/build.mjs --out=tmp/x.html   # 写到指定文件（不覆盖 index.html，不写 snapshot）
+node tools/build.mjs --out=tmp/x.html   # 写到指定路径（不覆盖 index.html，不写 snapshot）
 node --test tools/build.test.mjs        # T1–T5 构建快照/一致性自检
 ```
 
@@ -145,21 +162,22 @@ node --test tools/build.test.mjs        # T1–T5 构建快照/一致性自检
 
 ## 验证与哈希
 
-- **正式入口** `index.html` = `index.v47.0.0.html`：**935,186 字节**，SHA-256 `77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE`。
-- **正式包** `dist/TINCAN-v47.0.0.zip`：字节数与 SHA-256 见 [docs/project/RELEASE_RECORD_v47.0.0.md](docs/project/RELEASE_RECORD_v47.0.0.md) 与 GitHub Release `v47.0.0`。
-- 自动化测试（v47.0.0，对最终 release `77F1F78F…`）：一键回归 `v47/eng/verify-v47.mjs` **ALL PASS** —— 每日挑战 QA **87/87**、双语 i18n QA **132/132**、CI 冒烟 **PASS=13 WARN=0 FAIL=0**；特性 / 集成 QA **408/409**（boss 56/56、meta 199/199、联合回归 64/64、events 89/90；唯一 FAIL 为测试夹具 `tincan.pins` 跨页残留的假阳性，非产品缺陷）。
-- 性能（60s live，2560×1600，Chrome，RTX 4060 Laptop D3D11，`demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43）：avgFps **236.16**、p99.9 **33.4ms**、max **175ms**（单帧回调外停顿，work 1.5ms）、pageErrors **0**，跑到第 7 波（含 w7 事件波）；v46.1 基线 avgFps 236.08、p99.9 37.5ms、max 200.2ms。整备阶段事件面板单帧最大 **4.1ms**、BOSS 整备 **3.6ms**；Heat10 / Heat0 纯逻辑 **×1.16**。
+- **正式入口** `index.html` = `index.v47.1.0.html`：**968,929 字节**，SHA-256 `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`。
+- **正式包** `dist/TINCAN-v47.1.0.zip`：字节数与 SHA-256 见 [docs/project/RELEASE_RECORD_v47.1.0.md](docs/project/RELEASE_RECORD_v47.1.0.md) 与 GitHub Release `v47.1.0`。
+- 自动化测试（v47.1.0，对最终候选 `452159BC…A4B2`）：`node tools/build.mjs --check` PASS、`node --test tools/build.test.mjs` **5/5**；一键回归 `v48/v471/eng/verify-v471.mjs` **ALL PASS** —— 每日挑战 QA **87/87**、双语 i18n QA **132/132**、CI 冒烟 **13/13**；特性 / 集成 QA **341/341**（boss3 94/94、elite 58/58、armory2 99/99、联合回归 64/64、新增 extra 26/26），**真实产品缺陷 0**（失败项均为测试脚本过期假设 / 夹具，已适配并记录）。
+- 性能（60s live，2560×1600，Chrome 159，RTX 4060 Laptop D3D11，`demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43）：avgFps **235.95**、p99.9 **37.4ms**、max **175.1ms**（单帧回调外停顿，work 1.7ms）、frames **14,175**、跑到第 7 波（含 w7 事件波）、pageErrors **0**；v47.0.0 基线 236.16 / 33.4ms / 175ms / 0 → 持平。详见 [docs/perf/PERF_SUMMARY_v47.1.0.md](docs/perf/PERF_SUMMARY_v47.1.0.md)。
 - GitHub Actions 无头冒烟：`tools/ci-smoke.mjs`（校验 index.html 哈希/大小、标题含版本、无异常、进入 play、wave=1、GL 与 rAF）；`.github/workflows/smoke.yml` 在 push main 时运行。
-- **源码/构建一致性（E 路线）**：CI 在无头冒烟之前先跑 `node tools/build.mjs --check` 与 `node --test tools/build.test.mjs`（T1–T5：index.html 与 src 构建逐字节一致、构建确定性、manifest↔src/js 对应、snapshot 无漂移、拼装脚本语法），即 CI 现在同时校验 `src/` ↔ `index.html` 一致性；重建产物与拆分前发布文件逐字节相同（935,186 B，`77F1F78F…E6FE`）。
-- CI 锚点常量随本版更新为 `EXPECTED_VERSION='v47.0.0'`、`EXPECTED_INDEX_SHA256=77F1F78F…E6FE`、`EXPECTED_INDEX_BYTES=935186`。
+- **源码/构建一致性（E 路线）**：CI 在无头冒烟之前先跑 `node tools/build.mjs --check` 与 `node --test tools/build.test.mjs`（T1–T5：index.html 与 src 构建逐字节一致、构建确定性、manifest↔src/js 对应、snapshot 无漂移、拼装脚本语法），即 CI 现在同时校验 `src/` ↔ `index.html` 一致性；v47.1.0 重建产物 968,929 B / `452159BC…A4B2`（56 模块，scriptBytes 967,367）。
+- CI 锚点常量随本版更新为 `EXPECTED_VERSION='v47.1.0'`、`EXPECTED_INDEX_SHA256=452159BC…A4B2`、`EXPECTED_INDEX_BYTES=968929`。
 
 ### 已知残余（如实披露）
 
-- **v47 范围边界**：其余 3 个主题 BOSS（Wilds / Mire / Sandstone）仍回退为要塞巨像；精英悬赏（P1）与精工三选一（P2）未实装；军械库仅 5 件（二期 6 件未做）；数值平衡未做 TTK 校准；移动端 / 低端机未测，60s 性能未覆盖第 10 波 BOSS 战逐帧。
-- **v47 验证说明**：特性 / 集成 QA 唯一 FAIL（events E4）为测试夹具 `tincan.pins` 跨页残留的假阳性，非产品缺陷；英文新增文案经自动化 QA，但整体仍未经英语母语审校。
-- 性能（v46.1 起延续）：换波整备已降到单次 56–64ms；v46.1 增加约 23.5MB CPU 画布/纹理缓存，loadMs 约 +0.2–0.3s。
+- **v47.1 范围边界**：TTK 平衡为估算模型 + 自动机，**未经人类实战**（调参后 wilds / ruins 的数字为同脚本预测值）；mire 首轮下潜常被二阶段转场重置 `sigCd` 吃掉（短 TTK 下几乎不触发，观察项）；精英悬赏只有生成瞬间警报环 + 既有护盾表现，无持久悬赏环；军械库新底盘 / 附件 3D 无专属贴饰（2D 有贴饰）；新 BOSS 色值未经美术签字；手柄 / 按键重绑定 / 色弱 / 音乐扩展未做（留待后续）；每日挑战 2.0 未做；移动端 / 低端机未测，60s 性能未覆盖第 10 波起 BOSS 战逐帧。
+- **v47.1 验证说明**：特性 / 集成 QA 全部失败项均为测试脚本过期假设（版本号、elite 入池、军械库 11 件、owned 11 等）或测试夹具问题，非产品缺陷；新英文文案经自动化 QA，整体仍未经英语母语审校。旧 harness（`v47/qa-run`、`v47/candidates/*`）对 v47.1 行为已过期，以 `v48/v471` 为准。
+- 公开仓库内回归测试仍只有 `tools/build.test.mjs` + CI `ci-smoke`（特性 QA harness 在本机工作区）。
+- 性能（v46.1 起延续）：换波整备仍有单次 56–64ms 的暂停；v46.1 增加约 23.5MB CPU 画布/纹理缓存，loadMs 约 +0.2–0.3s。
 - 每日挑战为纯本地记录（无排行榜/云同步）；`tincan.daily.hist` 保留最近 7 天；每日局不写续玩档、刷新重开；每日固定 Heat 0。
-- 继承 v46.1.0 / v44.1.0 的 FX 已知 WARN（muzzle 首用余量约 0.4ms、tread 冷启一次性约 +562.8ms 等）与未闭合的 36run/长局项：见 [docs/KNOWN_LIMITATIONS_v47.0.0.md](docs/KNOWN_LIMITATIONS_v47.0.0.md) 与 [docs/KNOWN_LIMITATIONS_v46.1.0.md](docs/KNOWN_LIMITATIONS_v46.1.0.md)。
+- 继承 v46.1.0 / v44.1.0 的 FX 已知 WARN（muzzle 首用余量约 0.4ms、tread 冷启一次性约 +562.8ms 等）与未闭合的 36run/长局项：见 [docs/KNOWN_LIMITATIONS_v47.1.0.md](docs/KNOWN_LIMITATIONS_v47.1.0.md) 与 [docs/KNOWN_LIMITATIONS_v47.0.0.md](docs/KNOWN_LIMITATIONS_v47.0.0.md)。
 
 ## License / 许可证
 
@@ -168,4 +186,4 @@ node --test tools/build.test.mjs        # T1–T5 构建快照/一致性自检
 
 ## English quick start
 
-See [README.en.md](README.en.md) for the full English README. **Play online**: <https://blueskyfpnd.github.io/TINCAN/> — switch language via **Settings → Language** (中文 / English). Download `dist/TINCAN-v47.0.0.zip`, extract it and open `index.html`, or serve the repository over HTTP and open `index.html`. Controls: `WASD` move, hold left mouse to fire, `Shift`/right-click dash, `V` toggle view, `P`/`Esc` pause, `F` fullscreen, `C` scanlines. Latest release: **v47.0.0** (2026-12-30). License: MIT.
+See [README.en.md](README.en.md) for the full English README. **Play online**: <https://blueskyfpnd.github.io/TINCAN/> — switch language via **Settings → Language** (中文 / English). Download `dist/TINCAN-v47.1.0.zip`, extract it and open `index.html`, or serve the repository over HTTP and open `index.html`. Controls: `WASD` move, hold left mouse to fire, `Shift`/right-click dash, `V` toggle view, `P`/`Esc` pause, `F` fullscreen, `C` scanlines. Latest release: **v47.1.0** (2026-12-30). License: MIT.

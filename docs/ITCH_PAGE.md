@@ -370,3 +370,51 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 - [x] GitHub Release `v47.0.0` 已创建（2026-12-30，target `a848e20`）：<https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v47.0.0>（asset digest 与本地一致）。
 - [x] GitHub Pages 线上入口哈希与本地一致（`77F1F78F…E6FE` / 935,186 字节；2026-12-30 06:57 核验，Pages built@a848e20）。
 - [x] 线上真实浏览器冒烟通过（2026-12-30 06:58：`mode=play / wave=1 / ver=v47.0.0 / lang=en / renderGL=true / sw=true / exceptions=0 / consoleErrors=0`；截图 `v47/shared/live-v47-en.png`）。
+
+---
+
+## 18. v47.1.0 上线记录（发布进行中）
+
+> 状态：**发布进行中** —— itch / GitHub Release / Pages 的实际结果由 Lead 在发布完成后回填（本小节仅预留结构与要点，未填写的单元格以 `[待 Lead 回填]` 占位）。
+> 版本 **v47.1.0** · 入口 `index.html` = `index.v47.1.0.html`，**968,929 字节**，SHA-256 `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`。
+
+### 18.1 这一版写进页面描述的要点
+
+- **5/5 主题 BOSS 齐备**：荒野·荒原头狼（第 30、80、130… 波：绕圈游斗 + 红色通道预警后直线扑击 + 唤群跟班上限 4）、泥沼·泥沼潜鳄（第 40、90、140… 波：下潜不可选中 / 不可见 → 白环收完后从出水点冒出发射）、砂岩·沙暴旋涡（第 50、100、150… 波：双联旋臂螺旋扫射，实时旋转扇区预警，每轮 6 发、间隔 0.28s，P1 3 轮 / P2 5 轮）；熔炉·熔渣暴君与废墟·残垣炮垒回归。
+- **精英悬赏（事件 P1）**：事件池约 30% 权重；接单押 150 分 → 下一波（8+5k，永不落 BOSS 波）多 1 台护盾精英重装（HP×1.6、得分×2）→ 击杀 +350 分（返还 150 + 奖励 200）+ 下波多抽 1 张卡、横幅「悬赏达成」；未击杀押金不退；超时 / 卡关强制清场不算击杀；普通模式跳波清空悬赏；每日无跳波。
+- **军械库二期 6 件（共 11 件 / 295 徽章）**：车体·掠影 35（生命−1 · 移速+18% · 冲刺冷却−25%）、附件·双联炮座 35（弹丸+1 · 射速−10%）、装甲·余烬镀层 30（生命+1 · 受伤无敌+0.3s · 受击反弹 1）、以战养战 30（每 5 次击杀回复 1 生命）、相位校准 25（受伤无敌+0.8s · 暴击+10%）、车体·棱镜 45（生命+1 · 移速−4% · 受伤后无敌+0.5s）；卡池 18→22。
+- **TTK 平衡校准**：`wilds.hpMul 0.90→0.85`、`ruins.armorFront 0.65→0.70`、`ruins.armorRear 1.25→1.10`（v47.1 校准后残垣炮垒 P1 正面受伤 70%、背面 110%，P2 全 1.0）；forge / mire / sand 不调；估算模型 + 自动机，非人类实战。
+- **兼容性**：无新增存储键；`tincan.run` 仍 v:2；v47.0.0 旧档照常读取；PWA 缓存名 `tincan-v47.1.0`。
+- **成就仍为 11 个**、Heat 1–10、波间事件（补给箱 / 祭坛）、每日挑战规则均不变。
+
+### 18.2 发布物命名
+
+| 项 | 文件名 / 位置 | 用途 | 状态 |
+|---|---|---|---|
+| HTML5 试玩包（itch 页内试玩） | `tincan-html5-v47.1.0.zip` | itch HTML5 embed；上传后勾选 browser play，先在 itch 页内亲自试玩 | `[待 Lead 回填：字节数 / SHA-256]` |
+| 离线下载包 | `TINCAN-v47.1.0.zip`（`github-publish/dist/`，即 GitHub Release v47.1.0 资产） | itch 离线下载 + GitHub Release 资产 | `[待 Lead 回填：字节数 / SHA-256]` |
+| 页面描述 | `[待 Lead 回填：描述文件名 / 更新记录]` | 粘贴到 itch 项目描述（HTML 源模式） | `[待 Lead 回填]` |
+| Devlog | `[待 Lead 回填：Devlog 链接]` | itch 公告 | `[待 Lead 回填]` |
+
+- 入口：`index.html` = `index.v47.1.0.html`，**968,929 字节**，SHA-256 `452159BCA0F05D20EB97DB8EC45CEB4EA8A23044DCCE14400A064D6DE9DBA4B2`。
+- `dist/TINCAN-v47.1.0.zip` 字节与 SHA 见 `docs/project/RELEASE_RECORD_v47.1.0.md` 与 GitHub Release `v47.1.0`。
+- 保留 v47.0.0 的 `tincan-html5-v47.0.0.zip`（975,395 字节 / `CDAB4905…4911`）、`TINCAN-v47.0.0.zip`（1,006,478 字节 / `DEB20B0F…A3244`）与更早版本资产；回退见 `docs/ROLLBACK_v47.1.0.md`。
+- 玩家侧存档按 origin 隔离（itch 页内试玩、离线 ZIP、GitHub Pages 三处互不相通）；同 origin 下存档键兼容，v47.0.0 旧档可直接读取。
+
+### 18.3 上线步骤（Lead / 用户执行）
+
+1. 上传 `tincan-html5-v47.1.0.zip` 到 itch HTML5 项目并勾选 browser play，亲自在 itch 页内试玩并通过（标题 `v47.1.0`、5 主题 BOSS、精英悬赏面板与 11 件军械库可见）。
+2. 上传 `TINCAN-v47.1.0.zip` 作为离线下载，版本号填 `v47.1.0`。
+3. 更新 itch 页面描述（5/5 主题 BOSS、精英悬赏、军械库 11 件、TTK 校准、兼容性说明）。
+4. 发布 Devlog 并置顶；可选更新短简介。
+5. 核对 GitHub Release `v47.1.0` 已创建、Pages 线上 `index.html` 哈希与本地一致（结果由 Lead 记入 `docs/project/RELEASE_RECORD_v47.1.0.md`）。
+
+### 18.4 线上核验（待 Lead 填）
+
+- [ ] itch HTML5 包已上传并页内试玩通过：`[待 Lead 回填：时间 / 字节数 / SHA-256]`
+- [ ] itch 离线包已上传：`[待 Lead 回填：时间 / 字节数 / SHA-256]`
+- [ ] 页面描述已更新：`[待 Lead 回填：描述版本 / 字符数]`
+- [ ] Devlog 已发布：`[待 Lead 回填：链接]`
+- [ ] GitHub Release `v47.1.0` 已创建：`[待 Lead 回填：target / 资产 digest]`
+- [ ] GitHub Pages 线上入口哈希与本地一致：`[待 Lead 回填：核验时间 / 哈希]`
+- [ ] 线上真实浏览器冒烟通过：`[待 Lead 回填：结果]`
