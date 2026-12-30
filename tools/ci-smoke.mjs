@@ -41,8 +41,8 @@ const ROOT = path.resolve(HERE, '..');
 /* ======================= 发布版本锚点（v46 发布时更新这里） ======================= */
 const EXPECTED_VERSION = process.env.CI_SMOKE_EXPECT_VERSION || 'v47.0.0';
 const EXPECTED_INDEX_SHA256 = (process.env.CI_SMOKE_EXPECT_SHA256
-  || '77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE').toUpperCase();
-const EXPECTED_INDEX_BYTES = Number(process.env.CI_SMOKE_EXPECT_BYTES || 935186);
+  || '9D4EFF53F6639B9871E3B90AC6FCF5E447A079C85DE0C6FC9C617B1CE97DA1FB').toUpperCase();
+const EXPECTED_INDEX_BYTES = Number(process.env.CI_SMOKE_EXPECT_BYTES || 943340);
 /* ================================================================================ */
 
 const PAGE_PATH = '/index.html?auto=1&gl=1&wave=1&seed=43';

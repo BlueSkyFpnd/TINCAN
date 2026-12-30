@@ -91,7 +91,7 @@ function drawTank(o){
 
 function partPal(key){ return PAL[(OPT.col[key]|0) % PAL.length] || PAL[0]; }
 
-const HULLF = [1, 1.06, 0.90, 1.16, 0.82, 0.96, 1.10, 0.84, 1.04];   // v47：索引 8 = 车体·炉心
+const HULLF = [1, 1.06, 0.90, 1.16, 0.82, 0.96, 1.10, 0.84, 1.04, 0.88, 1.00];   // v47：索引 8 = 车体·炉心；v47.1：9 = 掠影、10 = 棱镜
 const TRACKW = [5, 6.5, 4, 7, 3.5, 5, 3, 8];
 const AMMOCOL = ['#d8dce8','#e8c74a','#9fd45a','#e05252','#ff9a4a','#ffd27a','#ff7a5a'];
 
@@ -169,6 +169,21 @@ function drawHullShape(L, C, CK, fl, tread){
     ctx.fillRect(-hw+tw+3, -hw+3, 3, hw*2-6);
     ctx.fillStyle = midCol;
     ctx.fillRect(-hw+tw+1, -1, 7, 2);
+  } else if(L.hull===8){
+    // v47 炉心：核心舱口 + 余温橙灯
+    ctx.fillStyle = midCol; ctx.fillRect(-6, -hw+7, 12, 9);
+    ctx.fillStyle = '#ff9a4a'; ctx.fillRect(-3, -hw+9, 6, 5);
+    ctx.fillStyle = darkCol; ctx.fillRect(-6, -hw+7, 12, 1);
+  } else if(L.hull===9){
+    // v47.1 掠影：细长导流槽 + 冷蓝尾流条
+    ctx.fillStyle = darkCol; ctx.fillRect(-hw+tw+2, -2, hw*2-tw*2-4, 2);
+    ctx.fillStyle = 'rgba(150,220,255,0.85)'; ctx.fillRect(-hw+tw+3, -7, 3, 14);
+    ctx.fillStyle = midCol; ctx.fillRect(-hw+tw+2, -hw+5, 5, 2);
+  } else if(L.hull===10){
+    // v47.1 棱镜：三道折射棱线
+    ctx.fillStyle = midCol;
+    for(let i=0;i<3;i++) ctx.fillRect(-7+i*6, -hw+7, 2, hw*2-14);
+    ctx.fillStyle = darkCol; ctx.fillRect(-9, -hw+6, 18, 1); ctx.fillRect(-9, hw-7, 18, 1);
   } else {
     ctx.fillStyle = darkCol;
     for(let i=0;i<3;i++) ctx.fillRect(-hw+tw+2, hw-11+i*3, 8, 1);

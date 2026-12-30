@@ -3,7 +3,7 @@
   "version": "v47.0.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 933624,
+  "scriptBytes": 941778,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -50,8 +50,8 @@
     {
       "file": "js/07-fx-entities-gear.js",
       "title": "特效状态、实体、装备数据",
-      "lines": 199,
-      "bytes": 10941
+      "lines": 203,
+      "bytes": 11377
     },
     {
       "file": "js/08-input.js",
@@ -69,7 +69,7 @@
       "file": "js/10-movement-dash.js",
       "title": "移动与碰撞、冲刺",
       "lines": 79,
-      "bytes": 2524
+      "bytes": 2585
     },
     {
       "file": "js/11-bullets.js",
@@ -110,14 +110,14 @@
     {
       "file": "js/17-upgrade-cards.js",
       "title": "升级卡数据与抽取",
-      "lines": 154,
-      "bytes": 6991
+      "lines": 157,
+      "bytes": 7364
     },
     {
       "file": "js/18-run-start.js",
       "title": "开局 / 重来（startGame/reset）",
-      "lines": 119,
-      "bytes": 5796
+      "lines": 121,
+      "bytes": 6174
     },
     {
       "file": "js/19-run-save.js",
@@ -152,20 +152,20 @@
     {
       "file": "js/24-draw-tank.js",
       "title": "绘制：坦克（2D）",
-      "lines": 633,
-      "bytes": 24411
+      "lines": 648,
+      "bytes": 25267
     },
     {
       "file": "js/25-text-ui-shapes.js",
       "title": "文本绘制与 UI 形状级语言",
-      "lines": 98,
-      "bytes": 4307
+      "lines": 119,
+      "bytes": 5150
     },
     {
       "file": "js/26-hud.js",
       "title": "HUD",
       "lines": 278,
-      "bytes": 14153
+      "bytes": 14218
     },
     {
       "file": "js/27-card-draft.js",
@@ -182,8 +182,8 @@
     {
       "file": "js/29-garage.js",
       "title": "改装车间",
-      "lines": 142,
-      "bytes": 6811
+      "lines": 148,
+      "bytes": 7627
     },
     {
       "file": "js/30-title.js",
@@ -206,8 +206,8 @@
     {
       "file": "js/33-v47-meta-heat-armory.js",
       "title": "v47 Heat 1–10、钢铁徽章、军械库（V47_TXT/EN_V47）",
-      "lines": 516,
-      "bytes": 29476
+      "lines": 557,
+      "bytes": 33802
     },
     {
       "file": "js/34-qa-hooks.js",

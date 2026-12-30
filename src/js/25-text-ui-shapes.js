@@ -29,6 +29,27 @@ function cnFit(s,x,y,size,col,align,maxW,w){
   } while(true);
   ctx.fillStyle=col; ctx.fillText(s,x,y);
 }
+/* v47.1：放不下就缩字号，缩到 9px 仍放不下则截断加省略号 —— 车间里长描述（如新解锁车体）不会溢出到相邻格/预览面板上 */
+function cnClip(s,x,y,size,col,align,maxW,w){
+  s = tr(s);
+  let sz = Math.round(size * (OPT.ui||1));
+  ctx.textAlign = align||'left';
+  ctx.textBaseline='alphabetic';
+  const setF = function(z){ ctx.font = (w?w+' ':'')+z+'px '+CJKFONT; };
+  setF(sz);
+  while(sz > 9 && ctx.measureText(s).width > maxW){ sz -= 1; setF(sz); }
+  if(ctx.measureText(s).width > maxW){
+    const ell = '…';
+    let lo = 0, hi = s.length;
+    while(lo < hi){
+      const mid = Math.ceil((lo+hi)/2);
+      setF(sz);
+      if(ctx.measureText(s.slice(0, mid) + ell).width <= maxW) lo = mid; else hi = mid - 1;
+    }
+    s = s.slice(0, lo) + ell;
+  }
+  ctx.fillStyle=col; ctx.fillText(s,x,y);
+}
 
 /* ---------- P1b-5 UI 形状级语言（Canvas2D；只换形状/颜色/动效，不改布局与命中矩形） ---------- */
 const hudPip = { hp: -1, t: -9 };

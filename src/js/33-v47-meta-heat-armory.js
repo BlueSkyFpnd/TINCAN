@@ -32,7 +32,14 @@ const V47_TXT = {
     pal_aurora:      { name:'涂装·极光', desc:'新配色 · 车间可选' },
     card_glass:      { name:'玻璃大炮',  desc:'伤害 +2 · 生命上限 -1' },
     hull_forgeheart: { name:'车体·炉心', desc:'生命 +2 · 移速 -10% · 余温：每波开始若生命为 1 则回复 1 点' },
-    card_rail:       { name:'磁轨加速',  desc:'弹速 +35% · 穿透 +1 · 射速 -10%' }
+    card_rail:       { name:'磁轨加速',  desc:'弹速 +35% · 穿透 +1 · 射速 -10%' },
+    /* v47.1 二期 6 件（设计稿 B.3 / §5.2） */
+    hull_shade:      { name:'车体·掠影',     desc:'生命 -1 · 移速 +18% · 滑步：冲刺冷却 -25%' },
+    gadget_twin:     { name:'附件·双联炮座', desc:'弹丸 +1 · 射速 -10%' },
+    armor_ember:     { name:'装甲·余烬镀层', desc:'生命 +1 · 受伤无敌 +0.3s · 受击反弹 1' },
+    card_scav:       { name:'以战养战',      desc:'每 5 次击杀回复 1 生命（等级越高越易）' },
+    card_phase:      { name:'相位校准',      desc:'受伤无敌 +0.8s · 暴击 +10%' },
+    hull_prism:      { name:'车体·棱镜',     desc:'生命 +1 · 移速 -4% · 折光：受伤后无敌时间 +0.5s' }
   }
 };
 const EN_V47 = {
@@ -83,7 +90,29 @@ const EN_V47 = {
   '极光': 'Aurora',
   '生命+2 移速-10% · 余温：每波开始若生命为 1 则回 1 点': 'HP +2 · Speed -10% · Embers: at wave start, if at 1 HP heal 1',
   '伤害+2 · 生命上限-1': 'Damage +2 · Max HP -1',
-  '弹速+35% · 穿透+1 · 射速-10%': 'Bullet speed +35% · Pierce +1 · Fire rate -10%'
+  '弹速+35% · 穿透+1 · 射速-10%': 'Bullet speed +35% · Pierce +1 · Fire rate -10%',
+  /* v47.1 二期 6 件（军械库条目 + 车间 PARTS + 选卡 UPGS 三处显示文案） */
+  '车体·掠影': 'Hull · Shade',
+  '生命 -1 · 移速 +18% · 滑步：冲刺冷却 -25%': 'HP -1 · Speed +18% · Slipstep: dash cooldown -25%',
+  '附件·双联炮座': 'Gadget · Twin Mount',
+  '弹丸 +1 · 射速 -10%': 'Projectiles +1 · Fire rate -10%',
+  '装甲·余烬镀层': 'Armor · Ember Plating',
+  '生命 +1 · 受伤无敌 +0.3s · 受击反弹 1': 'HP +1 · Post-hit invulnerability +0.3s · Thorns 1',
+  '以战养战': 'Scavenger',
+  '每 5 次击杀回复 1 生命（等级越高越易）': 'Heal 1 per 5 kills (cheaper at higher levels)',
+  '相位校准': 'Phase Tune',
+  '受伤无敌 +0.8s · 暴击 +10%': 'Post-hit invulnerability +0.8s · Crit +10%',
+  '车体·棱镜': 'Hull · Prism',
+  '生命 +1 · 移速 -4% · 折光：受伤后无敌时间 +0.5s': 'HP +1 · Speed -4% · Refract: post-hit invulnerability +0.5s',
+  '掠影': 'Shade',
+  '棱镜': 'Prism',
+  '余烬镀层': 'Ember Plating',
+  '双联炮座': 'Twin Mount',
+  '生命-1 移速+18% · 滑步：冲刺冷却-25%': 'HP -1 · Speed +18% · Slipstep: dash cooldown -25%',
+  '生命+1 移速-4% · 折光：受伤后无敌时间 +0.5s': 'HP +1 · Speed -4% · Refract: post-hit invulnerability +0.5s',
+  '生命+1 · 受伤无敌+0.3s · 受击反弹 1': 'HP +1 · Post-hit invulnerability +0.3s · Thorns 1',
+  '弹丸+1 · 射速-10%': 'Projectiles +1 · Fire rate -10%',
+  '受伤无敌+0.8s · 暴击+10%': 'Post-hit invulnerability +0.8s · Crit +10%'
 };
 (function(){ for(const k in EN_V47){ if(Object.prototype.hasOwnProperty.call(EN_V47, k) && !Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = EN_V47[k]; } })();
 let V47_MEM_ONLY = false;            // ?heat=N / ?unlock=asc|meta|all：仅本次加载的内存覆盖，不写盘
@@ -197,13 +226,20 @@ function v47AscUnlock(){
 /* ---------- tincan.meta：钢铁徽章 {v, badges, earned, granted:{key:ts}, owned:{id:1}} ---------- */
 const V47_META_KEY = 'tincan.meta';
 const V47_ACH_BADGES = { first_clear:5, no_revive_wave5:10, wave_10:10, boss_first:10, kills_100:10, score_5000:10, cards_5:10, daily_done:5, wave_20:15, asc_first:15, asc_melt:40 };
-/* MVP 货架：2 配色 + 车体·炉心 + 玻璃大炮 + 磁轨加速（合计 95）；按价格升序展示 */
+/* 军械库货架（11 件，合计 295）：按价格升序展示，同价 MVP 在前；v47.1 二期 6 件只追加（MVP 5 件的 id/价格/条件不变）
+   条件：forgeheart=已拥有车体·炉心；asc=已解锁进阶难度；h3_boss10=以 Heat≥3 击败第 10 波 BOSS（ASC.flags.h3_boss10） */
 const V47_SHOP = [
-  { id:'pal_rustgold',    kind:'pal',  price:10, cond:'',            name:V47_TXT.items.pal_rustgold.name,    desc:V47_TXT.items.pal_rustgold.desc },
-  { id:'pal_aurora',      kind:'pal',  price:10, cond:'',            name:V47_TXT.items.pal_aurora.name,      desc:V47_TXT.items.pal_aurora.desc },
-  { id:'card_glass',      kind:'card', price:20, cond:'',            name:V47_TXT.items.card_glass.name,      desc:V47_TXT.items.card_glass.desc },
-  { id:'hull_forgeheart', kind:'hull', price:25, cond:'',            name:V47_TXT.items.hull_forgeheart.name, desc:V47_TXT.items.hull_forgeheart.desc },
-  { id:'card_rail',       kind:'card', price:30, cond:'',            name:V47_TXT.items.card_rail.name,       desc:V47_TXT.items.card_rail.desc }
+  { id:'pal_rustgold',    kind:'pal',    price:10, cond:'',            name:V47_TXT.items.pal_rustgold.name,    desc:V47_TXT.items.pal_rustgold.desc },
+  { id:'pal_aurora',      kind:'pal',    price:10, cond:'',            name:V47_TXT.items.pal_aurora.name,      desc:V47_TXT.items.pal_aurora.desc },
+  { id:'card_glass',      kind:'card',   price:20, cond:'',            name:V47_TXT.items.card_glass.name,      desc:V47_TXT.items.card_glass.desc },
+  { id:'hull_forgeheart', kind:'hull',   price:25, cond:'',            name:V47_TXT.items.hull_forgeheart.name, desc:V47_TXT.items.hull_forgeheart.desc },
+  { id:'card_phase',      kind:'card',   price:25, cond:'',            name:V47_TXT.items.card_phase.name,      desc:V47_TXT.items.card_phase.desc },
+  { id:'armor_ember',     kind:'armor',  price:30, cond:'',            name:V47_TXT.items.armor_ember.name,     desc:V47_TXT.items.armor_ember.desc },
+  { id:'card_rail',       kind:'card',   price:30, cond:'',            name:V47_TXT.items.card_rail.name,       desc:V47_TXT.items.card_rail.desc },
+  { id:'card_scav',       kind:'card',   price:30, cond:'',            name:V47_TXT.items.card_scav.name,       desc:V47_TXT.items.card_scav.desc },
+  { id:'hull_shade',      kind:'hull',   price:35, cond:'forgeheart', name:V47_TXT.items.hull_shade.name,      desc:V47_TXT.items.hull_shade.desc },
+  { id:'gadget_twin',     kind:'gadget', price:35, cond:'asc',         name:V47_TXT.items.gadget_twin.name,     desc:V47_TXT.items.gadget_twin.desc },
+  { id:'hull_prism',      kind:'hull',   price:45, cond:'h3_boss10',  name:V47_TXT.items.hull_prism.name,      desc:V47_TXT.items.hull_prism.desc }
 ];
 function v47MetaDefaults(){ return { v:1, badges:0, earned:0, granted:{}, owned:{} }; }
 function v47MetaLoad(){
@@ -303,9 +339,10 @@ function v47OnBossKilled(e, waveOpt){
 }
 
 /* ---------- 解锁物门控（只追加尾部；旧索引恒 owned；未知 id 保留但不生效） ---------- */
-const V47_PART_ITEM = { 'hull:8': 'hull_forgeheart' };
+/* 只追加尾部：hull[8..10] / gadget[11] / armor[8] / UPGS 末尾 glass,rail,scav,phase —— 旧索引 0..N-1 永不在表内（恒 owned） */
+const V47_PART_ITEM = { 'hull:8': 'hull_forgeheart', 'hull:9': 'hull_shade', 'hull:10': 'hull_prism', 'gadget:11': 'gadget_twin', 'armor:8': 'armor_ember' };
 const V47_PAL_ITEM  = { 10: 'pal_rustgold', 11: 'pal_aurora' };
-const V47_CARD_ITEM = { glass: 'card_glass', rail: 'card_rail' };
+const V47_CARD_ITEM = { glass: 'card_glass', rail: 'card_rail', scav: 'card_scav', phase: 'card_phase' };
 function v47PartOwned(key, i){ const it = V47_PART_ITEM[key + ':' + i]; return it ? !!META.owned[it] : true; }
 function v47PalOwned(i){ const it = V47_PAL_ITEM[i|0]; return it ? !!META.owned[it] : true; }
 function v47CardAllowed(id){ const it = V47_CARD_ITEM[id]; return it ? !!META.owned[it] : true; }
@@ -454,7 +491,9 @@ function v47DrawPanelTabs(L, active){
 function v47ArmoryLayout(){
   const L = v46PanelLayout();
   const x0 = L.px + 20, y0 = L.py + 74, lw = L.pw - 40, lh = L.ph - 74 - 14;
-  const cols = (W >= 700 && lw >= 560) ? 2 : 1;
+  // v47.1：11 件。逻辑宽 630（640×360 视口）若守 W>=700 会退成 1 列 11 行（rowH≈28 三行字挤在一起）→
+  //        改为按可用宽度选双列（lw>=420 中文 / lw>=500 英文：EN 描述更长，560×360 视口下保持单列）
+  const cols = (lw >= (LANG === 'en' ? 500 : 420)) ? 2 : 1;
   const rows = Math.ceil(V47_SHOP.length / cols);
   const rowH = lh / rows;
   const colW = (lw - (cols - 1) * 12) / cols;
@@ -478,22 +517,24 @@ function v47DrawArmory(L){
     ctx.fillRect(x, y + 2, 3, rowH - 4);
     const nameFs = clamp(Math.round(rowH * 0.30), 11, 17);
     const priceFs = clamp(Math.round(rowH * 0.26), 10, 15);
-    const descFs = clamp(Math.round(rowH * 0.22), 9, 13);
+    const descFs = clamp(Math.round(rowH * 0.21), 9, 13);
+    const condFs = clamp(Math.round(rowH * 0.19), 9, 11);
     const left = x + 16, rightX = x + colW - 10;
-    // 右侧状态：已拥有（accent）/ ◆ 价格（可买 primaryHi；不足或条件未满足 灰）
+    const narrow = colW < 260;                 // 540 逻辑宽（560×360 视口）等窄格：省掉「解锁」小标签，把宽度让给描述/条件
+    // 第一行：名称（左）+ 右侧状态（已拥有 accent / ◆ 价格：可买 primaryHi，不足或条件未满足 灰）
     let stat = '', statCol = 'rgba(140,148,160,0.62)';
     if(st.owned){ stat = '✓ ' + tr(V47_TXT.owned); statCol = T.accent || '#74CFC6'; }
     else { stat = '◆ ' + it.price; statCol = st.canBuy ? (T.primaryHi || '#FFDFA8') : 'rgba(140,148,160,0.62)'; }
-    const statW = Math.min(colW * 0.5, 150);
-    cnFit(stat, rightX, y + rowH * 0.42, priceFs, statCol, 'right', statW, 'bold');
-    cnFit(tr(it.name), left, y + rowH * 0.42, nameFs, st.owned ? (T.primaryHi || '#FFDFA8') : 'rgba(228,224,216,0.92)', 'left', colW - 26 - statW - 8, st.owned ? 'bold' : '');
-    // 第二行：描述（左）+ 解锁/条件标签（右）
-    let tag = '', tagCol = T.accent || '#74CFC6';
-    if(st.cond){ tag = tr(st.cond); tagCol = 'rgba(150,158,168,0.72)'; }
-    else if(!st.owned && st.affordable) tag = tr(V47_TXT.unlock);
-    const tagW = tag ? Math.min(colW * 0.5, 190) : 0;
-    if(tag) cnFit(tag, rightX, y + rowH * 0.76, descFs, tagCol, 'right', tagW, st.cond ? '' : 'bold');
-    cnFit(tr(it.desc), left, y + rowH * 0.76, descFs, st.owned ? 'rgba(228,224,216,0.86)' : 'rgba(176,182,190,0.78)', 'left', colW - 28 - (tag ? tagW + 8 : 0), '');
+    const statW = Math.min(colW * 0.42, 150);
+    cnFit(stat, rightX, y + rowH * 0.38, priceFs, statCol, 'right', statW, 'bold');
+    cnFit(tr(it.name), left, y + rowH * 0.38, nameFs, st.owned ? (T.primaryHi || '#FFDFA8') : 'rgba(228,224,216,0.92)', 'left', colW - 26 - statW - 8, st.owned ? 'bold' : '');
+    // 第二行：描述（左）+ 「解锁」标签（右，仅可买且非窄格）
+    const tag = (!st.owned && st.canBuy && !narrow) ? tr(V47_TXT.unlock) : '';
+    const tagW = tag ? descFs * 2 + 6 : 0;
+    if(tag) cnFit(tag, rightX, y + rowH * 0.70, descFs, T.accent || '#74CFC6', 'right', tagW, 'bold');
+    cnFit(tr(it.desc), left, y + rowH * 0.70, descFs, st.owned ? 'rgba(228,224,216,0.86)' : 'rgba(176,182,190,0.78)', 'left', colW - 28 - (tag ? tagW + 8 : 0), '');
+    // 第三行：条件未满足 → 条件原文单独一行（灰，小字；不挤占描述行，避免与长描述互相压字）
+    if(st.cond) cnFit(tr(st.cond), left, y + rowH * 0.92, condFs, 'rgba(150,158,168,0.80)', 'left', colW - 28, '');
   }
 }
 function v47DrawArmoryMsg(L){

@@ -24,7 +24,10 @@ const UPGS = [
   {id:'freeze', n:'减速弹',   d:'命中使敌人减速 1.5 秒',        max:13, f(){ P.freeze=1; }},
   // v47 军械库解锁卡（未拥有不进抽卡池：v47CardAllowed；效果只叠加现有 P 字段）
   {id:'glass',  n:'玻璃大炮', d:'伤害+2 · 生命上限-1',           max:3, f(){ P.dmg+=2; P.maxhp=Math.max(1,P.maxhp-1); if(P.hp>P.maxhp) P.hp=P.maxhp; }},
-  {id:'rail',   n:'磁轨加速', d:'弹速+35% · 穿透+1 · 射速-10%',  max:3, f(){ P.bspd*=1.35; P.pierce+=1; P.rate*=1.10; }}
+  {id:'rail',   n:'磁轨加速', d:'弹速+35% · 穿透+1 · 射速-10%',  max:3, f(){ P.bspd*=1.35; P.pierce+=1; P.rate*=1.10; }},
+  // v47.1 军械库二期解锁卡（同样只在 owned 后经 v47CardAllowed 进入卡池）
+  {id:'scav',   n:'以战养战', d:'每 5 次击杀回复 1 生命（等级越高越易）', max:4, f(){ P.vamp = P.vamp ? Math.max(2, P.vamp-1) : 5; }},
+  {id:'phase',  n:'相位校准', d:'受伤无敌+0.8s · 暴击+10%',        max:3, f(){ P.shield+=0.8; P.crit+=0.10; }}
 ];
 const CARD_GAP = 16;
 
