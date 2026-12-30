@@ -395,3 +395,19 @@ function setLanguage(lang){
 }
 syncDocLang();
 
+/* v47.2：手柄支持 + 键盘按键重绑定 新增文案（独立块，便于合并） */
+Object.assign(EN, {
+  "按键设置": "Controls",
+  "修改 ›": "Edit ›",
+  "点击动作行，再按下新按键": "Click an action, then press a new key",
+  "上移": "Move Up",
+  "下移": "Move Down",
+  "左移": "Move Left",
+  "右移": "Move Right",
+  "开火": "Fire",
+  "切换视角": "Toggle View",
+  "扫描线": "Scanlines",
+  "全屏": "Fullscreen",
+  "按下新按键…（Esc 取消）": "Press a key… (Esc cancels)",
+  "恢复默认": "Restore Defaults"
+});

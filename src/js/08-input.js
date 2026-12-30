@@ -166,7 +166,104 @@ function updStick(st, p){
   else { st.dx=dx/R; st.dy=dy/R; st.knob=m; }
 }
 
+/* ---------- v47.2：手柄（Gamepad API，standard mapping） ----------
+   PAD 只读外部手柄状态：无手柄时全部清零，不碰 keys/mouse/stick/RNG/recentInput/touchMode。
+   mx/my = 屏幕系移动向量（与 WASD 同义，随后走同一套 yaw 旋转）；amag>0 时 ang = 世界系瞄准角。 */
+const PAD = { connected:false, id:'', mx:0, my:0, ax:0, ay:0, amag:0, aim:false, ang:0, fire:false, edges:{} };
+let PAD_SIM = null;                    // QA 注入覆盖（__v46.simPad）；null = 读真实手柄
+let padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
+function padBtn(gp, i){
+  const b = (gp && gp.buttons) ? gp.buttons[i] : null;
+  if(b === undefined || b === null) return { pressed:false, value:0 };
+  if(typeof b === 'number') return { pressed:b > 0.5, value:b };
+  const v = (typeof b.value === 'number') ? b.value : (b.pressed ? 1 : 0);
+  return { pressed:!!b.pressed || v > 0.5, value:v };
+}
+function padReset(){
+  PAD.connected = false; PAD.id = ''; PAD.mx = 0; PAD.my = 0; PAD.ax = 0; PAD.ay = 0; PAD.amag = 0;
+  PAD.aim = false; PAD.ang = 0; PAD.fire = false;
+  PAD.edges = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
+  padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
+}
+function pollGamepad(){
+  let src = null;
+  try{
+    if(PAD_SIM) src = PAD_SIM;
+    else if(typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function'){
+      const gps = navigator.getGamepads();
+      if(gps){ for(let i=0;i<gps.length;i++){ const g = gps[i]; if(g && g.connected){ src = g; break; } } }
+    }
+  }catch(e){ src = null; }
+  if(!src){ padReset(); return; }
+  const ax = Array.isArray(src.axes) ? src.axes : [];
+  const lx = +ax[0] || 0, ly = +ax[1] || 0, rx = +ax[2] || 0, ry = +ax[3] || 0;
+  const bA = padBtn(src, 0), bB = padBtn(src, 1), bRB = padBtn(src, 5), bRT = padBtn(src, 7),
+        bBack = padBtn(src, 8), bStart = padBtn(src, 9),
+        bUp = padBtn(src, 12), bDown = padBtn(src, 13), bLeft = padBtn(src, 14), bRight = padBtn(src, 15);
+  // 左摇杆：死区 0.20、重标定到 0..1；与 D-pad 求和后 clamp 到长度 1
+  let mx = lx, my = ly;
+  const lm = Math.hypot(mx, my);
+  if(lm < 0.20){ mx = 0; my = 0; }
+  else { const k = Math.min(1, (lm - 0.20) / 0.80) / lm; mx *= k; my *= k; }
+  if(bLeft.pressed)  mx -= 1;
+  if(bRight.pressed) mx += 1;
+  if(bUp.pressed)    my -= 1;
+  if(bDown.pressed)  my += 1;
+  const mm = Math.hypot(mx, my);
+  if(mm > 1){ mx /= mm; my /= mm; }
+  // 右摇杆：mag>0.30 有效；方向按与移动相同的 yaw 变换转到世界系
+  const am = Math.hypot(rx, ry);
+  let aax = 0, aay = 0, amag = 0;
+  if(am > 0.30){ amag = Math.min(1, (am - 0.30) / 0.70); aax = rx / am; aay = ry / am; }
+  PAD.connected = true; PAD.id = String(src.id || 'gamepad');
+  PAD.mx = mx; PAD.my = my;
+  PAD.ax = aax; PAD.ay = aay; PAD.amag = amag; PAD.aim = amag > 0;
+  PAD.ang = PAD.aim ? Math.atan2(-aax * SIN_YAW + aay * COS_YAW, aax * COS_YAW + aay * SIN_YAW) : 0;
+  PAD.fire = (bRT.value > 0.5 || bRT.pressed || bRB.value > 0.5 || bRB.pressed);
+  // 边沿检测：只在 false→true 时触发一次
+  const cur = { a:bA.pressed, b:bB.pressed, start:bStart.pressed, back:bBack.pressed,
+                up:bUp.pressed, down:bDown.pressed, left:bLeft.pressed, right:bRight.pressed };
+  const E = {};
+  for(const k in cur) E[k] = !!cur[k] && !padPrev[k];
+  padPrev = cur;
+  PAD.edges = E;
+  // ---- 按键设置子面板打开时：Start/Back 关闭子面板，其余手柄动作不触发 ----
+  if(keysPanel){
+    if(E.start || E.back){ keysPanel = false; keysCapture = null; SFX.ui(); }
+    return;
+  }
+  if(tutorialStep < 0 && !v46Panel){
+    if(E.start){                        // 与 keydown 的 KeyP/Escape 分支同语义
+      if(!paused) S.jumpSel = S.wave;
+      if(paused && settingsFromMenu){ paused = false; settingsFromMenu = false; }
+      else if(S.mode==='play'||S.mode==='cards'||S.mode==='between'){ paused = !paused; if(paused) mouse.down = false; }
+    }
+    if(E.back){                         // 与 KeyV 相同
+      OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui();
+    }
+    if(E.a){
+      if(S.mode==='title' && !paused){ initAudio(); startGame(WAVES_TO[S.sel]); }
+      else if(S.mode==='play' && !demo){ tryDash(); }
+    }
+    if(S.mode==='title' && !paused){    // 标题：D-pad 左右改起点（边沿）
+      if(E.left)  S.sel = (S.sel + WAVES_TO.length - 1) % WAVES_TO.length;
+      if(E.right) S.sel = (S.sel + 1) % WAVES_TO.length;
+    }
+  }
+}
+
 addEventListener('keydown', e=>{
+  /* v47.2：按键设置子面板打开时吞掉输入；捕获中把新键绑定给当前动作 */
+  if(keysPanel){
+    e.preventDefault();
+    if(keysCapture){
+      if(e.code==='Escape'){ if(!e.repeat){ keysCapture = null; SFX.ui(); } }
+      else if(!e.repeat){ keyBindSet(keysCapture, e.code); }
+      return;
+    }
+    if((e.code==='Escape' || e.code==='KeyP') && !e.repeat){ keysPanel = false; keysCapture = null; SFX.ui(); }
+    return;
+  }
   if(!e.repeat) recentInput = 'kb';
   if(tutorialStep >= 0){
     if(e.code==='Space' || e.code==='Enter' || e.code==='ArrowRight'){ e.preventDefault(); initAudio(); tutorialNext(); return; }
@@ -180,18 +277,19 @@ addEventListener('keydown', e=>{
   }
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
-  if((e.code==='ShiftLeft'||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
-  if(e.code==='KeyC'){ OPT.crt=!OPT.crt; saveOpt(); rebuildFilters(); }
-  if(e.code==='KeyV' && !e.repeat){ OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui(); }
-  if(e.code==='KeyF'){ goFullscreen(); }
+  if((e.code===keyFor('dash')||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
+  if(e.code===keyFor('scan')){ OPT.crt=!OPT.crt; saveOpt(); rebuildFilters(); }
+  if(e.code===keyFor('view') && !e.repeat){ OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui(); }
+  if(e.code===keyFor('full')){ goFullscreen(); }
   if(e.code==='KeyP'||e.code==='Escape'){
     if(!paused) S.jumpSel = S.wave;
     if(paused && settingsFromMenu){ paused=false; settingsFromMenu=false; }
     else if(S.mode==='play'||S.mode==='cards'||S.mode==='between'){ paused=!paused; if(paused) mouse.down=false; }
+    if(!paused){ keysPanel=false; keysCapture=null; }
   }
   if(S.mode==='title'){
-    if(e.code==='ArrowLeft'||e.code==='KeyA') S.sel = (S.sel+WAVES_TO.length-1)%WAVES_TO.length;
-    if(e.code==='ArrowRight'||e.code==='KeyD') S.sel = (S.sel+1)%WAVES_TO.length;
+    if(e.code==='ArrowLeft'||e.code===keyFor('left')) S.sel = (S.sel+WAVES_TO.length-1)%WAVES_TO.length;
+    if(e.code==='ArrowRight'||e.code===keyFor('right')) S.sel = (S.sel+1)%WAVES_TO.length;
   }
   if(e.code==='Space'||e.code==='Enter'){
     initAudio();
@@ -206,6 +304,7 @@ addEventListener('blur', ()=>{
   stick.left=null; stick.right=null;
   activeTouch.clear();
   if(camGesture){ camGesture=null; camDampActive=true; }
+  padReset();                       // v47.2：手柄边沿/向量一并清零
 });
 addEventListener('contextmenu', e=>e.preventDefault());
 
@@ -296,4 +395,3 @@ function endPointer(e){
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('pointerleave', e=>{ if(e.pointerType!=='touch') mouse.down=false; });
-

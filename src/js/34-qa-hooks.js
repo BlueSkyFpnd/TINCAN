@@ -47,6 +47,41 @@ Object.assign(window.__v47, {
   texts: function(){ return { txt: V47_TXT, en: EN_V47 }; }
 });
 
+/* v47.2：手柄注入 + 手柄/键位只读查询（增量挂载到 __v46，不改旧字段名/义） */
+Object.assign(window.__v46, {
+  simPad: function(o){
+    if(o === null || o === undefined){ PAD_SIM = null; return null; }
+    if(typeof o !== 'object') return null;
+    PAD_SIM = {
+      id: String(o.id || 'sim'),
+      connected: true,
+      axes: Array.isArray(o.axes) ? o.axes.slice(0, 4) : [0, 0, 0, 0],
+      buttons: Array.isArray(o.buttons) ? o.buttons.slice(0, 17).map(function(b){
+        if(typeof b === 'number') return { pressed: b > 0.5, value: b };
+        if(b && typeof b === 'object') return { pressed: !!b.pressed, value: (typeof b.value === 'number') ? b.value : (b.pressed ? 1 : 0) };
+        return { pressed:false, value:0 };
+      }) : []
+    };
+    return true;
+  },
+  padInfo: function(){
+    return { connected: PAD.connected, id: PAD.id, mx: PAD.mx, my: PAD.my, ax: PAD.ax, ay: PAD.ay, amag: PAD.amag,
+             aim: !!PAD.aim, ang: PAD.ang, fire: !!PAD.fire, edges: Object.assign({}, PAD.edges || {}) };
+  },
+  keysInfo: function(){
+    const labels = {};
+    for(const k in KEY_DEFS) labels[k] = keyLabel((OPT.keys && OPT.keys[k]) || KEY_DEFS[k]);
+    return { keys: Object.assign({}, OPT.keys || {}), labels: labels, open: !!keysPanel, capture: keysCapture };
+  },
+  keysRects: function(){
+    const K = keysPanelLayout();
+    return { panel:{ x:K.px, y:K.py, w:K.pw, h:K.ph },
+             rows:K.rows.map(function(r){ return { id:r.id, label:r.label, x:r.x, y:r.y, w:r.w, h:r.h }; }),
+             defaults:{ x:K.btnDefaults.x, y:K.btnDefaults.y, w:K.btnDefaults.w, h:K.btnDefaults.h },
+             back:{ x:K.btnBack.x, y:K.btnBack.y, w:K.btnBack.w, h:K.btnBack.h } };
+  }
+});
+
 /* 标题界面：俯视 / 等距 一键切换（和 V 键等价，触屏也能点） */
 function viewToggleRect(){
   const CB = camBtns();
@@ -157,4 +192,3 @@ function clickTitle(p){
   if(B.ach && inRect(p, B.ach)){ SFX.ui(); v46Panel = 'ach'; v47PanelTab = 'ach'; return; }   // v46：成就面板（v47：带 成就/军械库 tab）
   if(B.hist && inRect(p, B.hist)){ SFX.ui(); v46Panel = 'hist'; return; }        // v46：战绩面板
 }
-

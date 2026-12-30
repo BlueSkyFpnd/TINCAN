@@ -24,7 +24,8 @@ const ROWDEF = [
   { id:'perf',   label:'性能档位', kind:'cycle' },
   { id:'gl',     label:'3D 渲染（WebGL）', kind:'toggle' },
   { id:'diff',   label:'难度', kind:'cycle' },
-  { id:'lang',   label:'语言', kind:'cycle' }
+  { id:'lang',   label:'语言', kind:'cycle' },
+  { id:'keys',   label:'按键设置', kind:'action' }   // v47.2：键盘按键重绑定入口（排在 lang 之后）
 ];
 
 function pauseLayout(){
@@ -73,7 +74,8 @@ function pauseLayout(){
 
   const sy0 = (showJump ? (jumpY + jumpH) : (by + bh)) + (compact ? 6 : 10);   // 每日局隐藏跳转行后设置行上移
   const bottomPad = compact ? 10 : 20;
-  const rh = Math.max(compact ? 16 : 21, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内
+  // v47.2：17 行设置（v47.1 语言行 + 按键设置行）→ 最小行高下调，保证所有行 y+rh 落在面板内
+  const rh = Math.max(compact ? 12 : 18, (py + ph - bottomPad - sy0)/ROWDEF.length);
   const rows = ROWDEF.map((d,i)=>({ def:d, id:d.id, label:d.label, x:px+28, y: sy0+i*rh, w: inner, h: rh }));
   return {px,py,pw,ph,acts,rows,rh,jump:jump,compact,showJump:showJump,titleY:py + (compact ? 26 : Math.round(ph*0.10))};
 }
@@ -128,7 +130,74 @@ function optSet(id, d){
   saveOpt();
 }
 
+/* ---------- v47.2：按键设置子面板（键盘按键重绑定） ---------- */
+let keysPanel = false, keysCapture = null;
+function keysPanelLayout(){
+  const L = pauseLayout();
+  const compact = L.compact;
+  const px = L.px, py = L.py, pw = L.pw, ph = L.ph;
+  const inner = pw - 56, x0 = px + 28;
+  const btnH = compact ? 26 : Math.min(40, Math.round(ph*0.085));
+  const btnY = py + ph - (compact ? 10 : 20) - btnH;
+  const top = py + (compact ? 48 : Math.round(ph*0.165));
+  const bot = btnY - (compact ? 8 : 12);
+  const rowH = Math.max(14, Math.min(44, (bot - top)/KEY_ROWS.length));
+  const rows = KEY_ROWS.map((d,i)=>({ id:d.id, label:d.label, x:x0, y:top + i*rowH, w:inner, h:rowH }));
+  const bw = Math.min(180, (inner - 16)/2);
+  const bx = x0 + (inner - (2*bw + 16))/2;
+  return { px:px, py:py, pw:pw, ph:ph, compact:compact, titleY:L.titleY, rows:rows, rowH:rowH,
+           btnDefaults:{ x:bx, y:btnY, w:bw, h:btnH }, btnBack:{ x:bx+bw+16, y:btnY, w:bw, h:btnH } };
+}
+function keyBindSet(action, code){
+  if(!KEY_DEFS[action] || typeof code !== 'string' || !code || code === 'Escape') return false;
+  const cur = normKeys(OPT.keys);
+  const old = cur[action];
+  if(code !== old){
+    // 冲突：该 code 已绑定到另一动作 → 两个动作交换绑定
+    for(const k in KEY_DEFS){
+      if(k !== action && cur[k] === code){ cur[k] = old; break; }
+    }
+    cur[action] = code;
+  }
+  OPT.keys = cur;
+  keysCapture = null;
+  saveOpt();
+  SFX.ui();
+  return true;
+}
+function clickKeysPanel(p){
+  const K = keysPanelLayout();
+  if(inRect(p, K.btnDefaults)){ OPT.keys = keyDefaults(); keysCapture = null; saveOpt(); SFX.ui(); return; }
+  if(inRect(p, K.btnBack)){ keysPanel = false; keysCapture = null; SFX.ui(); return; }
+  for(const r of K.rows){
+    if(inRect(p, r)){ keysCapture = r.id; SFX.ui(); return; }
+  }
+}
+function drawKeysPanel(){
+  const K = keysPanelLayout();
+  uiPanel(K.px, K.py, K.pw, K.ph, { fill:'rgba(14,18,22,1)', main:true, accent: ART.tok.primary, border: ART.tok.border });
+  txt('按键设置', K.px+28, K.titleY, K.compact ? 18 : 22, ART.tok.primaryHi || '#FFDFA8');
+  cnFit('点击动作行，再按下新按键', K.px+K.pw-28, K.titleY, K.compact ? 10 : 13, ART.tok.muted || '#A7B2B8', 'right', K.pw-220);
+  for(const r of K.rows){
+    const hv = inRect(mouse, r) && !touchMode;
+    ctx.fillStyle = hv ? 'rgba(42,52,60,0.62)' : 'rgba(16,20,24,0.45)';
+    ctx.fillRect(r.x, r.y+2, r.w, r.h-4);
+    if(hv){ ctx.fillStyle = ART.tok.primary || '#F0A950'; ctx.fillRect(r.x, r.y+4, 2, r.h-8); }
+    const fs = Math.min(18, Math.max(10, Math.round(r.h*0.42)));
+    cnFit(r.label, r.x+18, r.y+r.h/2+fs*0.36, fs, ART.tok.text || '#F0ECE2', 'left', r.w*0.5);
+    const cap = (keysCapture === r.id);
+    const curKey = (OPT.keys && OPT.keys[r.id]) || KEY_DEFS[r.id];
+    const rightTxt = cap ? '按下新按键…（Esc 取消）' : keyLabel(curKey);
+    const col = (cap || hv) ? (ART.tok.primaryHi || '#FFDFA8') : '#ffd79a';
+    cnFit(rightTxt, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, col, 'right', r.w*0.5, 'bold');
+  }
+  uiBtn(K.btnDefaults, '恢复默认', { fs: Math.min(18, Math.round(K.btnDefaults.h*0.42)) });
+  uiBtn(K.btnBack, '返回', { main:true, fs: Math.min(18, Math.round(K.btnBack.h*0.42)) });
+}
+
 function clickPause(p){
+  if(keysPanel){ clickKeysPanel(p); return; }   // v47.2：子面板打开时点击只走子面板（不关闭设置）
+  keysCapture = null;
   const L = pauseLayout();
   for(const a of L.acts){
     if(!inRect(p,a)) continue;
@@ -174,6 +243,8 @@ function clickPause(p){
         else if(d.id==='yaw'){ OPT.yaw = Math.round((t*120 - 60)/3)*3; applyYaw(OPT.yaw); refreshView(); saveOpt(); }
         else { OPT.shake = Math.round(t*10)/10; saveOpt(); }
       }
+    } else if(d.kind==='action'){
+      if(d.id==='keys'){ keysPanel = true; keysCapture = null; SFX.ui(); return; }   // v47.2：打开按键设置（不关闭设置、不改 paused）
     } else {
       optSet(d.id, 1);
     }
@@ -213,7 +284,7 @@ function drawPause(){
     ctx.fillStyle = hv ? 'rgba(42,52,60,0.55)' : 'rgba(16,20,24,0.40)';
     ctx.fillRect(r.x, r.y+2, r.w, r.h-4);
     if(hv){ ctx.fillStyle = ART.tok.primary || '#F0A950'; ctx.fillRect(r.x, r.y+4, 2, r.h-8); }
-    const fs = Math.min(19, Math.max(L.compact ? 11 : 10, Math.round(r.h*0.42)));
+    const fs = Math.min(19, Math.max(L.compact ? 11 : 10, Math.round(r.h*0.42)), Math.max(8, Math.floor(r.h-4)));   // v47.2：紧凑行高时封顶字号，避免行间文字相碰
     cnFit(r.label, r.x+18, r.y+r.h/2+fs*0.36, fs, ART.tok.text || '#F0ECE2', 'left', r.w-250);
 
     if(r.def.kind==='slider'){
@@ -234,9 +305,11 @@ function drawPause(){
         : r.id==='themeAmt' ? (Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt))*100)+'%') : (Math.round(val*100)+'%'), v.minus.x-14, r.y+r.h/2+6, 15, 'rgba(160,150,195,0.8)', 'right');
     } else if(r.def.kind==='cycle'){
       cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
+    } else if(r.def.kind==='action'){
+      cnFit('修改 ›', r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, hv ? (ART.tok.primaryHi || '#FFDFA8') : '#ffd79a', 'right', r.w-120, 'bold');
     } else {
       const on = (r.id==='crt') ? OPT.crt : (r.id==='sticks') ? OPT.sticks : (r.id==='gl') ? RENDER_GL : OPT.assist;
-      const pw2 = 62, ph2 = Math.min(28, r.h-10);
+      const pw2 = 62, ph2 = Math.max(6, Math.min(28, r.h-10));
       const bx = r.x+r.w-pw2-18, by2 = r.y+(r.h-ph2)/2;
       uiPanel(bx, by2, pw2, ph2, { fill: on ? (ART.tok.primary || '#F0A950') : 'rgba(16,20,24,0.85)', border: on ? (ART.tok.primaryHi || '#FFDFA8') : (ART.tok.border || '#3A4A52'), stripe: 0 });
       ctx.fillStyle = on ? '#1a1206' : 'rgba(220,226,230,0.78)';
@@ -244,5 +317,5 @@ function drawPause(){
       cn(on?'开':'关', bx-10, r.y+r.h/2+fs*0.36, fs, on ? (ART.tok.primaryHi || '#FFDFA8') : (ART.tok.text || '#F0ECE2'), 'right');
     }
   }
+  if(keysPanel) drawKeysPanel();   // v47.2：按键设置子面板（盖在设置面板之上）
 }
-
