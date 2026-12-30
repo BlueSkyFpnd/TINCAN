@@ -3,7 +3,7 @@
   "version": "v47.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 967367,
+  "scriptBytes": 967706,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -26,8 +26,8 @@
     {
       "file": "js/03-boss-variants.js",
       "title": "v47 主题 BOSS 变体（熔炉·熔渣暴君 / 废墟·残垣炮垒）与 bossZones、EN_V47B",
-      "lines": 770,
-      "bytes": 42151
+      "lines": 775,
+      "bytes": 42490
     },
     {
       "file": "js/04-audio.js",

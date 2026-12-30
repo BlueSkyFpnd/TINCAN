@@ -34,7 +34,7 @@ const BOSS_BY_THEME = [
   { id:'wilds', n:'荒原头狼', en:'Prairie Alpha', hpMul:0.85, spdMul:1.12, chargeMul:0.90,
     fan:{n:3, gap:0.16, spdMul:1.00}, ring:[10,14,18], col:'#d97a86', col2:'#ffd0d8', dark:'#6e2c3a',
     hint:'绕圈游斗：离开红色通道再还击',
-    lungeFirst:3.5, lungeCd:7.0, lungeCd2:5.8, lungeLen:240, lungeHalfW:26, lungeWarn:0.85, lungeT:0.38, lungeSpd:640, lungeHitR:20,
+    lungeFirst:2.0, lungeCd:7.0, lungeCd2:5.8, lungeLen:240, lungeHalfW:26, lungeWarn:0.85, lungeT:0.38, lungeSpd:640, lungeHitR:20,
     recover:0.40, recover2:0.30, packCd:[14,12,10.5], packN:2, packN60:3, packMax:4 },
   { id:'forge', n:'熔渣暴君', en:'Slag Tyrant', hpMul:1.08, spdMul:0.90, chargeMul:1.00,
     fan:{n:9, gap:0.105, spdMul:0.72}, ring:[10,14,18], col:'#e0904a', col2:'#ffe0b0', dark:'#7a3410',
@@ -42,7 +42,7 @@ const BOSS_BY_THEME = [
   { id:'mire', n:'泥沼潜鳄', en:'Mire Lurker', hpMul:1.00, spdMul:0.96, chargeMul:1.05,
     fan:{n:5, gap:0.15, spdMul:0.82}, ring:[10,14,18], col:'#7fa66a', col2:'#d6f0b8', dark:'#33422a',
     hint:'下潜不可选中：白环收完前离开出水点',
-    subFirst:5.0, subCd:[10.5, 9.0, 8.0], subCd2:7.5, subDur:1.15, subDur2:0.95, emergeR:62,
+    subFirst:2.5, subCd:[10.5, 9.0, 8.0], subCd2:7.5, subDur:1.15, subDur2:0.95, emergeR:62,
     emergeRing:8, emergeRing2:10, emergeSpd:0.70, emergeSpd2:0.72, emergeLife:2.2 },
   { id:'ruins', n:'残垣炮垒', en:'Ruin Bastion', hpMul:0.90, spdMul:0.98, chargeMul:1.05,
     fan:{n:5, gap:0.15, spdMul:1.00}, ring:[8,12,16], col:'#b8653a', col2:'#ffc48a', dark:'#5e2c14',
@@ -152,8 +152,13 @@ function v47BossPhase2Init(e){
   const B = v47BossById(e.variant); if(!B) return;
   e.armor = 1.0;          // 废墟：重甲剥落（P2 起全部 ×1.0）
   e.tele = null;          // 过载打断进行中的重炮/通道/旋臂蓄势预警
-  e.sigCd = v47BossSigInterval(B, e);
-  if(B.id === 'ruins') e.sig2Cd = v47BossSig2Interval(B, e);
+  // v47.1.1：转场不重置已累计的签名计时——保留剩余冷却并按 P2 间隔封顶，避免首轮签名被过载转场整段吃掉
+  const sigIv = v47BossSigInterval(B, e);
+  e.sigCd = Math.min(e.sigCd === undefined ? sigIv : Math.max(0, e.sigCd), sigIv);
+  if(B.id === 'ruins'){
+    const sig2Iv = v47BossSig2Interval(B, e);
+    e.sig2Cd = Math.min(e.sig2Cd === undefined ? sig2Iv : Math.max(0, e.sig2Cd), sig2Iv);
+  }
   if(B.id === 'wilds'){
     // 转场瞬间唤群 1 次（spawnQ 复用既有生成点 + 0.85s 入场预警环）；之后每 packCd 秒再唤（v47BossUpdate 内计时）
     v47WildsPackCall(e, B);
