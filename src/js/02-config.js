@@ -270,11 +270,50 @@ function tutNormalize(raw, legacyDone){
   t.replayCount = (typeof raw.replayCount === 'number' && isFinite(raw.replayCount)) ? Math.max(0, Math.floor(raw.replayCount)) : 0;
   return t;
 }
+/* ---------- v47.2：键盘按键重绑定（OPT.keys 默认值 + 读档校验 + 键码显示标签） ---------- */
+const KEY_DEFS = { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', fire:'Space', dash:'ShiftLeft', view:'KeyV', scan:'KeyC', full:'KeyF' };
+const KEY_ROWS = [
+  { id:'up',    label:'上移' },
+  { id:'down',  label:'下移' },
+  { id:'left',  label:'左移' },
+  { id:'right', label:'右移' },
+  { id:'fire',  label:'开火' },
+  { id:'dash',  label:'冲刺' },
+  { id:'view',  label:'切换视角' },
+  { id:'scan',  label:'扫描线' },
+  { id:'full',  label:'全屏' }
+];
+function keyDefaults(){ return Object.assign({}, KEY_DEFS); }
+function normKeys(raw){
+  // 只接受非空字符串；缺失键补默认；未知动作丢弃；非对象（旧档/坏档）→ 全默认
+  const out = keyDefaults();
+  if(raw && typeof raw === 'object' && !Array.isArray(raw)){
+    for(const k in KEY_DEFS){
+      const v = raw[k];
+      if(typeof v === 'string' && v.length > 0 && v.length <= 40) out[k] = v;
+    }
+  }
+  return out;
+}
+function keyFor(action){
+  const k = (typeof OPT !== 'undefined' && OPT && OPT.keys) ? OPT.keys[action] : '';
+  return (typeof k === 'string' && k) ? k : KEY_DEFS[action];
+}
+function keyLabel(code){
+  if(typeof code !== 'string' || !code) return '';
+  if(/^Key(.+)$/.test(code)) return code.slice(3);
+  if(/^Digit(.+)$/.test(code)) return code.slice(5);
+  if(/^F([1-9]|1[0-2])$/.test(code)) return code;
+  const M = { Space:'Space', ShiftLeft:'Shift', ShiftRight:'Shift', ControlLeft:'Ctrl', ControlRight:'Ctrl',
+    AltLeft:'Alt', AltRight:'Alt', Tab:'Tab', Enter:'Enter', NumpadEnter:'Enter', Backspace:'Backspace',
+    ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Escape:'Esc' };
+  return Object.prototype.hasOwnProperty.call(M, code) ? M[code] : code;
+}
 const OPT = (function(){
   const o = { vol:0.32, music:0.55, shake:0.5, crt:true, sticks:true, assist:false, diff:1,
               load:{hull:0, turret:0, ammo:0, armor:0, track:0, gadget:0, engine:0, decal:0},
               col:{hull:0, turret:2, track:0, gadget:2}, ui:1.0, zoom:1.4, warm:0.65, themeAmt:1.0, tilt:33, yaw:0,
-              tutorialDone:false, tutorial:null, perf:1 };
+              tutorialDone:false, tutorial:null, perf:1, keys:keyDefaults() };
   try{
     const raw = load('tincan.opt');
     if(raw){
@@ -301,10 +340,12 @@ const OPT = (function(){
       o.tutorialDone = o.tutorial.done;
       if(typeof o.perf !== 'number') o.perf = 1;
       o.perf = Math.max(0, Math.min(2, Math.round(o.perf)));
+      o.keys = normKeys(o.keys);   // v47.2：键位读档校验（旧档无 keys → 全默认）
     }
   }catch(e){}
   if(!o.tutorial || typeof o.tutorial !== 'object') o.tutorial = tutNormalize(null, o.tutorialDone);
   o.tutorialDone = !!o.tutorial.done;
+  if(!o.keys || typeof o.keys !== 'object') o.keys = keyDefaults();
   return o;
 })();
 function saveOpt(){

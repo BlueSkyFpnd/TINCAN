@@ -438,6 +438,22 @@ function setLanguage(lang){
 }
 syncDocLang();
 
+/* v47.2：手柄支持 + 键盘按键重绑定 新增文案（独立块，便于合并） */
+Object.assign(EN, {
+  "按键设置": "Controls",
+  "修改 ›": "Edit ›",
+  "点击动作行，再按下新按键": "Click an action, then press a new key",
+  "上移": "Move Up",
+  "下移": "Move Down",
+  "左移": "Move Left",
+  "右移": "Move Right",
+  "开火": "Fire",
+  "切换视角": "Toggle View",
+  "扫描线": "Scanlines",
+  "全屏": "Fullscreen",
+  "按下新按键…（Esc 取消）": "Press a key… (Esc cancels)",
+  "恢复默认": "Restore Defaults"
+});
 /* ---------- 3D 视图参数 ----------
    正交俯视 + 倾角 TILT：世界 (x,y) 在屏幕上纵向压缩 cos，高度 z 沿屏幕纵向
    偏移 -z*sin。所有绘制仍然发生在「压扁后的 2D 空间」，高度等价于向上平移
@@ -710,11 +726,50 @@ function tutNormalize(raw, legacyDone){
   t.replayCount = (typeof raw.replayCount === 'number' && isFinite(raw.replayCount)) ? Math.max(0, Math.floor(raw.replayCount)) : 0;
   return t;
 }
+/* ---------- v47.2：键盘按键重绑定（OPT.keys 默认值 + 读档校验 + 键码显示标签） ---------- */
+const KEY_DEFS = { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', fire:'Space', dash:'ShiftLeft', view:'KeyV', scan:'KeyC', full:'KeyF' };
+const KEY_ROWS = [
+  { id:'up',    label:'上移' },
+  { id:'down',  label:'下移' },
+  { id:'left',  label:'左移' },
+  { id:'right', label:'右移' },
+  { id:'fire',  label:'开火' },
+  { id:'dash',  label:'冲刺' },
+  { id:'view',  label:'切换视角' },
+  { id:'scan',  label:'扫描线' },
+  { id:'full',  label:'全屏' }
+];
+function keyDefaults(){ return Object.assign({}, KEY_DEFS); }
+function normKeys(raw){
+  // 只接受非空字符串；缺失键补默认；未知动作丢弃；非对象（旧档/坏档）→ 全默认
+  const out = keyDefaults();
+  if(raw && typeof raw === 'object' && !Array.isArray(raw)){
+    for(const k in KEY_DEFS){
+      const v = raw[k];
+      if(typeof v === 'string' && v.length > 0 && v.length <= 40) out[k] = v;
+    }
+  }
+  return out;
+}
+function keyFor(action){
+  const k = (typeof OPT !== 'undefined' && OPT && OPT.keys) ? OPT.keys[action] : '';
+  return (typeof k === 'string' && k) ? k : KEY_DEFS[action];
+}
+function keyLabel(code){
+  if(typeof code !== 'string' || !code) return '';
+  if(/^Key(.+)$/.test(code)) return code.slice(3);
+  if(/^Digit(.+)$/.test(code)) return code.slice(5);
+  if(/^F([1-9]|1[0-2])$/.test(code)) return code;
+  const M = { Space:'Space', ShiftLeft:'Shift', ShiftRight:'Shift', ControlLeft:'Ctrl', ControlRight:'Ctrl',
+    AltLeft:'Alt', AltRight:'Alt', Tab:'Tab', Enter:'Enter', NumpadEnter:'Enter', Backspace:'Backspace',
+    ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Escape:'Esc' };
+  return Object.prototype.hasOwnProperty.call(M, code) ? M[code] : code;
+}
 const OPT = (function(){
   const o = { vol:0.32, music:0.55, shake:0.5, crt:true, sticks:true, assist:false, diff:1,
               load:{hull:0, turret:0, ammo:0, armor:0, track:0, gadget:0, engine:0, decal:0},
               col:{hull:0, turret:2, track:0, gadget:2}, ui:1.0, zoom:1.4, warm:0.65, themeAmt:1.0, tilt:33, yaw:0,
-              tutorialDone:false, tutorial:null, perf:1 };
+              tutorialDone:false, tutorial:null, perf:1, keys:keyDefaults() };
   try{
     const raw = load('tincan.opt');
     if(raw){
@@ -741,10 +796,12 @@ const OPT = (function(){
       o.tutorialDone = o.tutorial.done;
       if(typeof o.perf !== 'number') o.perf = 1;
       o.perf = Math.max(0, Math.min(2, Math.round(o.perf)));
+      o.keys = normKeys(o.keys);   // v47.2：键位读档校验（旧档无 keys → 全默认）
     }
   }catch(e){}
   if(!o.tutorial || typeof o.tutorial !== 'object') o.tutorial = tutNormalize(null, o.tutorialDone);
   o.tutorialDone = !!o.tutorial.done;
+  if(!o.keys || typeof o.keys !== 'object') o.keys = keyDefaults();
   return o;
 })();
 function saveOpt(){
@@ -2681,7 +2738,104 @@ function updStick(st, p){
   else { st.dx=dx/R; st.dy=dy/R; st.knob=m; }
 }
 
+/* ---------- v47.2：手柄（Gamepad API，standard mapping） ----------
+   PAD 只读外部手柄状态：无手柄时全部清零，不碰 keys/mouse/stick/RNG/recentInput/touchMode。
+   mx/my = 屏幕系移动向量（与 WASD 同义，随后走同一套 yaw 旋转）；amag>0 时 ang = 世界系瞄准角。 */
+const PAD = { connected:false, id:'', mx:0, my:0, ax:0, ay:0, amag:0, aim:false, ang:0, fire:false, edges:{} };
+let PAD_SIM = null;                    // QA 注入覆盖（__v46.simPad）；null = 读真实手柄
+let padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
+function padBtn(gp, i){
+  const b = (gp && gp.buttons) ? gp.buttons[i] : null;
+  if(b === undefined || b === null) return { pressed:false, value:0 };
+  if(typeof b === 'number') return { pressed:b > 0.5, value:b };
+  const v = (typeof b.value === 'number') ? b.value : (b.pressed ? 1 : 0);
+  return { pressed:!!b.pressed || v > 0.5, value:v };
+}
+function padReset(){
+  PAD.connected = false; PAD.id = ''; PAD.mx = 0; PAD.my = 0; PAD.ax = 0; PAD.ay = 0; PAD.amag = 0;
+  PAD.aim = false; PAD.ang = 0; PAD.fire = false;
+  PAD.edges = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
+  padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
+}
+function pollGamepad(){
+  let src = null;
+  try{
+    if(PAD_SIM) src = PAD_SIM;
+    else if(typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function'){
+      const gps = navigator.getGamepads();
+      if(gps){ for(let i=0;i<gps.length;i++){ const g = gps[i]; if(g && g.connected){ src = g; break; } } }
+    }
+  }catch(e){ src = null; }
+  if(!src){ padReset(); return; }
+  const ax = Array.isArray(src.axes) ? src.axes : [];
+  const lx = +ax[0] || 0, ly = +ax[1] || 0, rx = +ax[2] || 0, ry = +ax[3] || 0;
+  const bA = padBtn(src, 0), bB = padBtn(src, 1), bRB = padBtn(src, 5), bRT = padBtn(src, 7),
+        bBack = padBtn(src, 8), bStart = padBtn(src, 9),
+        bUp = padBtn(src, 12), bDown = padBtn(src, 13), bLeft = padBtn(src, 14), bRight = padBtn(src, 15);
+  // 左摇杆：死区 0.20、重标定到 0..1；与 D-pad 求和后 clamp 到长度 1
+  let mx = lx, my = ly;
+  const lm = Math.hypot(mx, my);
+  if(lm < 0.20){ mx = 0; my = 0; }
+  else { const k = Math.min(1, (lm - 0.20) / 0.80) / lm; mx *= k; my *= k; }
+  if(bLeft.pressed)  mx -= 1;
+  if(bRight.pressed) mx += 1;
+  if(bUp.pressed)    my -= 1;
+  if(bDown.pressed)  my += 1;
+  const mm = Math.hypot(mx, my);
+  if(mm > 1){ mx /= mm; my /= mm; }
+  // 右摇杆：mag>0.30 有效；方向按与移动相同的 yaw 变换转到世界系
+  const am = Math.hypot(rx, ry);
+  let aax = 0, aay = 0, amag = 0;
+  if(am > 0.30){ amag = Math.min(1, (am - 0.30) / 0.70); aax = rx / am; aay = ry / am; }
+  PAD.connected = true; PAD.id = String(src.id || 'gamepad');
+  PAD.mx = mx; PAD.my = my;
+  PAD.ax = aax; PAD.ay = aay; PAD.amag = amag; PAD.aim = amag > 0;
+  PAD.ang = PAD.aim ? Math.atan2(-aax * SIN_YAW + aay * COS_YAW, aax * COS_YAW + aay * SIN_YAW) : 0;
+  PAD.fire = (bRT.value > 0.5 || bRT.pressed || bRB.value > 0.5 || bRB.pressed);
+  // 边沿检测：只在 false→true 时触发一次
+  const cur = { a:bA.pressed, b:bB.pressed, start:bStart.pressed, back:bBack.pressed,
+                up:bUp.pressed, down:bDown.pressed, left:bLeft.pressed, right:bRight.pressed };
+  const E = {};
+  for(const k in cur) E[k] = !!cur[k] && !padPrev[k];
+  padPrev = cur;
+  PAD.edges = E;
+  // ---- 按键设置子面板打开时：Start/Back 关闭子面板，其余手柄动作不触发 ----
+  if(keysPanel){
+    if(E.start || E.back){ keysPanel = false; keysCapture = null; SFX.ui(); }
+    return;
+  }
+  if(tutorialStep < 0 && !v46Panel){
+    if(E.start){                        // 与 keydown 的 KeyP/Escape 分支同语义
+      if(!paused) S.jumpSel = S.wave;
+      if(paused && settingsFromMenu){ paused = false; settingsFromMenu = false; }
+      else if(S.mode==='play'||S.mode==='cards'||S.mode==='between'){ paused = !paused; if(paused) mouse.down = false; }
+    }
+    if(E.back){                         // 与 KeyV 相同
+      OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui();
+    }
+    if(E.a){
+      if(S.mode==='title' && !paused){ initAudio(); startGame(WAVES_TO[S.sel]); }
+      else if(S.mode==='play' && !demo){ tryDash(); }
+    }
+    if(S.mode==='title' && !paused){    // 标题：D-pad 左右改起点（边沿）
+      if(E.left)  S.sel = (S.sel + WAVES_TO.length - 1) % WAVES_TO.length;
+      if(E.right) S.sel = (S.sel + 1) % WAVES_TO.length;
+    }
+  }
+}
+
 addEventListener('keydown', e=>{
+  /* v47.2：按键设置子面板打开时吞掉输入；捕获中把新键绑定给当前动作 */
+  if(keysPanel){
+    e.preventDefault();
+    if(keysCapture){
+      if(e.code==='Escape'){ if(!e.repeat){ keysCapture = null; SFX.ui(); } }
+      else if(!e.repeat){ keyBindSet(keysCapture, e.code); }
+      return;
+    }
+    if((e.code==='Escape' || e.code==='KeyP') && !e.repeat){ keysPanel = false; keysCapture = null; SFX.ui(); }
+    return;
+  }
   if(!e.repeat) recentInput = 'kb';
   if(tutorialStep >= 0){
     if(e.code==='Space' || e.code==='Enter' || e.code==='ArrowRight'){ e.preventDefault(); initAudio(); tutorialNext(); return; }
@@ -2695,18 +2849,19 @@ addEventListener('keydown', e=>{
   }
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
-  if((e.code==='ShiftLeft'||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
-  if(e.code==='KeyC'){ OPT.crt=!OPT.crt; saveOpt(); rebuildFilters(); }
-  if(e.code==='KeyV' && !e.repeat){ OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui(); }
-  if(e.code==='KeyF'){ goFullscreen(); }
+  if((e.code===keyFor('dash')||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
+  if(e.code===keyFor('scan')){ OPT.crt=!OPT.crt; saveOpt(); rebuildFilters(); }
+  if(e.code===keyFor('view') && !e.repeat){ OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui(); }
+  if(e.code===keyFor('full')){ goFullscreen(); }
   if(e.code==='KeyP'||e.code==='Escape'){
     if(!paused) S.jumpSel = S.wave;
     if(paused && settingsFromMenu){ paused=false; settingsFromMenu=false; }
     else if(S.mode==='play'||S.mode==='cards'||S.mode==='between'){ paused=!paused; if(paused) mouse.down=false; }
+    if(!paused){ keysPanel=false; keysCapture=null; }
   }
   if(S.mode==='title'){
-    if(e.code==='ArrowLeft'||e.code==='KeyA') S.sel = (S.sel+WAVES_TO.length-1)%WAVES_TO.length;
-    if(e.code==='ArrowRight'||e.code==='KeyD') S.sel = (S.sel+1)%WAVES_TO.length;
+    if(e.code==='ArrowLeft'||e.code===keyFor('left')) S.sel = (S.sel+WAVES_TO.length-1)%WAVES_TO.length;
+    if(e.code==='ArrowRight'||e.code===keyFor('right')) S.sel = (S.sel+1)%WAVES_TO.length;
   }
   if(e.code==='Space'||e.code==='Enter'){
     initAudio();
@@ -2721,6 +2876,7 @@ addEventListener('blur', ()=>{
   stick.left=null; stick.right=null;
   activeTouch.clear();
   if(camGesture){ camGesture=null; camDampActive=true; }
+  padReset();                       // v47.2：手柄边沿/向量一并清零
 });
 addEventListener('contextmenu', e=>e.preventDefault());
 
@@ -2811,7 +2967,6 @@ function endPointer(e){
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('pointerleave', e=>{ if(e.pointerType!=='touch') mouse.down=false; });
-
 /* ---------- 粒子 ---------- */
 function fxCount(n){
   const q = OPT.perf | 0;
@@ -2905,10 +3060,11 @@ function tryDash(){
   if(S.mode!=='play' || paused) return;
   if(P.dashCd > 0 || P.dashT > 0) return;
   let dx=0, dy=0;
-  if(keys['KeyA']||keys['ArrowLeft'])  dx-=1;
-  if(keys['KeyD']||keys['ArrowRight']) dx+=1;
-  if(keys['KeyW']||keys['ArrowUp'])    dy-=1;
-  if(keys['KeyS']||keys['ArrowDown'])  dy+=1;
+  if(keys[keyFor('left')]||keys['ArrowLeft'])  dx-=1;
+  if(keys[keyFor('right')]||keys['ArrowRight']) dx+=1;
+  if(keys[keyFor('up')]||keys['ArrowUp'])    dy-=1;
+  if(keys[keyFor('down')]||keys['ArrowDown'])  dy+=1;
+  if(PAD.mx || PAD.my){ dx = PAD.mx; dy = PAD.my; }   // v47.2：手柄左摇杆/D-pad（屏幕系，随后同一 yaw 变换）
   if(stick.left){ dx = stick.left.dx; dy = stick.left.dy; }
   if(demo){ dx = demoDir.x; dy = demoDir.y; }
   else {
@@ -2929,7 +3085,6 @@ function tryDash(){
   shake(2.0);
   SFX.dash();
 }
-
 /* ---------- 子弹 ---------- */
 /* 炮口硝烟：玩家/敌人开火时在炮口喷出的小烟团 */
 function muzzleSmoke(x, y, ang, size){
@@ -3195,10 +3350,11 @@ function demoUpdate(dt){
 
 function updatePlayer(dt){
   let dx=0, dy=0;
-  if(keys['KeyA']||keys['ArrowLeft'])  dx-=1;
-  if(keys['KeyD']||keys['ArrowRight']) dx+=1;
-  if(keys['KeyW']||keys['ArrowUp'])    dy-=1;
-  if(keys['KeyS']||keys['ArrowDown'])  dy+=1;
+  if(keys[keyFor('left')]||keys['ArrowLeft'])  dx-=1;
+  if(keys[keyFor('right')]||keys['ArrowRight']) dx+=1;
+  if(keys[keyFor('up')]||keys['ArrowUp'])    dy-=1;
+  if(keys[keyFor('down')]||keys['ArrowDown'])  dy+=1;
+  if(PAD.mx || PAD.my){ dx=PAD.mx; dy=PAD.my; }   // v47.2：手柄移动（与 WASD 同一旋转路径）
   if(stick.left){ dx=stick.left.dx; dy=stick.left.dy; }
   if(demo){ dx=demoDir.x; dy=demoDir.y; }
   else {
@@ -3235,6 +3391,7 @@ function updatePlayer(dt){
 
   let want = P.tang;
   if(demo && demoTarget){ want = Math.atan2(demoTarget.y-P.y, demoTarget.x-P.x); }
+  else if(PAD.aim){ want = PAD.ang; }   // v47.2：右摇杆瞄准（世界角，已按 yaw 变换）；松开即回落鼠标
   else if(stick.right && (Math.abs(stick.right.dx)+Math.abs(stick.right.dy))>0.18){
     want = Math.atan2(stick.right.dy, stick.right.dx);
   } else if(!touchMode){
@@ -3259,7 +3416,7 @@ function updatePlayer(dt){
   P.cd -= dt;
   if(P.fireKick>0) P.fireKick-=dt;
 
-  const firing = demo || mouse.down || keys['Space'] ||
+  const firing = demo || mouse.down || keys[keyFor('fire')] || PAD.fire ||
     (stick.right && (Math.abs(stick.right.dx)+Math.abs(stick.right.dy))>0.35);
   if(firing && P.cd<=0){ P.cd = P.rate; shoot(); }
 
@@ -3290,7 +3447,6 @@ function updatePlayer(dt){
       vx:rnd(-16,16),vy:rnd(-16,16),life:0.35,max:0.35,col:'#3a3450',size:rnd(3,6)});
   }
 }
-
 /* ---------- 敌人 ---------- */
 function playerPower(){
   const critM = 1 + (P.crit||0);                       // 暴击：额外 1× 伤害 × 概率
@@ -4333,6 +4489,7 @@ savedRun = readRunSave();
 let bannerAge = 0, lastBannerT = 0, cardAge = 0, lastCardKey = '';
 /* ---------- 主更新 ---------- */
 function update(dt){
+  pollGamepad();   // v47.2：每帧轮询手柄（无手柄时安全清空；不消耗 RNG、不改键鼠/触屏状态）
   if(PORTRAIT) return;
   if(paused){ engineLevel(0); padLevel(0.007); return; }
   if(tutorialStep >= 0){ engineLevel(0); padLevel(0.007); return; }
@@ -8521,6 +8678,41 @@ Object.assign(window.__v47, {
   texts: function(){ return { txt: V47_TXT, en: EN_V47 }; }
 });
 
+/* v47.2：手柄注入 + 手柄/键位只读查询（增量挂载到 __v46，不改旧字段名/义） */
+Object.assign(window.__v46, {
+  simPad: function(o){
+    if(o === null || o === undefined){ PAD_SIM = null; return null; }
+    if(typeof o !== 'object') return null;
+    PAD_SIM = {
+      id: String(o.id || 'sim'),
+      connected: true,
+      axes: Array.isArray(o.axes) ? o.axes.slice(0, 4) : [0, 0, 0, 0],
+      buttons: Array.isArray(o.buttons) ? o.buttons.slice(0, 17).map(function(b){
+        if(typeof b === 'number') return { pressed: b > 0.5, value: b };
+        if(b && typeof b === 'object') return { pressed: !!b.pressed, value: (typeof b.value === 'number') ? b.value : (b.pressed ? 1 : 0) };
+        return { pressed:false, value:0 };
+      }) : []
+    };
+    return true;
+  },
+  padInfo: function(){
+    return { connected: PAD.connected, id: PAD.id, mx: PAD.mx, my: PAD.my, ax: PAD.ax, ay: PAD.ay, amag: PAD.amag,
+             aim: !!PAD.aim, ang: PAD.ang, fire: !!PAD.fire, edges: Object.assign({}, PAD.edges || {}) };
+  },
+  keysInfo: function(){
+    const labels = {};
+    for(const k in KEY_DEFS) labels[k] = keyLabel((OPT.keys && OPT.keys[k]) || KEY_DEFS[k]);
+    return { keys: Object.assign({}, OPT.keys || {}), labels: labels, open: !!keysPanel, capture: keysCapture };
+  },
+  keysRects: function(){
+    const K = keysPanelLayout();
+    return { panel:{ x:K.px, y:K.py, w:K.pw, h:K.ph },
+             rows:K.rows.map(function(r){ return { id:r.id, label:r.label, x:r.x, y:r.y, w:r.w, h:r.h }; }),
+             defaults:{ x:K.btnDefaults.x, y:K.btnDefaults.y, w:K.btnDefaults.w, h:K.btnDefaults.h },
+             back:{ x:K.btnBack.x, y:K.btnBack.y, w:K.btnBack.w, h:K.btnBack.h } };
+  }
+});
+
 /* 标题界面：俯视 / 等距 一键切换（和 V 键等价，触屏也能点） */
 function viewToggleRect(){
   const CB = camBtns();
@@ -8631,7 +8823,6 @@ function clickTitle(p){
   if(B.ach && inRect(p, B.ach)){ SFX.ui(); v46Panel = 'ach'; v47PanelTab = 'ach'; return; }   // v46：成就面板（v47：带 成就/军械库 tab）
   if(B.hist && inRect(p, B.hist)){ SFX.ui(); v46Panel = 'hist'; return; }        // v46：战绩面板
 }
-
 /* ---------- 结束 ---------- */
 function overBtn(i){
   const w = Math.min(340, W-120), h = Math.round(H*0.107);
@@ -8713,7 +8904,8 @@ const ROWDEF = [
   { id:'perf',   label:'性能档位', kind:'cycle' },
   { id:'gl',     label:'3D 渲染（WebGL）', kind:'toggle' },
   { id:'diff',   label:'难度', kind:'cycle' },
-  { id:'lang',   label:'语言', kind:'cycle' }
+  { id:'lang',   label:'语言', kind:'cycle' },
+  { id:'keys',   label:'按键设置', kind:'action' }   // v47.2：键盘按键重绑定入口（排在 lang 之后）
 ];
 
 function pauseLayout(){
@@ -8762,7 +8954,8 @@ function pauseLayout(){
 
   const sy0 = (showJump ? (jumpY + jumpH) : (by + bh)) + (compact ? 6 : 10);   // 每日局隐藏跳转行后设置行上移
   const bottomPad = compact ? 10 : 20;
-  const rh = Math.max(compact ? 16 : 21, (py + ph - bottomPad - sy0)/ROWDEF.length);   // i18n：16 行设置（新增语言行）在非 compact 下也能完整落于面板内
+  // v47.2：17 行设置（v47.1 语言行 + 按键设置行）→ 最小行高下调，保证所有行 y+rh 落在面板内
+  const rh = Math.max(compact ? 12 : 18, (py + ph - bottomPad - sy0)/ROWDEF.length);
   const rows = ROWDEF.map((d,i)=>({ def:d, id:d.id, label:d.label, x:px+28, y: sy0+i*rh, w: inner, h: rh }));
   return {px,py,pw,ph,acts,rows,rh,jump:jump,compact,showJump:showJump,titleY:py + (compact ? 26 : Math.round(ph*0.10))};
 }
@@ -8817,7 +9010,74 @@ function optSet(id, d){
   saveOpt();
 }
 
+/* ---------- v47.2：按键设置子面板（键盘按键重绑定） ---------- */
+let keysPanel = false, keysCapture = null;
+function keysPanelLayout(){
+  const L = pauseLayout();
+  const compact = L.compact;
+  const px = L.px, py = L.py, pw = L.pw, ph = L.ph;
+  const inner = pw - 56, x0 = px + 28;
+  const btnH = compact ? 26 : Math.min(40, Math.round(ph*0.085));
+  const btnY = py + ph - (compact ? 10 : 20) - btnH;
+  const top = py + (compact ? 48 : Math.round(ph*0.165));
+  const bot = btnY - (compact ? 8 : 12);
+  const rowH = Math.max(14, Math.min(44, (bot - top)/KEY_ROWS.length));
+  const rows = KEY_ROWS.map((d,i)=>({ id:d.id, label:d.label, x:x0, y:top + i*rowH, w:inner, h:rowH }));
+  const bw = Math.min(180, (inner - 16)/2);
+  const bx = x0 + (inner - (2*bw + 16))/2;
+  return { px:px, py:py, pw:pw, ph:ph, compact:compact, titleY:L.titleY, rows:rows, rowH:rowH,
+           btnDefaults:{ x:bx, y:btnY, w:bw, h:btnH }, btnBack:{ x:bx+bw+16, y:btnY, w:bw, h:btnH } };
+}
+function keyBindSet(action, code){
+  if(!KEY_DEFS[action] || typeof code !== 'string' || !code || code === 'Escape') return false;
+  const cur = normKeys(OPT.keys);
+  const old = cur[action];
+  if(code !== old){
+    // 冲突：该 code 已绑定到另一动作 → 两个动作交换绑定
+    for(const k in KEY_DEFS){
+      if(k !== action && cur[k] === code){ cur[k] = old; break; }
+    }
+    cur[action] = code;
+  }
+  OPT.keys = cur;
+  keysCapture = null;
+  saveOpt();
+  SFX.ui();
+  return true;
+}
+function clickKeysPanel(p){
+  const K = keysPanelLayout();
+  if(inRect(p, K.btnDefaults)){ OPT.keys = keyDefaults(); keysCapture = null; saveOpt(); SFX.ui(); return; }
+  if(inRect(p, K.btnBack)){ keysPanel = false; keysCapture = null; SFX.ui(); return; }
+  for(const r of K.rows){
+    if(inRect(p, r)){ keysCapture = r.id; SFX.ui(); return; }
+  }
+}
+function drawKeysPanel(){
+  const K = keysPanelLayout();
+  uiPanel(K.px, K.py, K.pw, K.ph, { fill:'rgba(14,18,22,1)', main:true, accent: ART.tok.primary, border: ART.tok.border });
+  txt('按键设置', K.px+28, K.titleY, K.compact ? 18 : 22, ART.tok.primaryHi || '#FFDFA8');
+  cnFit('点击动作行，再按下新按键', K.px+K.pw-28, K.titleY, K.compact ? 10 : 13, ART.tok.muted || '#A7B2B8', 'right', K.pw-220);
+  for(const r of K.rows){
+    const hv = inRect(mouse, r) && !touchMode;
+    ctx.fillStyle = hv ? 'rgba(42,52,60,0.62)' : 'rgba(16,20,24,0.45)';
+    ctx.fillRect(r.x, r.y+2, r.w, r.h-4);
+    if(hv){ ctx.fillStyle = ART.tok.primary || '#F0A950'; ctx.fillRect(r.x, r.y+4, 2, r.h-8); }
+    const fs = Math.min(18, Math.max(10, Math.round(r.h*0.42)));
+    cnFit(r.label, r.x+18, r.y+r.h/2+fs*0.36, fs, ART.tok.text || '#F0ECE2', 'left', r.w*0.5);
+    const cap = (keysCapture === r.id);
+    const curKey = (OPT.keys && OPT.keys[r.id]) || KEY_DEFS[r.id];
+    const rightTxt = cap ? '按下新按键…（Esc 取消）' : keyLabel(curKey);
+    const col = (cap || hv) ? (ART.tok.primaryHi || '#FFDFA8') : '#ffd79a';
+    cnFit(rightTxt, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, col, 'right', r.w*0.5, 'bold');
+  }
+  uiBtn(K.btnDefaults, '恢复默认', { fs: Math.min(18, Math.round(K.btnDefaults.h*0.42)) });
+  uiBtn(K.btnBack, '返回', { main:true, fs: Math.min(18, Math.round(K.btnBack.h*0.42)) });
+}
+
 function clickPause(p){
+  if(keysPanel){ clickKeysPanel(p); return; }   // v47.2：子面板打开时点击只走子面板（不关闭设置）
+  keysCapture = null;
   const L = pauseLayout();
   for(const a of L.acts){
     if(!inRect(p,a)) continue;
@@ -8863,6 +9123,8 @@ function clickPause(p){
         else if(d.id==='yaw'){ OPT.yaw = Math.round((t*120 - 60)/3)*3; applyYaw(OPT.yaw); refreshView(); saveOpt(); }
         else { OPT.shake = Math.round(t*10)/10; saveOpt(); }
       }
+    } else if(d.kind==='action'){
+      if(d.id==='keys'){ keysPanel = true; keysCapture = null; SFX.ui(); return; }   // v47.2：打开按键设置（不关闭设置、不改 paused）
     } else {
       optSet(d.id, 1);
     }
@@ -8902,7 +9164,7 @@ function drawPause(){
     ctx.fillStyle = hv ? 'rgba(42,52,60,0.55)' : 'rgba(16,20,24,0.40)';
     ctx.fillRect(r.x, r.y+2, r.w, r.h-4);
     if(hv){ ctx.fillStyle = ART.tok.primary || '#F0A950'; ctx.fillRect(r.x, r.y+4, 2, r.h-8); }
-    const fs = Math.min(19, Math.max(L.compact ? 11 : 10, Math.round(r.h*0.42)));
+    const fs = Math.min(19, Math.max(L.compact ? 11 : 10, Math.round(r.h*0.42)), Math.max(8, Math.floor(r.h-4)));   // v47.2：紧凑行高时封顶字号，避免行间文字相碰
     cnFit(r.label, r.x+18, r.y+r.h/2+fs*0.36, fs, ART.tok.text || '#F0ECE2', 'left', r.w-250);
 
     if(r.def.kind==='slider'){
@@ -8923,9 +9185,11 @@ function drawPause(){
         : r.id==='themeAmt' ? (Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt))*100)+'%') : (Math.round(val*100)+'%'), v.minus.x-14, r.y+r.h/2+6, 15, 'rgba(160,150,195,0.8)', 'right');
     } else if(r.def.kind==='cycle'){
       cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
+    } else if(r.def.kind==='action'){
+      cnFit('修改 ›', r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, hv ? (ART.tok.primaryHi || '#FFDFA8') : '#ffd79a', 'right', r.w-120, 'bold');
     } else {
       const on = (r.id==='crt') ? OPT.crt : (r.id==='sticks') ? OPT.sticks : (r.id==='gl') ? RENDER_GL : OPT.assist;
-      const pw2 = 62, ph2 = Math.min(28, r.h-10);
+      const pw2 = 62, ph2 = Math.max(6, Math.min(28, r.h-10));
       const bx = r.x+r.w-pw2-18, by2 = r.y+(r.h-ph2)/2;
       uiPanel(bx, by2, pw2, ph2, { fill: on ? (ART.tok.primary || '#F0A950') : 'rgba(16,20,24,0.85)', border: on ? (ART.tok.primaryHi || '#FFDFA8') : (ART.tok.border || '#3A4A52'), stripe: 0 });
       ctx.fillStyle = on ? '#1a1206' : 'rgba(220,226,230,0.78)';
@@ -8933,8 +9197,8 @@ function drawPause(){
       cn(on?'开':'关', bx-10, r.y+r.h/2+fs*0.36, fs, on ? (ART.tok.primaryHi || '#FFDFA8') : (ART.tok.text || '#F0ECE2'), 'right');
     }
   }
+  if(keysPanel) drawKeysPanel();   // v47.2：按键设置子面板（盖在设置面板之上）
 }
-
 /* ---------- 新手引导 ---------- */
 const TUT_STEPS = [
   { t:'移动 · 瞄准 · 开火', en:'MOVE · AIM · FIRE', rows:[

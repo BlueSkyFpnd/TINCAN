@@ -52,10 +52,11 @@ function tryDash(){
   if(S.mode!=='play' || paused) return;
   if(P.dashCd > 0 || P.dashT > 0) return;
   let dx=0, dy=0;
-  if(keys['KeyA']||keys['ArrowLeft'])  dx-=1;
-  if(keys['KeyD']||keys['ArrowRight']) dx+=1;
-  if(keys['KeyW']||keys['ArrowUp'])    dy-=1;
-  if(keys['KeyS']||keys['ArrowDown'])  dy+=1;
+  if(keys[keyFor('left')]||keys['ArrowLeft'])  dx-=1;
+  if(keys[keyFor('right')]||keys['ArrowRight']) dx+=1;
+  if(keys[keyFor('up')]||keys['ArrowUp'])    dy-=1;
+  if(keys[keyFor('down')]||keys['ArrowDown'])  dy+=1;
+  if(PAD.mx || PAD.my){ dx = PAD.mx; dy = PAD.my; }   // v47.2：手柄左摇杆/D-pad（屏幕系，随后同一 yaw 变换）
   if(stick.left){ dx = stick.left.dx; dy = stick.left.dy; }
   if(demo){ dx = demoDir.x; dy = demoDir.y; }
   else {
@@ -76,4 +77,3 @@ function tryDash(){
   shake(2.0);
   SFX.dash();
 }
-

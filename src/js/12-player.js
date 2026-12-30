@@ -139,10 +139,11 @@ function demoUpdate(dt){
 
 function updatePlayer(dt){
   let dx=0, dy=0;
-  if(keys['KeyA']||keys['ArrowLeft'])  dx-=1;
-  if(keys['KeyD']||keys['ArrowRight']) dx+=1;
-  if(keys['KeyW']||keys['ArrowUp'])    dy-=1;
-  if(keys['KeyS']||keys['ArrowDown'])  dy+=1;
+  if(keys[keyFor('left')]||keys['ArrowLeft'])  dx-=1;
+  if(keys[keyFor('right')]||keys['ArrowRight']) dx+=1;
+  if(keys[keyFor('up')]||keys['ArrowUp'])    dy-=1;
+  if(keys[keyFor('down')]||keys['ArrowDown'])  dy+=1;
+  if(PAD.mx || PAD.my){ dx=PAD.mx; dy=PAD.my; }   // v47.2：手柄移动（与 WASD 同一旋转路径）
   if(stick.left){ dx=stick.left.dx; dy=stick.left.dy; }
   if(demo){ dx=demoDir.x; dy=demoDir.y; }
   else {
@@ -179,6 +180,7 @@ function updatePlayer(dt){
 
   let want = P.tang;
   if(demo && demoTarget){ want = Math.atan2(demoTarget.y-P.y, demoTarget.x-P.x); }
+  else if(PAD.aim){ want = PAD.ang; }   // v47.2：右摇杆瞄准（世界角，已按 yaw 变换）；松开即回落鼠标
   else if(stick.right && (Math.abs(stick.right.dx)+Math.abs(stick.right.dy))>0.18){
     want = Math.atan2(stick.right.dy, stick.right.dx);
   } else if(!touchMode){
@@ -203,7 +205,7 @@ function updatePlayer(dt){
   P.cd -= dt;
   if(P.fireKick>0) P.fireKick-=dt;
 
-  const firing = demo || mouse.down || keys['Space'] ||
+  const firing = demo || mouse.down || keys[keyFor('fire')] || PAD.fire ||
     (stick.right && (Math.abs(stick.right.dx)+Math.abs(stick.right.dy))>0.35);
   if(firing && P.cd<=0){ P.cd = P.rate; shoot(); }
 
@@ -234,4 +236,3 @@ function updatePlayer(dt){
       vx:rnd(-16,16),vy:rnd(-16,16),life:0.35,max:0.35,col:'#3a3450',size:rnd(3,6)});
   }
 }
-

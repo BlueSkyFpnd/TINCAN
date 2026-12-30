@@ -1,5 +1,6 @@
 /* ---------- 主更新 ---------- */
 function update(dt){
+  pollGamepad();   // v47.2：每帧轮询手柄（无手柄时安全清空；不消耗 RNG、不改键鼠/触屏状态）
   if(PORTRAIT) return;
   if(paused){ engineLevel(0); padLevel(0.007); return; }
   if(tutorialStep >= 0){ engineLevel(0); padLevel(0.007); return; }
