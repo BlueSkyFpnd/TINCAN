@@ -211,14 +211,14 @@ function drawGLOverlay2D(){
     ctx.fillStyle = col || '#fff'; ctx.fillRect(q0.x - bw/2, q0.y, bw * clamp(hp / maxhp, 0, 1), bh);
   };
   for(const e of enemies){
-    if(e.spawn > 0) continue;
+    if(e.spawn > 0 || v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不画头顶血条
     drawBar(e.x, e.y, glTankTopZ(e.size || 1, e.type === 'boss') + 12, e.size || 1, e.hp, e.maxhp, e.col2);
   }
   if(S.mode !== 'over' || P.hp > 0) drawBar(P.x, P.y, glTankTopZ(1, false) + 12, 1, P.hp, P.maxhp, '#ffe0a8');
 
   // 敌人攻击预警（狙击线 / BOSS 环）
   for(const e of enemies){
-    if(e.spawn > 0) continue;
+    if(e.spawn > 0 || v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不画本体预警
     if(e.type === 'boss' && v47BossIsVar(e)){ v47BDrawBossTelegraph(e, v47BMapGL, ZS, 1, ZS); continue; }   // v47 变体（蓄力环/扇面/环弹/重炮线）
     if(!(e.charge > 0)) continue;
     if(e.type === 'sniper'){

@@ -76,7 +76,7 @@ function drawShadows(){
     ctx.restore();
   };
   for(const e of enemies){
-    if(e.spawn>0) continue;
+    if(e.spawn>0 || v47BossHidden(e)) continue;
     blob(e.x, e.y, e.ang, e.size||1);
   }
   if(S.mode!=='over' || P.hp>0) blob(P.x, P.y, P.ang, 1);
@@ -133,6 +133,7 @@ function drawEnemy3(e){
 /** 敌人攻击前摇的 3D 预警：狙击手的瞄准线、BOSS 的蓄力扩散环 */
 function drawEnemyTelegraphs(){
   for(const e of enemies){
+    if(v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不画本体预警（只留 bossZones 的出水白环）
     if(e.type === 'boss' && v47BossIsVar(e)){ v47BDrawBossTelegraph(e, v47BMap2D, 1, 1/ZS, 1); continue; }   // v47 变体：自带蓄力环/扇面/环弹/重炮线/地面区口径
     if(e.charge <= 0) continue;
     const dfT = diffNow();

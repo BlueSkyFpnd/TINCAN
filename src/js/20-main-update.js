@@ -46,6 +46,7 @@ function update(dt){
         const q=spawnQ[i];
         const p=spawnPoint(q.side, q.far);
         const en = makeEnemy(q.type, p.x, p.y, q.affix);   // v47：透传 spawnQ 词缀（H3/H9 精英保底、H9 BOSS 护卫；不传才 rollAffix）
+        if(q.add) en.add = true;                           // v47.1 荒野：头狼唤群跟班（计入存活上限 4，随 enemies 入档）
         enemies.push(en);
         tryHintForEnemy(en);
         spawnQ.splice(i,1);

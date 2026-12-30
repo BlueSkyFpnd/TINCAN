@@ -73,9 +73,11 @@ function updateEnemies(dt){
       e.burnT -= dt; e.burnTick -= dt;
       if(e.burnTick <= 0){
         e.burnTick = 0.35;
-        e.hp -= 0.7;
-        spark(e.x, e.y, 2, '#ff9a4a', 0.7);
-        if(e.hp <= 0){ killEnemy(e); continue; }
+        if(!(e.type === 'boss' && e.sub > 0)){   // v47.1 泥沼：下潜不可选中 → 燃烧/持续伤害不结算
+          e.hp -= 0.7;
+          spark(e.x, e.y, 2, '#ff9a4a', 0.7);
+          if(e.hp <= 0){ killEnemy(e); continue; }
+        }
       }
     }
     if(e.ramCd > 0) e.ramCd -= dt;
@@ -108,6 +110,11 @@ function updateEnemies(dt){
       if(e.phasePause > 0) e.phasePause -= dt;
     }
 
+    // v47.1 主题变体逐帧状态机：头狼（通道蓄势原地/扑击位移/硬直/绕圈计时）、潜鳄（下潜→出水位移+出水环）
+    // v47Hold=true 表示本帧位移已由变体接管（调用方跳过常规移动并强制 dirx=diry=0）；未启用变体恒 false
+    let v47Hold = false;
+    if(e.type === 'boss' && v47BossIsVar(e) && e.spawn <= 0) v47Hold = v47BossTick(e, dt);
+
     e.thinkT -= dt;
     if(e.thinkT<=0){
       e.thinkT = rnd(0.16,0.34);
@@ -123,6 +130,9 @@ function updateEnemies(dt){
           // v47 废墟：sniper 同款 keepRange（<240 后撤 / 240–360 侧移 / ≥360 接近）
           if(d<240){ dx=-dx; dy=-dy; }
           else if(d<360){ const s=grnd()<0.5?1:-1; const tx=-dy*s, ty=dx*s; dx=dx*0.35+tx; dy=dy*0.35+ty; }
+        } else if(e.type==='boss' && e.variant==='wilds' && e.phasePause <= 0){
+          // v47.1 荒野：绕圈游斗（<160 远离 / 160–300 切向绕行 orbitSign / >300 接近）
+          const od = v47WildsOrbit(e, dx, dy, d); dx = od[0]; dy = od[1];
         }
       } else {
         // 看不到玩家：沿流场绕墙靠近，避免直线撞墙后原地打转
@@ -146,18 +156,22 @@ function updateEnemies(dt){
       e.dirx=dx/mm; e.diry=dy/mm;
     }
 
-    if(e.type==='boss' && e.phasePause > 0){ e.dirx = 0; e.diry = 0; }
+    if(e.type==='boss' && (e.phasePause > 0 || v47Hold)){ e.dirx = 0; e.diry = 0; }
     if(e.slowT>0) e.slowT -= dt;
-    const wet = (tileAt(e.x,e.y)===WATER ? 0.6 : 1) * (e.slowT>0?0.55:1);
-    const k = 1-Math.exp(-dt*8);
-    e.vx = lerp(e.vx, e.dirx*e.spd*wet, k);
-    e.vy = lerp(e.vy, e.diry*e.spd*wet, k);
-    moveEntity(e, e.vx*dt, e.vy*dt, e.size);
+    if(v47Hold){ e.vx = 0; e.vy = 0; }
+    else {
+      const wet = (tileAt(e.x,e.y)===WATER ? 0.6 : 1) * (e.slowT>0?0.55:1);
+      const k = 1-Math.exp(-dt*8);
+      e.vx = lerp(e.vx, e.dirx*e.spd*wet, k);
+      e.vy = lerp(e.vy, e.diry*e.spd*wet, k);
+      moveEntity(e, e.vx*dt, e.vy*dt, e.size);
+    }
 
     const spd=Math.hypot(e.vx,e.vy);
     if(spd>20) e.ang = angLerp(e.ang, Math.atan2(e.vy,e.vx), 1-Math.exp(-dt*10));
     e.tread = (e.tread||0) + spd*dt*1.6;
-    if(spd<18){ e.stuck += dt; if(e.stuck>1.1){ e.dirx=rnd(-1,1); e.diry=rnd(-1,1); e.stuck=0; e.thinkT=0.9; } }
+    if(v47Hold){ e.stuck = 0; }
+    else if(spd<18){ e.stuck += dt; if(e.stuck>1.1){ e.dirx=rnd(-1,1); e.diry=rnd(-1,1); e.stuck=0; e.thinkT=0.9; } }
     else e.stuck=0;
     // swift 词缀：高速移动时留下金色残影环
     if(e.affix==='swift' && spd>70){
@@ -186,8 +200,10 @@ function updateEnemies(dt){
 
     e.cd -= dt;
     const canSee = los(e.x,e.y,P.x,P.y);
+    // v47.1 变体签名占用（头狼扑击/硬直、潜鳄下潜/出水硬直）：不出招、不开火（含侧舱）
+    const v47Busy = (e.type === 'boss' && v47BossIsVar(e)) ? v47BossBusy(e) : false;
     // BOSS 二阶段：两侧炮舱独立点射
-    if(e.type==='boss' && e.phase2 && e.phasePause <= 0){
+    if(e.type==='boss' && e.phase2 && e.phasePause <= 0 && !v47Busy){
       e.sideCd -= dt;
       if(e.sideCd <= 0 && canSee){
         const dfS = diffNow();
@@ -211,8 +227,8 @@ function updateEnemies(dt){
     // v47 变体：签名机制计时（喷口/重炮/落石）；未启用变体（variant<0）不进入，随机流与分支逐字节同基线
     let sigNow = false;
     if(e.type === 'boss' && v47BossIsVar(e) && e.phasePause <= 0) sigNow = v47BossUpdate(e, dt, canSee, aim);
-    if(e.type==='boss' && e.phasePause > 0){
-      // 过载停顿：不蓄力也不开火
+    if(e.type==='boss' && (e.phasePause > 0 || v47Busy)){
+      // 过载停顿 / v47.1 变体签名占用（扑击、硬直、下潜、出水硬直）：不蓄力也不开火
     } else if(e.charge > 0){
       e.charge -= dt;
       if(e.charge <= 0){
@@ -251,12 +267,15 @@ function updateEnemies(dt){
             });
           }
         }
-        if(e.type==='boss' && e.phase2){ e.bossAtk = e.bossAtk === 0 ? 1 : 0; }
+        if(e.type==='boss' && e.phase2){
+          if(e.variant === 'sand') e.atkIdx = (e.atkIdx + 1) % 3;   // v47.1 旋涡：P2 三拍循环 [环, 扇, 旋]
+          else e.bossAtk = e.bossAtk === 0 ? 1 : 0;
+        }
         e.flash=0.06; e.fireKick=0.10;
         muzzleSmoke(e.x, e.y, e.tang, e.size||1);
         nz(0.05,0.06,760,2);
       }
-    } else if(e.cd<=0 && canSee && !sigNow){
+    } else if(e.cd<=0 && canSee && !sigNow && !v47Busy){
       const t=ET[e.type];
       if(e.type==='sniper' || e.type==='boss'){
         const dfC = diffNow();

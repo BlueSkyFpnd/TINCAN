@@ -106,7 +106,7 @@ function stepBullets(dt){
     if(b.dead) continue;
     if(b.friendly){
       for(const e of enemies.slice()){
-        if(e.spawn>0 || enemies.indexOf(e) < 0) continue;
+        if(e.spawn>0 || e.sub>0 || enemies.indexOf(e) < 0) continue;   // v47.1：下潜的潜鳄不可选中，友方子弹直接穿过（不消耗）
         const rr = 14*(e.size||1);
         if(Math.hypot(b.x-e.x, b.y-e.y) < rr){
           hitEnemy(e, b.dmg, b.x, b.y);

@@ -783,11 +783,16 @@ function bossRuleLine(){
          tr('每 50 波五只主题要塞各登场一次，预警语义相同');
 }
 /* ============================================================
-   v47 · 主题 BOSS 变体（BOSS 线：Batch 0 公共脚手架 + Batch 1 熔炉 + Batch 2 废墟）
-   - 只启用 forge（熔炉·熔渣暴君）与 ruins（废墟·残垣炮垒）；其余主题回退现行巨像（e.variant=-1，原分支逐字节保留）
+   v47 · 主题 BOSS 变体（BOSS 线：Batch 0 公共脚手架 + Batch 1 熔炉 + Batch 2 废墟 + v47.1 Batch 3/4/5 荒野/砂岩/泥沼）
+   - 5/5 启用：forge（熔炉·熔渣暴君）/ ruins（废墟·残垣炮垒）/ wilds（荒野·荒原头狼）/ sand（砂岩·沙暴旋涡）/ mire（泥沼·泥沼潜鳄）
+   - 某主题变体未启用/异常时回退现行巨像（e.variant=-1，原分支逐字节保留）
    - 数值一律走 diffNow()/bossPhase2Threshold()/enemyShotDmg()；不改 DIFF / ET / WAVE_TYPES
    - 新增顶层名：EN_V47B/BOSS_BY_THEME/BOSS_BY_ID/BOSS_ENABLED/BOSS_IRON/BOSS_BULLET_CAP/bossZones
-               enemyBulletCount/bossEmit/v47B*（内部助手）/window.__v47.boss/zones/bossConfig
+                enemyBulletCount/bossEmit/v47B*（内部助手）/window.__v47.boss/zones/bossConfig
+   - v47.1 新机制（无随机数）：
+       wilds: 绕圈游斗(v47WildsOrbit) + 红色通道预警(tele.kind='lane') + 扑击(e.lungeT/lungeDir/lungeHit/recoverT) + P2 唤群(v47WildsPackCall → spawnQ{add:true})
+       sand : 双联转塔旋臂扫射(v47SandStartSweep/v47SandSweepFire/v47SandSweepTick；e.tele.kind='rot'、e.sweep{e.theta,step,n,dir}；P2 三拍 e.atkIdx)
+       mire : 下潜不可选中(e.sub>0；hitEnemy 早退/子弹穿透/燃烧停跳/双渲染隐藏) → 出水点白环(bossZones kind:'emerge'，只画不炸) → 出水环(v47MireEmerge)
    ============================================================ */
 const EN_V47B = {
   '熔渣暴君': 'Slag Tyrant',
@@ -803,34 +808,49 @@ const EN_V47B = {
   '泥沼潜鳄 即将来袭，留意红白预警': 'Mire Lurker incoming. Watch the red/white warnings',
   '正面重甲：绕到侧后方打核心': 'Frontal plating: flank to hit the core',
   '重甲剥落': 'Plating shed',
+  '绕圈游斗：离开红色通道再还击': 'Circling duel: leave the red lane before striking back',
+  '沙暴回旋：顺着旋臂方向绕行': 'Sirocco sweep: circle along the arms',
+  '下潜不可选中：白环收完前离开出水点': 'Submerged and untargetable: leave the white ring before it closes',
   '每 50 波五只主题要塞各登场一次，预警语义相同': 'Five themed fortresses rotate every 50 waves; warnings work the same way'
 };
 Object.assign(EN, EN_V47B);
 const BOSS_BY_THEME = [
   { id:'wilds', n:'荒原头狼', en:'Prairie Alpha', hpMul:0.90, spdMul:1.12, chargeMul:0.90,
-    fan:{n:3, gap:0.16, spdMul:1.00}, ring:[10,14,18], col:'#d97a86', col2:'#ffd0d8', dark:'#6e2c3a' },
+    fan:{n:3, gap:0.16, spdMul:1.00}, ring:[10,14,18], col:'#d97a86', col2:'#ffd0d8', dark:'#6e2c3a',
+    hint:'绕圈游斗：离开红色通道再还击',
+    lungeFirst:3.5, lungeCd:7.0, lungeCd2:5.8, lungeLen:240, lungeHalfW:26, lungeWarn:0.85, lungeT:0.38, lungeSpd:640, lungeHitR:20,
+    recover:0.40, recover2:0.30, packCd:[14,12,10.5], packN:2, packN60:3, packMax:4 },
   { id:'forge', n:'熔渣暴君', en:'Slag Tyrant', hpMul:1.08, spdMul:0.90, chargeMul:1.00,
     fan:{n:9, gap:0.105, spdMul:0.72}, ring:[10,14,18], col:'#e0904a', col2:'#ffe0b0', dark:'#7a3410',
     sigFirst:5.0, sigCd:[7.5,6.5,5.6], sigP2:5.2, ventR:54, ventWarn:1.10, ventWarn2:0.95, ventRing:6, ventRing2:8, ventSpd:0.60, ventLife:1.8 },
   { id:'mire', n:'泥沼潜鳄', en:'Mire Lurker', hpMul:1.00, spdMul:0.96, chargeMul:1.05,
-    fan:{n:5, gap:0.15, spdMul:0.82}, ring:[10,14,18], col:'#7fa66a', col2:'#d6f0b8', dark:'#33422a' },
+    fan:{n:5, gap:0.15, spdMul:0.82}, ring:[10,14,18], col:'#7fa66a', col2:'#d6f0b8', dark:'#33422a',
+    hint:'下潜不可选中：白环收完前离开出水点',
+    subFirst:5.0, subCd:[10.5, 9.0, 8.0], subCd2:7.5, subDur:1.15, subDur2:0.95, emergeR:62,
+    emergeRing:8, emergeRing2:10, emergeSpd:0.70, emergeSpd2:0.72, emergeLife:2.2 },
   { id:'ruins', n:'残垣炮垒', en:'Ruin Bastion', hpMul:0.90, spdMul:0.98, chargeMul:1.05,
     fan:{n:5, gap:0.15, spdMul:1.00}, ring:[8,12,16], col:'#b8653a', col2:'#ffc48a', dark:'#5e2c14',
     armorFront:0.65, armorRear:1.25, keepRange:true,
     lanceFirst:3.0, lanceCd:4.5, lanceCd2:3.6, lanceSpd:1.70, lanceLife:1.10, lanceLen:420,
     rubbleFirst:4.0, rubbleCd:5.5, rubbleCd2:4.6, rubbleR:46, rubbleWarn:0.95, rubbleN:3, rubbleN2:4 },
   { id:'sand', n:'沙暴旋涡', en:'Sirocco Vortex', hpMul:1.00, spdMul:0.94, chargeMul:0.97,
-    fan:{n:7, gap:0.125, spdMul:0.88}, ring:[10,14,18], col:'#e6b46a', col2:'#ffeccc', dark:'#7a4e24' }
+    fan:{n:7, gap:0.125, spdMul:0.88}, ring:[10,14,18], col:'#e6b46a', col2:'#ffeccc', dark:'#7a4e24',
+    hint:'沙暴回旋：顺着旋臂方向绕行',
+    sweepFirst:3.5, sweepCd:6.0, sweepCd2:5.0, sweepWarn:0.80, sweepRounds:3, sweepRounds2:5, sweepGap:0.28,
+    sweepStep:0.42, sweepStep2:0.36, sweepOffs:[30,48,66], sweepSpd:0.70, sweepLife:2.6 }
 ];
 const BOSS_BY_ID = {}; for(const B0 of BOSS_BY_THEME) BOSS_BY_ID[B0.id] = B0;
-/* 变体启用闸门：只开 forge/ruins；其余主题回退现行巨像（e.variant=-1）。回滚时把值改 false 即可。 */
-const BOSS_ENABLED = { wilds:false, forge:true, mire:false, ruins:true, sand:false };
+/* 变体启用闸门：5/5 全开（v47.1）。某主题异常/回滚时把值改 false → 该主题回退现行巨像（e.variant=-1）。 */
+const BOSS_ENABLED = { wilds:true, forge:true, mire:true, ruins:true, sand:true };
 const BOSS_IRON = {
+  wilds: { hull:'#6e3b47', dark:'#231218', turret:'#7f4755', track:'#2d1a20', barrel:'#7a4452', armor:'#5c303c', trim:'#d98a98' },
   forge: { hull:'#6b3d22', dark:'#24130c', turret:'#7c4a2a', track:'#2e1a10', barrel:'#744226', armor:'#5a3320', trim:'#c87a3e' },
-  ruins: { hull:'#6a4732', dark:'#1f1510', turret:'#7a523a', track:'#2b1c14', barrel:'#74503a', armor:'#5e3d2c', trim:'#c98048' }
+  mire:  { hull:'#3d4a30', dark:'#141a10', turret:'#475737', track:'#1d2418', barrel:'#445336', armor:'#36422a', trim:'#9cc27a' },
+  ruins: { hull:'#6a4732', dark:'#1f1510', turret:'#7a523a', track:'#2b1c14', barrel:'#74503a', armor:'#5e3d2c', trim:'#c98048' },
+  sand:  { hull:'#6f5230', dark:'#22180e', turret:'#7d5d38', track:'#2c2014', barrel:'#765634', armor:'#60472a', trim:'#e6b46a' }
 };
 const BOSS_BULLET_CAP = [80, 110, 130];   // 易/普/难：敌方并发弹闸门（Boss 线新增弹幕统一走 bossEmit）
-let bossZones = [];                       // 地面区（先预警后结算）：{x,y,r,t,dur,kind:'vent'|'rubble',dmg,ringN}，上限 6，随存档入档
+let bossZones = [];                       // 地面区（先预警后结算）：{x,y,r,t,dur,kind:'vent'|'rubble'|'emerge',dmg,ringN}，上限 6，随存档入档
 window.__v47 = window.__v47 || {};
 
 function v47BDiffIdx(){ return clamp(OPT.diff|0, 0, 2); }   // v47 合并修正：按基础难度分档（不读 diffNow().bossCharge；Heat H6 会改它导致误判）
@@ -844,6 +864,15 @@ function v47BossVariantForTheme(theme){
 }
 function v47BossById(id){ return (typeof id === 'string' && BOSS_BY_ID[id]) ? BOSS_BY_ID[id] : null; }
 function v47BossIsVar(e){ return !!e && typeof e.variant === 'string' && !!BOSS_BY_ID[e.variant]; }
+/* 泥沼下潜：不可选中/不可见（双渲染 + 敌方血条 + 预警都跳过）；非 BOSS/未下潜恒 false */
+function v47BossHidden(e){ return !!e && e.type === 'boss' && e.sub > 0; }
+/* 变体「签名占用」：头狼扑击/硬直；潜鳄下潜/出水硬直。占用期间不蓄力、不开火（含侧舱），位移由 v47BossTick 接管 */
+function v47BossBusy(e){
+  if(!e) return false;
+  if(e.variant === 'wilds') return (e.lungeT > 0) || (e.recoverT > 0);
+  if(e.variant === 'mire') return (e.sub > 0) || (e.emergeT > 0);
+  return false;
+}
 function v47BossBulletBase(){ return 320 * (diffNow().bullet || 1) * (1 + Math.min(0.30, Math.max(0, S.wave - 15) * 0.006)); }
 /* P-3 敌方弹幕闸门：仅在每批发射前调用（不是每帧）；超上限整批跳过 */
 function enemyBulletCount(){
@@ -862,6 +891,10 @@ function bossEmit(list){
 function v47BSfxVent(){ beep(90, 0.25, 'sawtooth', 0.13, 50, true); nz(0.30, 0.18, 320, 0.8); }
 function v47BSfxLance(){ nz(0.06, 0.10, 560, 1.6); beep(120, 0.14, 'sawtooth', 0.07, 55); }
 function v47BSfxRubble(){ nz(0.16, 0.16, 240, 0.9); beep(70, 0.16, 'triangle', 0.07, 40); }
+function v47BSfxLunge(){ nz(0.20, 0.10, 900, 1.3); beep(120, 0.18, 'sine', 0.10, 70); }
+function v47BSfxDive(){ beep(220, 0.28, 'sine', 0.10, 70); nz(0.28, 0.12, 420, 0.7); }
+function v47BSfxEmerge(){ nz(0.20, 0.16, 280, 0.8); beep(90, 0.20, 'sine', 0.10, 50); }
+function v47BSfxSweep(){ nz(0.05, 0.05, 620, 1.2); }
 
 /* 主炮蓄力时长（变体）：bossCharge × chargeMul × (P2 ? 0.82 : 1)，并夹到预警下限 */
 function v47BossChargeDur(e){
@@ -872,6 +905,9 @@ function v47BossChargeDur(e){
 function v47BossSigInterval(B, e){
   if(B.id === 'forge') return e.phase2 ? B.sigP2 : B.sigCd[v47BDiffIdx()];
   if(B.id === 'ruins') return e.phase2 ? B.lanceCd2 : B.lanceCd;
+  if(B.id === 'wilds') return e.phase2 ? B.lungeCd2 : B.lungeCd;
+  if(B.id === 'sand') return e.phase2 ? B.sweepCd2 : B.sweepCd;
+  if(B.id === 'mire') return e.phase2 ? B.subCd2 : B.subCd[v47BDiffIdx()];
   return 5;
 }
 function v47BossSig2Interval(B, e){
@@ -885,16 +921,29 @@ function v47BossInit(e, B){
   e.armor = (B.id === 'ruins') ? B.armorFront : 1.0;
   e.keepRange = !!B.keepRange;
   e.teleFanN = B.fan.n; e.teleFanGap = B.fan.gap;
+  e.lungeT = 0; e.lungeDir = null; e.lungeHit = false; e.recoverT = 0;
+  e.orbitSign = 1; e.orbitT = 3.0; e.orbitK = 0; e.packCd = 0;
+  e.sweep = null; e.sweepFlip = 1;
+  e.sub = 0; e.subDur = 0; e.subTo = null; e.emergeT = 0;
   if(B.id === 'forge'){ e.sigCd = B.sigFirst; }
   else if(B.id === 'ruins'){ e.sigCd = B.lanceFirst; e.sig2Cd = B.rubbleFirst; }
+  else if(B.id === 'wilds'){ e.sigCd = B.lungeFirst; }
+  else if(B.id === 'sand'){ e.sigCd = B.sweepFirst; }
+  else if(B.id === 'mire'){ e.sigCd = B.subFirst; }
   else { e.sigCd = 5.0; }
 }
 function v47BossPhase2Init(e){
   const B = v47BossById(e.variant); if(!B) return;
   e.armor = 1.0;          // 废墟：重甲剥落（P2 起全部 ×1.0）
-  e.tele = null;          // 过载打断进行中的重炮预警
+  e.tele = null;          // 过载打断进行中的重炮/通道/旋臂蓄势预警
   e.sigCd = v47BossSigInterval(B, e);
   if(B.id === 'ruins') e.sig2Cd = v47BossSig2Interval(B, e);
+  if(B.id === 'wilds'){
+    // 转场瞬间唤群 1 次（spawnQ 复用既有生成点 + 0.85s 入场预警环）；之后每 packCd 秒再唤（v47BossUpdate 内计时）
+    v47WildsPackCall(e, B);
+    e.packCd = B.packCd[v47BDiffIdx()];
+  }
+  if(B.id === 'mire') e.emergeT = 0;
 }
 /* 落点合法化：不落在砖/钢/水格；若在墙内沿最近可站空格推出（确定式，无随机） */
 function v47BossLegalSpot(x, y){
@@ -944,12 +993,131 @@ function v47BossRubbleSpots(e, n){
   e.sigStep = step + 1;
   return pts.map(p => v47BossLegalSpot(p.x, p.y));
 }
+/* ---------- v47.1 荒野·荒原头狼（Prairie Alpha） ---------- */
+function v47BossSideOf(e){   // 最近地图边：0 上 / 1 下 / 2 左 / 3 右（与 spawnPoint 的 side 同口径）
+  const dl = e.x, dr = W - e.x, dt = e.y, db = H - e.y;
+  const m = Math.min(dl, dr, dt, db);
+  return m === dt ? 0 : (m === db ? 1 : (m === dl ? 2 : 3));
+}
+function v47WildsPackAlive(){   // 场上存活 + 队列中待入场的跟班数（e.add）
+  let n = 0;
+  for(const o of enemies) if(o && o.add && o.hp > 0) n++;
+  for(const q of spawnQ) if(q && q.add) n++;
+  return n;
+}
+/* 唤群：存活 < 4 才唤；w≥60 每次 3 只、否则 2 只；新 fast 不吃 affix 形参 → 照常 rollAffix（可带 shield/swift/split/burst） */
+function v47WildsPackCall(e, B){
+  const alive = v47WildsPackAlive();
+  if(alive >= B.packMax) return 0;
+  const want = (S.wave >= 60) ? B.packN60 : B.packN;
+  const n = Math.min(want, B.packMax - alive);
+  const side = v47BossSideOf(e);
+  for(let i = 0; i < n; i++) spawnQ.push({ type:'fast', add:true, side: side, t: 0.05 + i * 0.22 });
+  ring(e.x, e.y, '#ffd0d8', 6, 60, 0.35);
+  return n;
+}
+/* 头狼绕圈：d<160 远离；160≤d≤300 切向绕行（符号 e.orbitSign，每 3–5s 翻转）；d>300 接近 */
+function v47WildsOrbit(e, dx, dy, d){
+  if(d < 160) return [-dx, -dy];
+  if(d <= 300){ const s = (e.orbitSign === -1) ? -1 : 1; return [-dy * s, dx * s]; }
+  return [dx, dy];
+}
+/* ---------- v47.1 泥沼·泥沼潜鳄（Mire Lurker） ---------- */
+/* 出水点：玩家为圆心 8 个候选角（45° 间隔，起始角 = sigStep×0.7 取模），半径 170px；
+   需非实心格、距玩家 ≥150px、距最近墙 ≥1 格（3×3 无实心）。全不合法 → freeSpot(150,true)；仍失败 → 原地出水。无随机 */
+function v47MireEmergeSpot(e, B){
+  const step = e.sigStep || 0;
+  e.sigStep = step + 1;
+  const R = 170;
+  const clear3 = (gx, gy) => {
+    for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){
+      const tt = tileIdx(gx + dx, gy + dy);
+      if(tt === BRICK || tt === STEEL) return false;
+    }
+    return true;
+  };
+  for(let k = 0; k < 8; k++){
+    const a = step * 0.7 + k * Math.PI / 4;
+    const x = P.x + Math.cos(a) * R, y = P.y + Math.sin(a) * R;
+    const gx = Math.floor(x / T), gy = Math.floor(y / T);
+    if(gx < 1 || gy < 1 || gx >= GW - 1 || gy >= GH - 1) continue;
+    if(!clear3(gx, gy)) continue;
+    if(Math.hypot(x - P.x, y - P.y) < 150) continue;
+    return { x: x, y: y };
+  }
+  const fs = freeSpot(150, true);
+  if(fs && isFinite(fs.x) && isFinite(fs.y) && Math.hypot(fs.x - P.x, fs.y - P.y) >= 150){
+    const gx = Math.floor(fs.x / T), gy = Math.floor(fs.y / T);
+    const tt = tileIdx(gx, gy);
+    if(tt !== BRICK && tt !== STEEL && gx >= 1 && gy >= 1 && gx < GW - 1 && gy < GH - 1) return { x: fs.x, y: fs.y };
+  }
+  return { x: e.x, y: e.y };
+}
+/* 出水环：P1 8 发 / P2 10 发，弹速 0.70×bv（P2 0.72），寿命 2.2s；全部经 bossEmit 闸门 */
+function v47MireEmerge(e, B){
+  const bv = v47BossBulletBase();
+  const n = e.phase2 ? B.emergeRing2 : B.emergeRing;
+  const spd = bv * (e.phase2 ? B.emergeSpd2 : B.emergeSpd);
+  const dmg = enemyShotDmg(), sz = e.size || 1;
+  const list = [];
+  for(let j = 0; j < n; j++){
+    const a = j * TAU / n + 0.2;
+    list.push({ x: e.x + Math.cos(a) * 22 * sz, y: e.y + Math.sin(a) * 22 * sz, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: B.emergeLife, bounce: 0, pierce: 0, friendly: false, dmg: dmg, dead: false });
+  }
+  bossEmit(list);
+  ring(e.x, e.y, '#e8f6d0', 10, 76, 0.42);
+  ring(e.x, e.y, '#9fd27e', 6, 48, 0.30);
+  smoke(e.x, e.y, 6, '#33422a');
+  addLight(e.x, e.y, 80, 0.25, 0);
+  e.flash = 0.06;
+  v47BSfxEmerge();
+}
+/* ---------- v47.1 砂岩·沙暴旋涡（Sirocco Vortex） ---------- */
+/* 旋臂单轮：两臂对置（θ、θ+π），每臂 3 发沿臂半径偏移 30/48/66px 出膛；弹速 0.70×bv、寿命 2.6s */
+function v47SandSweepFire(e, B){
+  const sw = e.sweep; if(!sw) return 0;
+  const bv = v47BossBulletBase(), spd = bv * B.sweepSpd, dmg = enemyShotDmg();
+  const list = [];
+  for(let arm = 0; arm < 2; arm++){
+    const a = sw.theta + arm * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+    for(let k = 0; k < B.sweepOffs.length; k++){
+      const off = B.sweepOffs[k];
+      list.push({ x: e.x + ca * off, y: e.y + sa * off, vx: ca * spd, vy: sa * spd, life: B.sweepLife, bounce: 0, pierce: 0, friendly: false, dmg: dmg, dead: false });
+    }
+  }
+  sw.flash = 0.12;
+  v47BSfxSweep();
+  return bossEmit(list);
+}
+/* 开始旋臂：P1 3 轮 / P2 5 轮，方向每次交替（e.sweepFlip，确定性）；立即发第 1 轮（θ0=蓄势锁定角） */
+function v47SandStartSweep(e, B, theta0){
+  const n = e.phase2 ? B.sweepRounds2 : B.sweepRounds;
+  e.sweepFlip = (e.sweepFlip === 1) ? -1 : 1;
+  const dir = e.sweepFlip;
+  e.charge = 0;
+  e.sweep = { left: dir < 0, theta: theta0, step: 0, t: 0, dir: dir, n: n, gap: B.sweepGap, spd: e.phase2 ? B.sweepStep2 : B.sweepStep, flash: 0 };
+  v47SandSweepFire(e, B);      // 第 1 轮 @θ0
+  e.sweep.step = 1;
+}
+/* 轮间隔 0.28s：每到点 θ += dir·step（P1 0.42 / P2 0.36）再发一轮；末轮后 ~0.12s 收臂 */
+function v47SandSweepTick(e, dt, B){
+  const sw = e.sweep; if(!sw) return;
+  sw.t += dt;
+  if(sw.flash > 0) sw.flash = Math.max(0, sw.flash - dt);
+  if(sw.step < sw.n && sw.t >= sw.gap){
+    sw.t -= sw.gap;
+    sw.theta += sw.dir * sw.spd;
+    v47SandSweepFire(e, B);
+    sw.step++;
+  }
+  if(sw.step >= sw.n && sw.t >= 0.12) e.sweep = null;
+}
 function v47BossAddZone(x, y, r, dur, kind, ringN){
   if(bossZones.length >= 6) return false;   // 并发上限 6
-  bossZones.push({ x:x, y:y, r:r, t:0, dur:dur, kind:kind, dmg:1, ringN:ringN });
+  bossZones.push({ x:x, y:y, r:r, t:0, dur:dur, kind:kind, dmg:(kind === 'emerge' ? 0 : 1), ringN:ringN });
   return true;
 }
-function v47BossStartSig(e, B, which){
+function v47BossStartSig(e, B, which, aim){
   if(which === 0 && B.id === 'forge'){
     const spots = v47BossVentSpots(e);
     const dur = v47BWarn(e.phase2 ? B.ventWarn2 : B.ventWarn);
@@ -973,6 +1141,36 @@ function v47BossStartSig(e, B, which){
     for(const p of spots) v47BossAddZone(p.x, p.y, B.rubbleR, dur, 'rubble', 0);
     e.sig2Cd = v47BossSig2Interval(B, e);
     v47BSfxRubble();
+    return true;
+  }
+  if(which === 0 && B.id === 'wilds'){
+    const d = Math.hypot(P.x - e.x, P.y - e.y);
+    if(d < 80 || d > 420) return false;                      // 只在 dist∈[80,420] 启动
+    const ang = Math.atan2(P.y - e.y, P.x - e.x);            // 锁定即固定（通道不跟瞄）
+    const dur = v47BWarnDur(v47BWarn(B.lungeWarn));
+    e.tele = { kind:'lane', ang: ang, len: B.lungeLen, halfW: B.lungeHalfW, t: dur, dur: dur };
+    e.sigCd = v47BossSigInterval(B, e);
+    v47BSfxLunge();
+    return true;
+  }
+  if(which === 0 && B.id === 'sand'){
+    if(e.sweep) return false;
+    const dur = v47BWarnDur(v47BWarn(B.sweepWarn));
+    e.tele = { kind:'rot', ang: aim, arms:2, t: dur, dur: dur };    // θ0 = 启动瞬间 aim（指向玩家）
+    e.sigCd = v47BossSigInterval(B, e);
+    return true;
+  }
+  if(which === 0 && B.id === 'mire'){
+    if(e.sub > 0) return false;
+    const dur = v47BWarnDur(v47BWarn(e.phase2 ? B.subDur2 : B.subDur));
+    const spot = v47MireEmergeSpot(e, B);                    // 出水点先锁定（不再变）
+    e.sub = dur; e.subDur = dur; e.subTo = spot;
+    e.charge = 0; e.vx = 0; e.vy = 0;
+    e.sigCd = v47BossSigInterval(B, e);
+    ring(e.x, e.y, '#d6f0b8', 8, 52, 0.42);                  // 原位置涟漪
+    smoke(e.x, e.y, 5, '#2e3a24');
+    v47BossAddZone(spot.x, spot.y, B.emergeR, dur, 'emerge', 0);   // 出水点白环：只画不炸
+    v47BSfxDive();
     return true;
   }
   return false;
@@ -1001,11 +1199,25 @@ function v47BossFireLance(e, offs){
 /* 变体签名计时/起手：返回 true 表示本帧有签名在起手或进行中（主炮蓄力顺延） */
 function v47BossUpdate(e, dt, canSee, aim){
   const B = v47BossById(e.variant); if(!B) return false;
+  // 头狼 P2：唤群计时（转场已唤 1 次；之后每 12s / 易 14 / 难 10.5，跟班 <4 才唤）
+  if(B.id === 'wilds' && e.phase2){
+    if(e.packCd === undefined || e.packCd === null) e.packCd = B.packCd[v47BDiffIdx()];
+    e.packCd -= dt;
+    if(e.packCd <= 0){ e.packCd = B.packCd[v47BDiffIdx()]; v47WildsPackCall(e, B); }
+  }
+  if(v47BossBusy(e)) return true;                          // 扑击/硬直/下潜/出水硬直：不蓄力不出招
+  if(e.sweep){ v47SandSweepTick(e, dt, B); return true; }  // 旋臂扫射中：主炮停火（sigBusy）
   if(e.tele){
     e.tele.t -= dt;
     if(e.tele.t <= 0){
-      v47BossFireLance(e, e.tele.offs || [-20, 20]);
-      e.tele = null;
+      const tele = e.tele; e.tele = null;
+      if(tele.kind === 'lance'){ v47BossFireLance(e, tele.offs || [-20, 20]); }
+      else if(tele.kind === 'lane'){
+        e.lungeT = B.lungeT; e.lungeDir = tele.ang; e.lungeHit = false;
+        e.dirx = 0; e.diry = 0; e.vx = 0; e.vy = 0;
+        e.cd = Math.max(e.cd || 0, 0.3);
+        v47BSfxLunge();
+      } else if(tele.kind === 'rot'){ v47SandStartSweep(e, B, tele.ang); }
     }
     return true;
   }
@@ -1014,27 +1226,97 @@ function v47BossUpdate(e, dt, canSee, aim){
   e.sigCd -= dt;
   if(e.sig2Cd !== undefined) e.sig2Cd -= dt;
   if(e.charge <= 0 && canSee){
-    if(e.sigCd <= 0 && v47BossStartSig(e, B, 0)) return true;
-    if(B.id === 'ruins' && e.sig2Cd <= 0 && v47BossStartSig(e, B, 1)) return true;
+    if(B.id === 'sand' && e.phase2){
+      // 旋涡 P2 三拍循环 [环 → 扇 → 旋]：第三拍（atkIdx=2）在 cd 就绪且旋臂冷却（sigCd=5.0）结束后起手沙暴回旋
+      if(e.atkIdx === 2 && e.cd <= 0){
+        if(e.sigCd <= 0 && v47BossStartSig(e, B, 0, aim)){ e.atkIdx = 0; return true; }
+        return true;                       // 第三拍等待中：不蓄力、不出扇面
+      }
+    } else {
+      if(e.sigCd <= 0 && v47BossStartSig(e, B, 0, aim)) return true;
+      if(B.id === 'ruins' && e.sig2Cd <= 0 && v47BossStartSig(e, B, 1, aim)) return true;
+    }
   }
   return false;
 }
-/* P-4 变体主炮齐射：P1=扇面；P2=[环形 ↔ 扇面(熔炉)/三线重炮(废墟)]；全部经 bossEmit 闸门 */
+/* 变体逐帧状态机（updateEnemies 的 think 之前调用）：
+   返回 true = 本帧位移由变体接管（扑击已在内部 moveEntity / 通道蓄势·硬直·下潜原地不动），调用方跳过常规移动
+   并强制 dirx=diry=0；返回 false = 常规移动（头狼绕圈符号计时在此推进）。全程不耗随机流。 */
+function v47BossTick(e, dt){
+  const B = v47BossById(e.variant); if(!B) return false;
+  if(B.id === 'wilds'){
+    if(e.tele && e.tele.kind === 'lane'){ e.vx = 0; e.vy = 0; e.dirx = 0; e.diry = 0; return true; }   // 通道蓄势：原地锁定
+    if(e.lungeT > 0){
+      const spd = B.lungeSpd * (1 + Math.min(0.30, Math.max(0, S.wave - 15) * 0.006));   // 640px/s，不吃 spdMul/slowT/wet
+      moveEntity(e, Math.cos(e.lungeDir) * spd * dt, Math.sin(e.lungeDir) * spd * dt, e.size);
+      e.ang = angLerp(e.ang, e.lungeDir, 1 - Math.exp(-dt * 14));
+      e.tread = (e.tread || 0) + spd * dt * 1.6;
+      if(!e.lungeHit && Math.hypot(e.x - P.x, e.y - P.y) < B.lungeHitR * (e.size || 1)){
+        e.lungeHit = true;       // 每次扑击只结算 1 次
+        hurtPlayer(1);           // 吃冲刺 i 帧 / P.inv / 护盾 / 复活
+      }
+      e.lungeT -= dt;
+      if(e.lungeT <= 0){ e.lungeT = 0; e.recoverT = e.phase2 ? B.recover2 : B.recover; }
+      e.vx = 0; e.vy = 0;
+      return true;
+    }
+    if(e.recoverT > 0){ e.recoverT -= dt; if(e.recoverT < 0) e.recoverT = 0; e.vx = 0; e.vy = 0; return true; }
+    if(e.orbitT === undefined) e.orbitT = 3.0;
+    e.orbitT -= dt;
+    if(e.orbitT <= 0){                 // 绕圈符号翻转：确定性 3→4→5s 循环（不耗 grnd）
+      e.orbitSign = -(e.orbitSign || 1);
+      e.orbitK = ((e.orbitK || 0) + 1) % 3;
+      e.orbitT = 3 + e.orbitK;
+    }
+    return false;
+  }
+  if(B.id === 'mire'){
+    if(e.sub > 0){
+      e.sub -= dt;
+      if(e.sub <= 0){
+        e.sub = 0;
+        if(e.subTo && isFinite(e.subTo.x) && isFinite(e.subTo.y)){ e.x = e.subTo.x; e.y = e.subTo.y; }
+        e.subTo = null;
+        e.vx = 0; e.vy = 0; e.dirx = 0; e.diry = 0;
+        e.emergeT = 0.25; e.charge = 0;
+        e.cd = Math.max(e.cd || 0, 0.35);
+        v47MireEmerge(e, B);           // 出水环（此刻与 bossZones 的 emerge 白环同帧收完）
+      }
+      e.vx = 0; e.vy = 0;
+      return true;
+    }
+    if(e.emergeT > 0){ e.emergeT -= dt; if(e.emergeT < 0) e.emergeT = 0; e.vx = 0; e.vy = 0; return true; }
+    return false;
+  }
+  return false;
+}
+/* P-4 变体主炮齐射：P1=扇面；P2=[环形 ↔ 扇面]（熔炉/荒野/泥沼/废墟三线重炮）；旋涡 P2 三拍 [环形 ↔ 扇面 ↔ 旋臂]；全部经 bossEmit 闸门 */
 function v47BossVolley(e, aim, bv, shotDmg){
   const B = v47BossById(e.variant); if(!B) return 0;
   const sz = e.size || 1;
-  const ringMode = e.phase2 && e.bossAtk === 1;
+  const ringMode = e.phase2 && (B.id === 'sand' ? e.atkIdx === 0 : e.bossAtk === 1);
   const laneMode = e.phase2 && B.id === 'ruins' && e.bossAtk === 0;
   let fired = 0;
   if(ringMode){
     const ringN = B.ring[v47BDiffIdx()] || B.ring[1];
     const ringSpeed = bv * 0.82;
     const list = [];
-    for(let j = 0; j < ringN; j++){
-      const a = aim + j * TAU / ringN + rnd(-0.025, 0.025);
-      list.push({ x: e.x + Math.cos(a) * 22 * sz, y: e.y + Math.sin(a) * 22 * sz, vx: Math.cos(a) * ringSpeed, vy: Math.sin(a) * ringSpeed, life: 3.6, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
+    if(B.id === 'mire'){
+      // 泥沼：毒泡双环 —— 内圈 ringN/2 @0.68bv，外圈 ringN/2 @0.88bv，角度错开半步；总数 = 基线 ringN（10/14/18）
+      const half = Math.max(1, Math.round(ringN / 2));
+      for(let j = 0; j < half; j++){
+        const a1 = aim + j * TAU / half;
+        list.push({ x: e.x + Math.cos(a1) * 22 * sz, y: e.y + Math.sin(a1) * 22 * sz, vx: Math.cos(a1) * bv * 0.68, vy: Math.sin(a1) * bv * 0.68, life: 3.6, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
+        const a2 = aim + (j + 0.5) * TAU / half;
+        list.push({ x: e.x + Math.cos(a2) * 22 * sz, y: e.y + Math.sin(a2) * 22 * sz, vx: Math.cos(a2) * bv * 0.88, vy: Math.sin(a2) * bv * 0.88, life: 3.6, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
+      }
+    } else {
+      for(let j = 0; j < ringN; j++){
+        const a = aim + j * TAU / ringN + rnd(-0.025, 0.025);
+        list.push({ x: e.x + Math.cos(a) * 22 * sz, y: e.y + Math.sin(a) * 22 * sz, vx: Math.cos(a) * ringSpeed, vy: Math.sin(a) * ringSpeed, life: 3.6, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
+      }
+      list.push({ x: e.x + Math.cos(aim) * 22 * sz, y: e.y + Math.sin(aim) * 22 * sz, vx: Math.cos(aim) * ringSpeed * 1.12, vy: Math.sin(aim) * ringSpeed * 1.12, life: 3.4, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
     }
-    list.push({ x: e.x + Math.cos(aim) * 22 * sz, y: e.y + Math.sin(aim) * 22 * sz, vx: Math.cos(aim) * ringSpeed * 1.12, vy: Math.sin(aim) * ringSpeed * 1.12, life: 3.4, bounce: 0, pierce: 0, friendly: false, dmg: shotDmg, dead: false });
     fired = bossEmit(list);
   } else if(laneMode){
     fired = bossEmit(v47BossLanceList(e, [-26, 0, 26], bv));
@@ -1052,7 +1334,7 @@ function v47BossVolley(e, aim, bv, shotDmg){
   nz(0.05, 0.06, 760, 2);
   return fired;
 }
-/* P-1 地面区结算：白环收完 → 半径内 hurtPlayer(1)（吃冲刺 i 帧/护盾/无敌/复活）；熔炉爆后追加环弹，落石不出弹 */
+/* P-1 地面区结算：白环收完 → 半径内 hurtPlayer(1)（吃冲刺 i 帧/护盾/无敌/复活）；熔炉爆后追加环弹，落石不出弹，emerge（潜鳄出水点）只画不炸 */
 function updateBossZones(dt){
   if(!bossZones.length) return;
   for(let i = bossZones.length - 1; i >= 0; i--){
@@ -1060,9 +1342,14 @@ function updateBossZones(dt){
     z.t += dt;
     if(z.t < z.dur) continue;
     bossZones.splice(i, 1);
-    const dx = P.x - z.x, dy = P.y - z.y;
-    if(dx * dx + dy * dy <= z.r * z.r && P.inv <= 0) hurtPlayer(z.dmg || 1);
-    if(z.kind === 'rubble'){
+    if(z.kind !== 'emerge'){
+      const dx = P.x - z.x, dy = P.y - z.y;
+      if(dx * dx + dy * dy <= z.r * z.r && P.inv <= 0) hurtPlayer(z.dmg || 1);
+    }
+    if(z.kind === 'emerge'){
+      ring(z.x, z.y, '#e8f6d0', 8, z.r * 1.1, 0.34);
+      nz(0.12, 0.10, 520, 0.7);
+    } else if(z.kind === 'rubble'){
       ring(z.x, z.y, '#c98a5a', 6, z.r * 1.25, 0.32);
       smoke(z.x, z.y, 7, '#7a5a44'); debris(z.x, z.y, 10, '#9a6a44');
       spark(z.x, z.y, 8, '#ffd0a0', 1.0);
@@ -1111,6 +1398,44 @@ function v47BDrawLanes(map, x, y, a, startOff, len, offs, progress, lwk, u){
   }
   ctx.restore();
 }
+/* 头狼「红色通道」：15% 红填充四边形 + 红边 + 白热中线（虚线 80% 占空比）；起点=BOSS 中心，长 len，半宽 halfW */
+function v47BDrawLaneChannel(map, x, y, a, len, halfW, progress, lwk, u){
+  const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+  const c = [
+    map(x + px * halfW, y + py * halfW, 0),
+    map(x + ca * len + px * halfW, y + ca * len + py * halfW, 0),
+    map(x + ca * len - px * halfW, y + ca * len - py * halfW, 0),
+    map(x - px * halfW, y - py * halfW, 0)
+  ];
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(c[0].x, c[0].y); ctx.lineTo(c[1].x, c[1].y); ctx.lineTo(c[2].x, c[2].y); ctx.lineTo(c[3].x, c[3].y); ctx.closePath();
+  ctx.fillStyle = 'rgba(255,74,94,0.15)'; ctx.fill();
+  ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.60 + 0.35 * progress; ctx.lineWidth = 2.6 * lwk; ctx.stroke();
+  const p0 = map(x, y, 0), p1 = map(x + ca * len, y + sa * len, 0);
+  ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = 1.8 * lwk;
+  ctx.globalAlpha = 0.88 + 0.12 * Math.abs(Math.sin(S.t * 26));
+  ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
+  ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  ctx.restore();
+}
+/* 旋涡「旋臂」：两条对置的红白径向线（θ、θ+π），沿真实世界角投影；flash>0 时线宽脉冲加粗 */
+function v47BDrawArms(map, x, y, theta, len, k, lwk, u, flash){
+  ctx.save();
+  ctx.lineCap = 'butt';
+  for(let arm = 0; arm < 2; arm++){
+    const a = theta + arm * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+    const p0 = map(x, y, 0), p1 = map(x + ca * len, y + sa * len, 0);
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(5,7,9,0.86)'; ctx.lineWidth = 4.8 * lwk;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    ctx.strokeStyle = ART.tok.enemyAlert; ctx.globalAlpha = 0.55 + 0.35 * k; ctx.lineWidth = 2.8 * lwk;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.globalAlpha = 0.86 + 0.14 * Math.abs(Math.sin(S.t * 26));
+    ctx.lineWidth = (1.9 + 1.8 * (flash || 0)) * lwk; ctx.setLineDash([16 * 0.55 * u, 4 * 0.55 * u]);
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  }
+  ctx.restore();
+}
 function v47BDrawBossTelegraph(e, map, s, lwk, u){
   const B = v47BossById(e.variant); if(!B) return;
   const hot = !!e.phase2, sz = e.size || 1;
@@ -1128,7 +1453,7 @@ function v47BDrawBossTelegraph(e, map, s, lwk, u){
     const c2 = hot ? '255,190,120' : '255,180,210';
     ctx.strokeStyle = 'rgba(' + c2 + ',' + (0.22 + 0.35 * k).toFixed(3) + ')';
     ctx.lineWidth = 1.4 * lwk;
-    const ringMode = hot && e.bossAtk === 1;
+    const ringMode = hot && (B.id === 'sand' ? e.atkIdx === 0 : e.bossAtk === 1);
     const laneMode = (B.id === 'ruins' && hot && e.bossAtk === 0);
     if(laneMode){
       v47BDrawLanes(map, e.x, e.y, e.tang, 26 * sz, B.lanceLen || 420, [-26, 0, 26], k, lwk, u);
@@ -1154,8 +1479,19 @@ function v47BDrawBossTelegraph(e, map, s, lwk, u){
     const k = clamp(1 - e.tele.t / e.tele.dur, 0, 1);
     v47BDrawLanes(map, e.x, e.y, e.tang, 26 * sz, B.lanceLen || 420, e.tele.offs || [-20, 20], k, lwk, u);
   }
+  if(e.tele && e.tele.kind === 'lane'){
+    const k = clamp(1 - e.tele.t / e.tele.dur, 0, 1);
+    v47BDrawLaneChannel(map, e.x, e.y, e.tele.ang, e.tele.len || 240, e.tele.halfW || 26, k, lwk, u);
+  }
+  if(e.tele && e.tele.kind === 'rot'){
+    const k = clamp(1 - e.tele.t / e.tele.dur, 0, 1);
+    v47BDrawArms(map, e.x, e.y, e.tele.ang, 190, k, lwk, u, 0);
+  }
+  if(e.sweep){
+    v47BDrawArms(map, e.x, e.y, e.sweep.theta, 190, 1, lwk, u, e.sweep.flash ? clamp(e.sweep.flash / 0.12, 0, 1) : 0);
+  }
 }
-/* 地面区：15% 红填充 + red 描边 + 白色收缩环（r→0 与倒计时同步）+ 中心十字；落石内圈砖尘色 */
+/* 地面区：15% 红填充 + red 描边 + 白色收缩环（r→0 与倒计时同步）+ 中心十字；落石内圈砖尘色；emerge（潜鳄出水点）内圈苔白 */
 function v47BDrawZones(map, s, lwk){
   if(!bossZones.length) return;
   for(let zi = 0; zi < bossZones.length; zi++){
@@ -1169,6 +1505,9 @@ function v47BDrawZones(map, s, lwk){
     if(z.kind === 'rubble'){
       ctx.fillStyle = 'rgba(201,138,90,0.16)';
       ctx.beginPath(); ctx.ellipse(o.x, o.y, rx * 0.72, ry * 0.72, 0, 0, TAU); ctx.fill();
+    } else if(z.kind === 'emerge'){
+      ctx.fillStyle = 'rgba(214,240,184,0.14)';
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, rx * 0.78, ry * 0.78, 0, 0, TAU); ctx.fill();
     }
     ctx.strokeStyle = 'rgba(5,7,9,0.88)'; ctx.lineWidth = 4.6 * lwk;
     ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.stroke();
@@ -1197,7 +1536,14 @@ window.__v47.boss = function(){
     charge: b.charge || 0, chargeMax: b.chargeMax || 0,
     sigCd: (b.sigCd === undefined ? null : b.sigCd), sig2Cd: (b.sig2Cd === undefined ? null : b.sig2Cd),
     armor: (b.armor === undefined ? null : b.armor),
-    tele: b.tele ? { kind:b.tele.kind, t:b.tele.t, dur:b.tele.dur, offs:b.tele.offs } : null,
+    tele: b.tele ? { kind:b.tele.kind, t:b.tele.t, dur:b.tele.dur, offs:b.tele.offs, ang:b.tele.ang, len:b.tele.len, halfW:b.tele.halfW } : null,
+    /* v47.1 新变体读数（QA 用；不影响旧字段） */
+    atkIdx: b.atkIdx,
+    sweep: b.sweep ? { theta:b.sweep.theta, step:b.sweep.step, n:b.sweep.n, dir:b.sweep.dir, t:b.sweep.t, gap:b.sweep.gap, left:!!b.sweep.left } : null,
+    lungeT: b.lungeT || 0, lungeDir: (b.lungeDir === undefined ? null : b.lungeDir), lungeHit: !!b.lungeHit, recoverT: b.recoverT || 0,
+    orbitSign: (b.orbitSign === undefined ? null : b.orbitSign), packCd: (b.packCd === undefined ? null : b.packCd),
+    sub: b.sub || 0, subDur: b.subDur || 0, subTo: b.subTo ? { x:b.subTo.x, y:b.subTo.y } : null, emergeT: b.emergeT || 0,
+    zoneKinds: bossZones.map(function(z){ return z.kind; }),
     theme: S.theme, wave: S.wave };
 };
 window.__v47.zones = function(){
@@ -2683,7 +3029,7 @@ function stepBullets(dt){
     if(b.dead) continue;
     if(b.friendly){
       for(const e of enemies.slice()){
-        if(e.spawn>0 || enemies.indexOf(e) < 0) continue;
+        if(e.spawn>0 || e.sub>0 || enemies.indexOf(e) < 0) continue;   // v47.1：下潜的潜鳄不可选中，友方子弹直接穿过（不消耗）
         const rr = 14*(e.size||1);
         if(Math.hypot(b.x-e.x, b.y-e.y) < rr){
           hitEnemy(e, b.dmg, b.x, b.y);
@@ -3022,6 +3368,8 @@ function makeEnemy(type, x, y, affix){
   return e;
 }
 function hitEnemy(e, dmg, hx, hy){
+  // v47.1 泥沼·泥沼潜鳄：下潜期间不可选中（子弹/溅射/枪口/反伤/撞击/burn 全部不结算、不进入 explode）；出水瞬间 e.sub=0 恢复
+  if(e.type === 'boss' && e.sub > 0) return;
   if(e.type==='heavy'){
     const a = Math.atan2(hy-e.y, hx-e.x);
     const diff = Math.abs(((a - e.ang + Math.PI*3) % TAU) - Math.PI);
@@ -3174,9 +3522,11 @@ function updateEnemies(dt){
       e.burnT -= dt; e.burnTick -= dt;
       if(e.burnTick <= 0){
         e.burnTick = 0.35;
-        e.hp -= 0.7;
-        spark(e.x, e.y, 2, '#ff9a4a', 0.7);
-        if(e.hp <= 0){ killEnemy(e); continue; }
+        if(!(e.type === 'boss' && e.sub > 0)){   // v47.1 泥沼：下潜不可选中 → 燃烧/持续伤害不结算
+          e.hp -= 0.7;
+          spark(e.x, e.y, 2, '#ff9a4a', 0.7);
+          if(e.hp <= 0){ killEnemy(e); continue; }
+        }
       }
     }
     if(e.ramCd > 0) e.ramCd -= dt;
@@ -3209,6 +3559,11 @@ function updateEnemies(dt){
       if(e.phasePause > 0) e.phasePause -= dt;
     }
 
+    // v47.1 主题变体逐帧状态机：头狼（通道蓄势原地/扑击位移/硬直/绕圈计时）、潜鳄（下潜→出水位移+出水环）
+    // v47Hold=true 表示本帧位移已由变体接管（调用方跳过常规移动并强制 dirx=diry=0）；未启用变体恒 false
+    let v47Hold = false;
+    if(e.type === 'boss' && v47BossIsVar(e) && e.spawn <= 0) v47Hold = v47BossTick(e, dt);
+
     e.thinkT -= dt;
     if(e.thinkT<=0){
       e.thinkT = rnd(0.16,0.34);
@@ -3224,6 +3579,9 @@ function updateEnemies(dt){
           // v47 废墟：sniper 同款 keepRange（<240 后撤 / 240–360 侧移 / ≥360 接近）
           if(d<240){ dx=-dx; dy=-dy; }
           else if(d<360){ const s=grnd()<0.5?1:-1; const tx=-dy*s, ty=dx*s; dx=dx*0.35+tx; dy=dy*0.35+ty; }
+        } else if(e.type==='boss' && e.variant==='wilds' && e.phasePause <= 0){
+          // v47.1 荒野：绕圈游斗（<160 远离 / 160–300 切向绕行 orbitSign / >300 接近）
+          const od = v47WildsOrbit(e, dx, dy, d); dx = od[0]; dy = od[1];
         }
       } else {
         // 看不到玩家：沿流场绕墙靠近，避免直线撞墙后原地打转
@@ -3247,18 +3605,22 @@ function updateEnemies(dt){
       e.dirx=dx/mm; e.diry=dy/mm;
     }
 
-    if(e.type==='boss' && e.phasePause > 0){ e.dirx = 0; e.diry = 0; }
+    if(e.type==='boss' && (e.phasePause > 0 || v47Hold)){ e.dirx = 0; e.diry = 0; }
     if(e.slowT>0) e.slowT -= dt;
-    const wet = (tileAt(e.x,e.y)===WATER ? 0.6 : 1) * (e.slowT>0?0.55:1);
-    const k = 1-Math.exp(-dt*8);
-    e.vx = lerp(e.vx, e.dirx*e.spd*wet, k);
-    e.vy = lerp(e.vy, e.diry*e.spd*wet, k);
-    moveEntity(e, e.vx*dt, e.vy*dt, e.size);
+    if(v47Hold){ e.vx = 0; e.vy = 0; }
+    else {
+      const wet = (tileAt(e.x,e.y)===WATER ? 0.6 : 1) * (e.slowT>0?0.55:1);
+      const k = 1-Math.exp(-dt*8);
+      e.vx = lerp(e.vx, e.dirx*e.spd*wet, k);
+      e.vy = lerp(e.vy, e.diry*e.spd*wet, k);
+      moveEntity(e, e.vx*dt, e.vy*dt, e.size);
+    }
 
     const spd=Math.hypot(e.vx,e.vy);
     if(spd>20) e.ang = angLerp(e.ang, Math.atan2(e.vy,e.vx), 1-Math.exp(-dt*10));
     e.tread = (e.tread||0) + spd*dt*1.6;
-    if(spd<18){ e.stuck += dt; if(e.stuck>1.1){ e.dirx=rnd(-1,1); e.diry=rnd(-1,1); e.stuck=0; e.thinkT=0.9; } }
+    if(v47Hold){ e.stuck = 0; }
+    else if(spd<18){ e.stuck += dt; if(e.stuck>1.1){ e.dirx=rnd(-1,1); e.diry=rnd(-1,1); e.stuck=0; e.thinkT=0.9; } }
     else e.stuck=0;
     // swift 词缀：高速移动时留下金色残影环
     if(e.affix==='swift' && spd>70){
@@ -3287,8 +3649,10 @@ function updateEnemies(dt){
 
     e.cd -= dt;
     const canSee = los(e.x,e.y,P.x,P.y);
+    // v47.1 变体签名占用（头狼扑击/硬直、潜鳄下潜/出水硬直）：不出招、不开火（含侧舱）
+    const v47Busy = (e.type === 'boss' && v47BossIsVar(e)) ? v47BossBusy(e) : false;
     // BOSS 二阶段：两侧炮舱独立点射
-    if(e.type==='boss' && e.phase2 && e.phasePause <= 0){
+    if(e.type==='boss' && e.phase2 && e.phasePause <= 0 && !v47Busy){
       e.sideCd -= dt;
       if(e.sideCd <= 0 && canSee){
         const dfS = diffNow();
@@ -3312,8 +3676,8 @@ function updateEnemies(dt){
     // v47 变体：签名机制计时（喷口/重炮/落石）；未启用变体（variant<0）不进入，随机流与分支逐字节同基线
     let sigNow = false;
     if(e.type === 'boss' && v47BossIsVar(e) && e.phasePause <= 0) sigNow = v47BossUpdate(e, dt, canSee, aim);
-    if(e.type==='boss' && e.phasePause > 0){
-      // 过载停顿：不蓄力也不开火
+    if(e.type==='boss' && (e.phasePause > 0 || v47Busy)){
+      // 过载停顿 / v47.1 变体签名占用（扑击、硬直、下潜、出水硬直）：不蓄力也不开火
     } else if(e.charge > 0){
       e.charge -= dt;
       if(e.charge <= 0){
@@ -3352,12 +3716,15 @@ function updateEnemies(dt){
             });
           }
         }
-        if(e.type==='boss' && e.phase2){ e.bossAtk = e.bossAtk === 0 ? 1 : 0; }
+        if(e.type==='boss' && e.phase2){
+          if(e.variant === 'sand') e.atkIdx = (e.atkIdx + 1) % 3;   // v47.1 旋涡：P2 三拍循环 [环, 扇, 旋]
+          else e.bossAtk = e.bossAtk === 0 ? 1 : 0;
+        }
         e.flash=0.06; e.fireKick=0.10;
         muzzleSmoke(e.x, e.y, e.tang, e.size||1);
         nz(0.05,0.06,760,2);
       }
-    } else if(e.cd<=0 && canSee && !sigNow){
+    } else if(e.cd<=0 && canSee && !sigNow && !v47Busy){
       const t=ET[e.type];
       if(e.type==='sniper' || e.type==='boss'){
         const dfC = diffNow();
@@ -3893,7 +4260,7 @@ function restoreRun(){
     spawnLater = (d.spawnLater || []).map(e => Object.assign({}, e));
     bullets = (d.bullets || []).map(e => Object.assign({}, e));
     bossZones = (Array.isArray(d.bossZones) ? d.bossZones : []).filter(z => z && typeof z === 'object' && isFinite(z.x) && isFinite(z.y) && isFinite(z.dur) && z.dur > 0).slice(0, 6).map(z => ({
-      x:+z.x, y:+z.y, r:+(z.r || 46), t:+(z.t || 0), dur:+z.dur, kind:(z.kind === 'rubble' ? 'rubble' : 'vent'), dmg:+(z.dmg || 1), ringN:(z.ringN | 0)
+      x:+z.x, y:+z.y, r:+(z.r || 46), t:+(z.t || 0), dur:+z.dur, kind:(z.kind === 'rubble' ? 'rubble' : (z.kind === 'emerge' ? 'emerge' : 'vent')), dmg:+(z.dmg === undefined ? 1 : z.dmg), ringN:(z.ringN | 0)
     }));
     decals = (d.decals || []).map(e => Object.assign({}, e));
     parts=[]; pops=[]; ghosts=[]; lights=[]; cards=[];
@@ -3980,6 +4347,7 @@ function update(dt){
         const q=spawnQ[i];
         const p=spawnPoint(q.side, q.far);
         const en = makeEnemy(q.type, p.x, p.y, q.affix);   // v47：透传 spawnQ 词缀（H3/H9 精英保底、H9 BOSS 护卫；不传才 rollAffix）
+        if(q.add) en.add = true;                           // v47.1 荒野：头狼唤群跟班（计入存活上限 4，随 enemies 入档）
         enemies.push(en);
         tryHintForEnemy(en);
         spawnQ.splice(i,1);
@@ -5003,7 +5371,7 @@ function drawShadows(){
     ctx.restore();
   };
   for(const e of enemies){
-    if(e.spawn>0) continue;
+    if(e.spawn>0 || v47BossHidden(e)) continue;
     blob(e.x, e.y, e.ang, e.size||1);
   }
   if(S.mode!=='over' || P.hp>0) blob(P.x, P.y, P.ang, 1);
@@ -5060,6 +5428,7 @@ function drawEnemy3(e){
 /** 敌人攻击前摇的 3D 预警：狙击手的瞄准线、BOSS 的蓄力扩散环 */
 function drawEnemyTelegraphs(){
   for(const e of enemies){
+    if(v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不画本体预警（只留 bossZones 的出水白环）
     if(e.type === 'boss' && v47BossIsVar(e)){ v47BDrawBossTelegraph(e, v47BMap2D, 1, 1/ZS, 1); continue; }   // v47 变体：自带蓄力环/扇面/环弹/重炮线/地面区口径
     if(e.charge <= 0) continue;
     const dfT = diffNow();
@@ -6150,6 +6519,7 @@ function drawHUD(){
       const BV = v47BossById(boss.variant);
       let nm = tr(BV.n);
       if(BV.id === 'ruins') nm += ' · ' + tr(boss.phase2 ? '重甲剥落' : '正面重甲：绕到侧后方打核心');
+      else if(BV.hint) nm += ' · ' + tr(BV.hint);   // v47.1：荒野/砂岩/泥沼 —— 血条上方小字带机制提示（中英齐全）
       cnFit(nm, W/2, by-8, 12, ph2 ? 'rgba(255,196,222,0.96)' : 'rgba(255,190,210,0.85)', 'center', Math.max(280, bw), 'bold');
     } else {
       cn('要塞核心', W/2, by-8, 12, ph2 ? 'rgba(255,196,222,0.96)' : 'rgba(255,190,210,0.85)', 'center', 'bold');
@@ -11795,8 +12165,8 @@ function glUpdateTanks(){
       v = glBuildTank({ hull:e.col, turret:e.col2, track:e.dark }, look, e.size || 1, e.type === 'boss', true, e.type, (e.type === 'boss' && v47BossIsVar(e)) ? e.variant : undefined);
       GL.tanks.set(e, v); GL.scene.add(v.group);
     }
-    glPoseTank(v, e.x, e.y, e.ang, e.tang, { flash:e.flash > 0, kick:e.fireKick || 0, tread:e.tread || 0, phase2:!!e.phase2, phase2T:e.phase2T || 0, bossActive:!(e.spawn > 0) });
-    v.group.visible = !(e.spawn > 0);
+    glPoseTank(v, e.x, e.y, e.ang, e.tang, { flash:e.flash > 0, kick:e.fireKick || 0, tread:e.tread || 0, phase2:!!e.phase2, phase2T:e.phase2T || 0, bossActive:!(e.spawn > 0) && !v47BossHidden(e) });
+    v.group.visible = !(e.spawn > 0) && !v47BossHidden(e);   // v47.1：潜鳄下潜期间隐藏本体（只留地面白环/涟漪）
     active.add(e);
   }
   for(const [key, v] of GL.tanks){
@@ -14168,14 +14538,14 @@ function drawGLOverlay2D(){
     ctx.fillStyle = col || '#fff'; ctx.fillRect(q0.x - bw/2, q0.y, bw * clamp(hp / maxhp, 0, 1), bh);
   };
   for(const e of enemies){
-    if(e.spawn > 0) continue;
+    if(e.spawn > 0 || v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不画头顶血条
     drawBar(e.x, e.y, glTankTopZ(e.size || 1, e.type === 'boss') + 12, e.size || 1, e.hp, e.maxhp, e.col2);
   }
   if(S.mode !== 'over' || P.hp > 0) drawBar(P.x, P.y, glTankTopZ(1, false) + 12, 1, P.hp, P.maxhp, '#ffe0a8');
 
   // 敌人攻击预警（狙击线 / BOSS 环）
   for(const e of enemies){
-    if(e.spawn > 0) continue;
+    if(e.spawn > 0 || v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不画本体预警
     if(e.type === 'boss' && v47BossIsVar(e)){ v47BDrawBossTelegraph(e, v47BMapGL, ZS, 1, ZS); continue; }   // v47 变体（蓄力环/扇面/环弹/重炮线）
     if(!(e.charge > 0)) continue;
     if(e.type === 'sniper'){
@@ -14265,7 +14635,7 @@ function draw(){
     if((t===BRICK || t===STEEL) && tileVisible(gx, gy, 45)) dl.push({ d: gy*T + T, k: 1, gx: gx, gy: gy });
   }
   for(const e of enemies){
-    if(e.spawn > 0) continue;
+    if(e.spawn > 0 || v47BossHidden(e)) continue;   // v47.1：潜鳄下潜期间不进入 2D 深度排序（不可见）
     dl.push({ d: e.y + 13*(e.size||1), k: 2, e: e });
   }
   if(S.mode!=='over' || P.hp>0) dl.push({ d: P.y + 13, k: 3 });
