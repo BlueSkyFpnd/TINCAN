@@ -1,7 +1,7 @@
 # TINCAN 工程结构、构建与开发约定（E 路线 · 技术债）
 
-> 面向维护者与贡献者 · 适用：v47.0.0 的 E 路线（源码拆分）落地后。
-> 本文所有数字均来自对仓库文件的实测（2026-12-30）：`src/manifest.json` 56 个模块、`node tools/build.mjs --check` 通过、`node --test tools/build.test.mjs` 5/5 通过。
+> 面向维护者与贡献者 · 适用：v47.0.0 的 E 路线（源码拆分）落地后，随 v48.0.0 更新（2026-12-31）。
+> 本文所有数字均来自对仓库文件的实测（2026-12-31，v48.0.0）：`src/manifest.json` **59 个模块**（17,136 行 / 1,074,732 字节）、`node tools/build.mjs --check` 通过、`node --test tools/build.test.mjs` 5/5 通过；入口 `index.html` = **1,076,294 字节 / SHA-256 `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`**。§1–§2 中「v47.0.0 时 56 模块 / 933,624 字节 / 935,186 字节」等表述为 E 落地时的历史数字，当前值见 §4 与 §6.1。
 
 ## 1. 概述：E 路线做了什么、为什么
 
@@ -78,8 +78,8 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 7. 成功时输出一行指纹，例如：
 
 ```text
-[build] CHECK PASS: index.html == src build  bytes=935186 sha256=77F1F78F6713B2DAC79F78B14283B2261821847D11ED5E3FC446BEACA991E6FE modules=56
-[build] bytes=935186 sha256=77F1F78F…E6FE modules=56 scriptInnerBytes=933624   ← 正常构建的输出
+[build] CHECK PASS: index.html == src build  bytes=1076294 sha256=5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486 modules=59
+[build] bytes=1076294 sha256=5B3E3754…C9486 modules=59 scriptInnerBytes=1074732   ← 正常构建的输出（v48.0.0 实测）
 ```
 
 正常构建（不带 `--out`）会额外重写 `src/snapshot.json`；`--check` / `--list` / `--out` 都不写 snapshot。
@@ -111,13 +111,13 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 | `模块为空` | 空文件 | 删除并同步 manifest，或填入内容 |
 | `拼装脚本 node --check 语法检查失败` | 拼接边界问题（缺分号 / 括号跨了模块）或模块内语法错 | 看 stderr 行号；对照本仓库规范把切点放回顶层边界 |
 | T3 `模块首行应为顶层语句/注释（不得缩进或以闭括号开头）` | 切点落在函数体 / 表达式中间 | 把该段代码还原到相邻模块，直到模块首行是顶层语句或注释 |
-| T3 `模块序号应连续递增` | 文件名数字前缀不连续或 manifest 顺序乱 | 保持 `00…55` 连续递增、manifest 按同序排列 |
+| T3 `模块序号应连续递增` | 文件名数字前缀不连续或 manifest 顺序乱 | 保持 `00…58`（v48.0.0：59 个模块）连续递增、manifest 按同序排列 |
 | T3 `模块字节总和应等于快照中的 scriptInnerBytes` / T4 快照不一致 | 改了 `src/` 却只跑了 `--out`（`--out` 不写 snapshot）或没重建 | 跑一次不带 `--out` 的 `node tools/build.mjs` |
 | T4 版本一致性断言失败 | `manifest.version`、`src/template.html` 的 `<title>`、`src/js/00-core.js` 的 `VER` 三处不一致（或 snapshot 过期） | 按 5.6 bump 清单改齐并重建 |
 
 ## 4. 模块地图
 
-由 `src/manifest.json` 生成（`node tools/build.mjs --list` 可随时重新打印）。**行数**是 manifest 的 `lines` 字段，等于文件内换行符个数（等价 `wc -l`）：每个模块都以 LF 结尾，因此 `split('\n').length` 会比它多 1（末尾空串）。**字节**是该文件的 UTF-8 字节数。实测 56/56 个模块的 `lines` / `bytes` 与磁盘文件一致；合计 **14,761 行 / 933,624 字节**（= `scriptBytes` = `snapshot.scriptInnerBytes`）。
+由 `src/manifest.json` 生成（`node tools/build.mjs --list` 可随时重新打印）。**行数**是 manifest 的 `lines` 字段，等于文件内换行符个数（等价 `wc -l`）：每个模块都以 LF 结尾，因此 `split('\n').length` 会比它多 1（末尾空串）。**字节**是该文件的 UTF-8 字节数。v48.0.0 实测 59/59 个模块的 `lines` / `bytes` 与磁盘文件一致；合计 **17,136 行 / 1,074,732 字节**（= `scriptBytes` = `snapshot.scriptInnerBytes`）。模块序号 **00…58 连续**：原 `55-main-loop.js` 改名 `58-main-loop.js`（内容不变，111 行 / 4,193 B），`55-v48-daily2.js`（723 行 / 37,900 B）与 `56-v48-modes.js`（693 行 / 36,406 B）为 v48 两条线的实现，`57-v48-themes.js`（1 行 / 127 B）是 v49 主题 6 的占位。
 
 > 下表按主题分组只是**阅读导航**；运行时顺序永远是 manifest 顺序（即原单文件里的先后顺序）。有些模块的「住处」和主题不一致（例如 03 是 v47 内容却排在配置之后；标题绘制在 34），原因见 8.2。
 
@@ -126,30 +126,30 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 | 序号 | 文件（src/js/） | 职责 | 行数 | 字节 |
 |---:|---|---|---:|---:|
 | 00 | 00-core.js | 'use strict'、全局画布与常量、VER | 12 | 637 |
-| 01 | 01-i18n.js | i18n 运行时（i18nBootLang/LANG/tr/syncDocLang/setLanguage）与基础英文词典 `EN`（各线 EN_V47B/E、V47_TXT/EN_V47 在 03/32/33 定义并并入） | 397 | 17933 |
-| 02 | 02-config.js | 3D 视图参数、分辨率/铺满适配、工具函数、设置 OPT/DIFF 等 | 344 | 15766 |
+| 01 | 01-i18n.js | i18n 运行时（i18nBootLang/LANG/tr/syncDocLang/setLanguage）与基础英文词典 `EN`（各线 EN_V47B/E、V47_TXT/EN_V47、EN_V48D/EN_V48M 在 03/32/33/55/56 定义并并入） | 421 | 18771 |
+| 02 | 02-config.js | 3D 视图参数、分辨率/铺满适配、工具函数、设置 OPT/DIFF 等 | 388 | 18018 |
 | 04 | 04-audio.js | WebAudio 音效与程序化背景音乐 | 286 | 11641 |
 | 05 | 05-map.js | 地图网格/瓦片类型/setTile 等 | 28 | 1809 |
-| 06 | 06-art-tokens.js | v43 三方向画风 token 与取色/噪声工具 | 439 | 22140 |
-| 07 | 07-fx-entities-gear.js | 特效状态、实体、装备数据 | 199 | 10941 |
-| 08 | 08-input.js | 输入（键盘/鼠标/触屏） | 299 | 13279 |
+| 06 | 06-art-tokens.js | v43 三方向画风 token 与取色/噪声工具；v48 追加 `WAVE_TYPES.drop` 一行 | 482 | 24935 |
+| 07 | 07-fx-entities-gear.js | 特效状态、实体、装备数据；`S` 字面量含 v48 默认字段（kind/mods/brStage…） | 205 | 11661 |
+| 08 | 08-input.js | 输入（键盘/鼠标/触屏）；v48 挑战码浮层键盘隔离、`M` 键、模式面板 / over alt 点击分发 | 411 | 19837 |
 
 ### B. 玩法 / 模拟（12 个）
 
 | 序号 | 文件（src/js/） | 职责 | 行数 | 字节 |
 |---:|---|---|---:|---:|
 | 09 | 09-particles.js | 粒子 | 39 | 1404 |
-| 10 | 10-movement-dash.js | 移动与碰撞、冲刺 | 79 | 2524 |
-| 11 | 11-bullets.js | 子弹 | 124 | 4594 |
-| 12 | 12-player.js | 玩家状态与行为 | 237 | 7703 |
-| 13 | 13-enemies.js | 敌人（AI/受击/击杀/BOSS 弹幕） | 163 | 7620 |
-| 14 | 14-flow-field.js | 流场寻路（8 方向 Dijkstra） | 288 | 11954 |
+| 10 | 10-movement-dash.js | 移动与碰撞、冲刺；v48 `no_dash` 冲刺守卫 | 80 | 2807 |
+| 11 | 11-bullets.js | 子弹 | 124 | 4688 |
+| 12 | 12-player.js | 玩家状态与行为；v48 `glass_cannon` 受伤 ×2、`gameOver` 仅 normal 写 best | 238 | 8169 |
+| 13 | 13-enemies.js | 敌人（AI/受击/击杀/BOSS 弹幕）；v48 无尽深潜 3 处乘数、分数硬顶 | 174 | 8576 |
+| 14 | 14-flow-field.js | 流场寻路（8 方向 Dijkstra） | 307 | 13333 |
 | 15 | 15-explosions.js | 爆炸 | 49 | 1739 |
-| 16 | 16-waves.js | 波次（nextWave/checkWave） | 104 | 4487 |
-| 17 | 17-upgrade-cards.js | 升级卡数据与抽取 | 154 | 6991 |
-| 18 | 18-run-start.js | 开局 / 重来（startGame/reset） | 119 | 5796 |
-| 19 | 19-run-save.js | 断点续玩存档 tincan.run | 119 | 6019 |
-| 20 | 20-main-update.js | 主更新 update() | 100 | 3542 |
+| 16 | 16-waves.js | 波次（nextWave/checkWave）；v48 `v48WaveTypeFor`、`v48AnnotateSpawnQ`、`q.drop`、`no_boss_tide`、`iron_skin` +150、`brReward`、200 波封顶、`tight_draft` 重置 | 123 | 6605 |
+| 17 | 17-upgrade-cards.js | 升级卡数据与抽取；v48 `tight_draft` 换一批限次、Boss Rush 结尾分支 | 173 | 8302 |
+| 18 | 18-run-start.js | 开局 / 重来（startGame/reset）；v48 `opts.date`、`kind/mods/dailyReplay`、`v48ApplyStartMods`、`reset` 清 v48 字段、`jumpTo` 守卫 | 129 | 7363 |
+| 19 | 19-run-save.js | 断点续玩存档 tincan.run；v48 `v48NoRunSave()` 守卫、`kind/mods/v48Reroll` | 126 | 7032 |
+| 20 | 20-main-update.js | 主更新 update()；v48 `S.brT += dt`、`q.drop ? v48DropSpot()`、分数硬顶 | 109 | 4771 |
 
 ### C. 2D 绘制与界面（13 个）
 
@@ -157,39 +157,42 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 |---:|---|---|---:|---:|
 | 21 | 21-pseudo3d-draw.js | 伪 3D 投影绘制原语（quad/box3/墙体/坦克/贴花） | 678 | 28760 |
 | 22 | 22-draw-cache-tiles.js | 绘制：静态层缓存与瓦片预烘焙 | 215 | 8198 |
-| 23 | 23-extrude3d.js | 伪 3D 挤出 | 370 | 18372 |
-| 24 | 24-draw-tank.js | 绘制：坦克（2D） | 633 | 24411 |
-| 25 | 25-text-ui-shapes.js | 文本绘制与 UI 形状级语言 | 98 | 4307 |
-| 26 | 26-hud.js | HUD | 278 | 14153 |
+| 23 | 23-extrude3d.js | 伪 3D 挤出 | 370 | 18563 |
+| 24 | 24-draw-tank.js | 绘制：坦克（2D） | 647 | 25278 |
+| 25 | 25-text-ui-shapes.js | 文本绘制与 UI 形状级语言 | 119 | 5150 |
+| 26 | 26-hud.js | HUD；v48 每日词缀行、周常词缀行、Boss Rush 计时块、无尽 `v48FmtScore` | 293 | 15711 |
 | 27 | 27-card-draft.js | 升级卡选择界面 | 79 | 4219 |
-| 28 | 28-between-refit.js | 整备界面 | 106 | 4517 |
-| 29 | 29-garage.js | 改装车间 | 142 | 6811 |
+| 28 | 28-between-refit.js | 整备界面；v48 chips 仅 normal、home 调 `v48ExitAlt()` | 106 | 4683 |
+| 29 | 29-garage.js | 改装车间 | 148 | 7627 |
 | 30 | 30-title.js | 标题界面布局（stepperLayout / camBtns / titleBtns / CAM_LEVELS） | 58 | 2343 |
-| 35 | 35-gameover.js | 结束（game over 界面） | 55 | 3480 |
-| 36 | 36-pause-settings.js | 暂停 / 设置 | 248 | 13354 |
+| 35 | 35-gameover.js | 结束（game over 界面）；v48 回放 / alt 模式结算分派、tag 与新纪录附加 | 56 | 3912 |
+| 36 | 36-pause-settings.js | 暂停 / 设置；v48 `showJump` 仅 normal、home 调 `v48ExitAlt()`（布局 19 行不变） | 327 | 18211 |
 | 37 | 37-tutorial.js | 新手引导与 HINT_DEFS | 338 | 14431 |
 
-### D. v46 / v47 内容线与 QA 钩子（5 个）
+### D. v46 / v47 / v48 内容线与 QA 钩子（8 个）
 
 | 序号 | 文件（src/js/） | 职责 | 行数 | 字节 |
 |---:|---|---|---:|---:|
-| 03 | 03-boss-variants.js | v47 主题 BOSS 变体（熔炉·熔渣暴君 / 废墟·残垣炮垒）与 bossZones、EN_V47B | 424 | 22395 |
-| 31 | 31-v46-progress.js | v46 每日挑战/成就/战绩与面板 | 457 | 22845 |
-| 32 | 32-v47-events.js | v47 波间事件（补给箱/祭坛）与 EN_V47E | 305 | 16794 |
-| 33 | 33-v47-meta-heat-armory.js | v47 Heat 1–10、钢铁徽章、军械库（V47_TXT/EN_V47） | 516 | 29476 |
-| 34 | 34-qa-hooks.js | QA/调试钩子（v47Probe、window.__v46/__v47）与标题界面绘制/点击（viewToggleRect / drawTitle / clickTitle） | 160 | 9538 |
+| 03 | 03-boss-variants.js | v47 主题 BOSS 变体（五主题）与 bossZones、EN_V47B | 774 | 42544 |
+| 31 | 31-v46-progress.js | v46 每日挑战/成就/战绩与面板；v48 回放分支、`v48Daily2OnCommit`、`v48ShareText`、三 tab、mode 列 5 种 | 478 | 24915 |
+| 32 | 32-v47-events.js | v47 波间事件（补给箱/祭坛）与 EN_V47E；v48 `altar_plus`、`bounty_rush`、bossrush 事件关闭 | 322 | 18165 |
+| 33 | 33-v47-meta-heat-armory.js | v47 Heat 1–10、钢铁徽章、军械库（V47_TXT/EN_V47）；v48 `v47PanelTabRects` 3 等分、`v47CardCount`、`v47MetaOnBoss` gate、`v47OnBossKilled`（`brDown` / `weekly:<wk>` / Heat 解锁仅 normal） | 560 | 34522 |
+| 34 | 34-qa-hooks.js | QA/调试钩子（v47Probe、window.__v46/__v47/__v48）与标题界面绘制/点击（viewToggleRect / drawTitle / clickTitle）；v48 模式 chip 绘制、`clickTitle` modal 分派、chip 点击 | 209 | 12431 |
+| 55 | 55-v48-daily2.js | **v48 每日挑战 2.0**：挑战码（`v48CodeHash/Chk/Make/Parse/NormCode`）、回放、每日词缀（`v48DailyAffix`）、`tincan.daily2` 连续/周目标/轻幽灵、每日 tab、挑战码 HTML 输入浮层、`v48ShareText`、`V48D_TXT`/`EN_V48D` | 723 | 37900 |
+| 56 | 56-v48-modes.js | **v48 模式与词缀**：`V48_MODS`（11 条）、`v48Mod/v48ApplyStartMods/v48AnnotateSpawnQ`、周常（`v48WeekSeed/Mods`、`tincan.weekly`）、Boss Rush（`BR_WAVES`、`v48RushFinish`、`tincan.rush`）、无尽（`v48EndlessL` 系列、`v48FmtScore`、`tincan.endless`）、空降波型、模式 chip / 面板、`V48M_TXT`/`EN_V48M` | 693 | 36406 |
+| 57 | 57-v48-themes.js | **v48 预留占位**：v49 主题 6 霜港（1 行，无逻辑） | 1 | 127 |
 
 ### E. 3D / GL 渲染（13 个）
 
 | 序号 | 文件（src/js/） | 职责 | 行数 | 字节 |
 |---:|---|---|---:|---:|
-| 38 | 38-webgl-core.js | WebGL 3D 渲染器核心 | 602 | 36968 |
+| 38 | 38-webgl-core.js | WebGL 3D 渲染器核心 | 621 | 38085 |
 | 39 | 39-gl-surface-forge.js | v44 程序化地表烘焙（forge 面工 lane）与地面缓存 | 704 | 51014 |
 | 40 | 40-gl-textures-deco.js | 主题缓存预热、坦克贴图集、细节/锈带贴图、deco 几何与 glBuildDeco | 413 | 28524 |
 | 41 | 41-gl-scene-update.js | glEnsureTextures、相机/投影、贴花、墙体更新 | 270 | 17094 |
 | 42 | 42-gl-tank-geometry.js | 坦克 3D 几何 | 179 | 10931 |
 | 43 | 43-gl-colossus-art.js | 巨像 BOSS 3D 造型 | 193 | 11535 |
-| 44 | 44-gl-landmarks.js | 主题地标 3D | 715 | 47519 |
+| 44 | 44-gl-landmarks.js | 主题地标 3D | 715 | 47636 |
 | 45 | 45-gl-bloom-water.js | Bloom 后处理与水面反射 | 175 | 8855 |
 | 46 | 46-gl-hdr-pipeline.js | HDR 管线（HalfFloat / 降采样 Bloom / FXAA / ACES） | 254 | 15691 |
 | 47 | 47-gl-fx-pools.js | 3D 特效层（炮口焰 / 爆炸 / GPU 粒子 / 履带尘） | 509 | 180779 |
@@ -201,11 +204,11 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 
 | 序号 | 文件（src/js/） | 职责 | 行数 | 字节 |
 |---:|---|---|---:|---:|
-| 51 | 51-overlay2d.js | 2D 叠加层（粒子/灯光/血条/预警投影） | 261 | 14815 |
-| 52 | 52-main-draw.js | 主绘制 draw() | 204 | 7878 |
+| 51 | 51-overlay2d.js | 2D 叠加层（粒子/灯光/血条/预警投影） | 260 | 15003 |
+| 52 | 52-main-draw.js | 主绘制 draw()；v48 title 分支追加 `if(v48Modal) v48DrawModal();` | 203 | 8079 |
 | 53 | 53-theme-weather.js | 主题环境天气 | 119 | 5504 |
-| 54 | 54-theme-ambient-events.js | 主题周期性环境事件 | 140 | 6749 |
-| 55 | 55-main-loop.js | 主循环 frame()、启动与 Service Worker 注册 | 111 | 4193 |
+| 54 | 54-theme-ambient-events.js | 主题周期性环境事件 | 139 | 6963 |
+| 58 | 58-main-loop.js | 主循环 frame()、启动与 Service Worker 注册（原 `55-main-loop.js`，v48 仅改名） | 111 | 4193 |
 
 ### 4.1 常见改动 → 去哪改
 
@@ -241,9 +244,15 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 | GL 核心 / 地表 / 贴图 / 场景更新 / 坦克几何 / 巨像 / 地标 | `38` / `39` / `40` / `41` / `42` / `43` / `44` | WebGL 3D 渲染器主链 |
 | Bloom 与水面 / HDR 管线 / FX 池 / 弹壳 / 烟与尾迹池 / FX 更新 | `45` / `46` / `47` / `48` / `49` / `50` | GL 特效与后处理 |
 | 2D 叠加层 / 主绘制 `draw()` / 主题天气 / 环境事件 | `51` / `52` / `53` / `54` | |
-| 主循环 `frame()`、启动、Service Worker 注册 | `55-main-loop.js` | 文件的最后一段 |
+| 主循环 `frame()`、启动、Service Worker 注册 | `58-main-loop.js` | 文件的最后一段（原 `55-main-loop.js`，v48 仅改名） |
+| **每日挑战 2.0**（挑战码 / 回放 / 每日词缀 / 连续与周目标 / 轻幽灵 / 每日 tab / 输入浮层 / 分享文案） | `55-v48-daily2.js` | 键 `tincan.daily2`；入口 `v48OpenCodeInput / v48CloseCodeInput / v48SubmitCodeInput`，文案 `V48D_TXT` / `EN_V48D`；`__v48` 导出 `codeHash / codeMake / codeParse / dayDiff / dailyAffix / daily2 / dailyCurve / shareText / isoWeek / setDate` |
+| **模式层**（词缀 / 周常 / Boss Rush / 无尽 / 空降波型 / 模式 chip 与面板） | `56-v48-modes.js` | 键 `tincan.weekly / tincan.rush / tincan.endless`；`V48_MODS`（11 条）、`v48Mod / v48ApplyStartMods / v48AnnotateSpawnQ`、`v48StartWeekly / v48StartBossRush / v48StartEndless / v48ExitAlt`、`v48WeekSeed / v48WeekMods`、`v48RushFinish / v48RushRank`、`v48EndlessL / v48EndlessHpMul / v48EndlessCntAdd / v48EndlessSpdMul / v48EndlessRateMul / v48EndlessFinish / v48FmtScore`、`v48WaveTypeFor / v48DropSpot`、`v48DrawModal / v48ClickModal / v48ModeChipRect`、`v48DrawOverAlt / v48OverClick / v48OnRunOverAlt`、`v48NoRunSave`；文案 `V48M_TXT` / `EN_V48M`；`__v48` 导出 `mods / modOf / weekSeed / weekMods / weekly / rush / endless / startWeekly / startBossRush / startEndless / endlessMods / devJump` |
+| 待做：主题 6 霜港 | `57-v48-themes.js` | 占位 1 行（v49 计划）；v48 不要往这里写逻辑 |
+| 词缀实际生效点（host 钩子） | `10` `tryDash`（no_dash）、`12` `hurtPlayer`（glass_cannon）、`16` `nextWave / checkWave`（`v48WaveTypeFor`、`v48AnnotateSpawnQ`、`q.drop`、`no_boss_tide`、`iron_skin`、`brReward`、深潜、`tight_draft`、封顶）、`17` `clickCard`（`tight_draft`、bossrush 结尾）、`20` `update`（`S.brT`、`v48DropSpot`、分数硬顶）、`26` `drawHUD`（词缀行 / 计时 / `v48FmtScore`）、`32` `evtOfferType / evtOnEnterBetween / evtResolveShrine`、`33` `v47CardCount / v47MetaOnBoss / v47OnBossKilled / v47PanelTabRects`、`36` `showJump`、`28` chips | 见 §4 各组表内「v48」标注 |
 
-存档键速查：`tincan.run` → 19；`tincan.ach` / `tincan.history` / `tincan.daily` → 31；`tincan.asc` / `tincan.meta` → 33；`tincan.best` → 12 / 35；`tincan.lang` → 01；`tincan.opt` → 02。
+存档键速查：`tincan.run` → 19（v48 增 `kind / mods / v48Reroll`）；`tincan.ach` / `tincan.history` / `tincan.daily` → 31（`history` 增 `mode` 值 `weekly / endless / rush` 与可选 `replay:1`）；`tincan.daily2` → 55；`tincan.weekly` / `tincan.rush` / `tincan.endless` → 56；`tincan.asc` / `tincan.meta` → 33；`tincan.best` → 12 / 35；`tincan.lang` → 01；`tincan.opt` → 02。
+
+QA 钩子速查（v48）：`window.__v48`（55 + 56 各自 `Object.assign(window.__v48||{}, …)` 合并）；`__v48.codeMake / codeParse / dailyAffix / dailyCurve / daily2.{load,save,commit,replay,defaults,key} / shareText / isoWeek / setDate`，`__v48.mods / modOf / weekSeed / weekMods / weekly / rush / endless / startWeekly / startBossRush / startEndless / endlessMods(w) / devJump(w)`，另有测试便利键（`openCode / closeCode / submitCode / modal / inputOpen / codeErr / chipRect / rows / rowInfo / overLayout / rushRank / fmtScore / weeklyShare / exitAlt / overClick / clickModal / applyMods / annotateSpawnQ / waveTypeFor / dropSpot / rushFinish / endlessFinish / state` 等）。`__v47.tab` 允许 `'daily'`（成就面板第三 tab）。
 
 ## 5. 开发约定
 
@@ -260,7 +269,7 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 |---|---|
 | 每个模块是**共享同一脚本作用域的有序片段**：不是 ES Module，不写 `import` / `export`，也没有包一层 IIFE | 构建按原样拼接（写了 `export` 会直接语法失败，T5 会报） |
 | 模块边界必须在**顶层**：首行不得是缩进语句，也不得以 `)` `]` `}` 开头（应是顶层语句或注释） | T3 |
-| 序号 = 文件名前两位数字，必须 `00…55` **连续递增**，manifest 顺序与之一致 | T3（`parseInt(file.slice(0,2))` 逐项 +1） |
+| 序号 = 文件名前两位数字，必须 `00…58` **连续递增**（v48.0.0：59 个模块），manifest 顺序与之一致 | T3（`parseInt(file.slice(0,2))` 逐项 +1） |
 | 文件名数字前缀固定两位（`00`–`99`），后接小写 slug 与 `.js` | 约定（T3 只读前两位） |
 | 模块内不得出现 `</script` 字面量（大小写不敏感） | `build.mjs` + T3 |
 | 模块非空；**每个文件以 LF 结尾** | T3 查非空；结尾换行由构建的拼接方式决定——`parts.join('')` 不补分隔符，缺了结尾换行会和下一模块首行粘在一起 |
@@ -268,7 +277,7 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 
 ### 5.3 新增模块
 
-1. 新建 `src/js/NN-slug.js`，`NN` 取下一个未用序号（当前 56 个 → 下一个是 `56-…`）；
+1. 新建 `src/js/NN-slug.js`，`NN` 取下一个未用序号（当前 59 个 → 下一个是 `59-…`；v48 追加 55/56/57 时已把原 `55-main-loop.js` 改名为 `58-main-loop.js` 以保持序号连续）；
 2. 在 `src/manifest.json` 的 `modules` 末尾登记 `file`、`title`、`lines`、`bytes`；
 3. **推荐追加到末尾**（运行时顺序即依赖顺序，追加到末尾不会改变任何既有初始化的先后）。如确需插入中间（例如把某段逻辑挪到使用方之前），必须把其后的文件全部重命名以保持序号连续，并同步 manifest 与 `snapshot`（重建即更新）；
 4. `node tools/build.mjs` → `node --test tools/build.test.mjs` → 回归（5.5）。
@@ -287,12 +296,12 @@ node --test tools/build.test.mjs         # 构建快照/一致性自检 T1–T5
 cd "C:\DSH Game\github-publish"
 node tools/build.mjs
 node --test tools/build.test.mjs
-node "C:\DSH Game\v47\eng\verify-v47.mjs" "C:\DSH Game\github-publish\index.html"
+node "C:\DSH Game\v48\v480\eng\verify-v48.mjs" "C:\DSH Game\github-publish\index.html"
 ```
 
 1. `build.mjs`：重建 `index.html` 并刷新 `snapshot.json`；
 2. `build.test.mjs`：T1–T5 自检（见第 6 节）；
-3. `verify-v47.mjs`：一键回归，依次跑 `qa_daily.mjs`（每日/成就/战绩/普通回归，87 项）、`qa_i18n.mjs`（双语 i18n，132 项）、`ci-smoke.mjs`（无头冒烟，版本/SHA/字节从候选自动推导），本机约 2–2.5 分钟。注意它不是仓库内工具（在 `v47/qa-run`，路径写死 `C:/DSH Game`），也不包含 boss/events/meta 的特性 QA——需要时另跑 `v47/candidates/{boss,events,meta}/test-*.mjs`（各自约 56 / 90 / 199 项）与 `v47/qa-run/qa_v47_integration.mjs`（64 项）；
+3. `verify-v48.mjs`：一键回归，依次跑 `qa_daily.mjs`（每日/成就/战绩/普通回归，**89 项**）、`qa_i18n.mjs`（双语 i18n，**132 项**）、`ci-smoke.mjs`（无头冒烟，版本/SHA/字节从候选自动推导，**13 项**），v48.0.0 候选实测约 53 + 56 + 9 秒。注意它不是仓库内工具（在 `v48/v480/eng`，路径写死 `C:/DSH Game`），也不包含 v48 新模式 / 词缀 / Boss Rush / 无尽 / 每日 2.0 的专项 QA——需要时另跑 `v48/v480/qa-new/daily2/qa_v48_daily2.mjs`（**112 项**）、`v48/v480/qa-new/modes/qa_v48_modes.mjs`（**122 项**），以及 `v48/v480/qa-run/` 的 integration（64）/ extra（26）与 `v48/v480/qa-merged/` 下的 pad（98）、access（47）、boss3（94）、elite（58）、armory2（99）；
 4. 全部通过后再提交 `src/` 与 `index.html` 一起。
 
 ### 5.6 版本 bump
@@ -312,14 +321,14 @@ node "C:\DSH Game\v47\eng\verify-v47.mjs" "C:\DSH Game\github-publish\index.html
 
 最近一次**正常构建**（不带 `--out`）自动写入的产物指纹：
 
-| 字段 | 当前值 | 含义 |
+| 字段 | 当前值（v48.0.0） | 含义 |
 |---|---|---|
-| `version` | `v47.0.0` | 构建时 `src/manifest.json` 的 `version` |
+| `version` | `v48.0.0` | 构建时 `src/manifest.json` 的 `version` |
 | `file` | `index.html` | 产物文件名 |
-| `bytes` | `935186` | 产物字节数 |
-| `sha256` | `77F1F78F…E6FE` | 产物 SHA-256（大写 hex） |
-| `scriptInnerBytes` | `933624` | 56 个模块 UTF-8 字节总和（= 内联脚本字节） |
-| `modules` | `56` | 模块数 |
+| `bytes` | `1076294` | 产物字节数 |
+| `sha256` | `5B3E3754…C9486` | 产物 SHA-256（大写 hex） |
+| `scriptInnerBytes` | `1074732` | 59 个模块 UTF-8 字节总和（= 内联脚本字节） |
+| `modules` | `59` | 模块数 |
 | `generatedBy` | `tools/build.mjs` | 生成者 |
 
 **用途**：防「改了 src 忘了重建」和「版本 bump 后产物漂移」——T3 拿模块字节总和 / 模块数对照 snapshot，T4 拿 snapshot 对照当前 `index.html`。它是**产物指纹**，不是源码哈希；改 src 后只要做过一次正常构建，snapshot 就随之更新，不需要手改。
@@ -331,26 +340,28 @@ node "C:\DSH Game\v47\eng\verify-v47.mjs" "C:\DSH Game\github-publish\index.html
 | **T1** | `node tools/build.mjs --check` exit 0 且输出 `CHECK PASS`（等价于 index.html 与 src 构建结果逐字节一致） | `index.html` 不是 `src/` 的产物（忘重建 / 手改 / 合并残留） |
 | **T2** | 两次独立 `--out` 构建产物字节与 SHA-256 相同，且与 `index.html` 相同（确定性 / 可复现） | 构建结果不确定，或 `index.html` 与 `--out` 输出不一致 |
 | **T3** | manifest ↔ `src/js` 文件集合完全一致（无缺漏、无孤儿、无重复）、序号连续递增、模块非空、首行顶层、无 `</script`、模块字节总和 = `snapshot.scriptInnerBytes`、模块数 = `snapshot.modules` | 清单登记错 / 切点不在顶层 / 新增模块没登记 / 快照过期 |
-| **T4** | `snapshot.bytes` = `index.html` 字节数、`snapshot.sha256` = `index.html` 的 SHA-256、`snapshot.version === 'v47.0.0'` | 忘重建、手改产物，或 bump 后未更新 T4 期望值 |
+| **T4** | `snapshot.bytes` = `index.html` 字节数、`snapshot.sha256` = `index.html` 的 SHA-256、`snapshot.version === 'v48.0.0'` | 忘重建、手改产物，或 bump 后未更新 T4 期望值 |
 | **T5** | 按 manifest 拼出的脚本单独跑 `node --check` 通过 | 拼接后的脚本有语法错误（含跨模块边界的问题） |
 
-实测（v47.0.0 / E 落地时）：`tests 5 / pass 5 / fail 0`，约 0.6 秒。
+实测（v48.0.0 最终候选 `1,076,294 B / 5B3E3754…C9486`）：`tests 5 / pass 5 / fail 0`，约 0.6 秒。E 落地时（v47.0.0 / 56 模块）同样 5/5。
 
 ### 6.3 回归测试体系（仓库外本地）
 
-E 本身是纯结构重构，行为回归由既有 QA 体系兜底。这些脚本在 `C:\DSH Game\v47\` 等工作区，不在发布仓库内，也不进 CI：
+E 本身是纯结构重构，行为回归由既有 QA 体系兜底。这些脚本在 `C:\DSH Game\v48\v480\` 等工作区，不在发布仓库内，也不进 CI：
 
-| 工具 | 覆盖 | 规模 |
+| 工具（v48.0.0 候选实测） | 覆盖 | 规模 |
 |---|---|---|
-| `v47/eng/verify-v47.mjs <candidate>` | 一键跑 `qa_daily.mjs` + `qa_i18n.mjs` + `ci-smoke.mjs` | 87 + 132 项 + 冒烟 PASS |
-| `v47/qa-run/qa_daily.mjs` | 每日挑战 / 成就 / 战绩 / 普通回归 | 87 项 |
-| `v47/qa-run/qa_i18n.mjs` | 双语 i18n | 132 项 |
-| `v47/qa-run/qa_v47_integration.mjs` | v47 联合回归 | 64 项 |
-| `v47/candidates/boss/test-boss.mjs`、`events/test-events.mjs`、`meta/test-meta.mjs` | 三路特性 QA | 56 / 90 / 199 项 |
-| `v47/qa-run/V47_FEATURE_QA_REPORT.md` | v47 特性 QA 报告 | — |
-| `v46.1/perf/perf-spike.mjs` | 60s live 性能基线 | — |
+| `v48/v480/eng/verify-v48.mjs <candidate>` | 一键跑 `qa_daily.mjs` + `qa_i18n.mjs` + `ci-smoke.mjs` | **89 + 132 项 + 冒烟 13 项 → ALL PASS** |
+| `v48/v480/qa-run/qa_daily.mjs`（verify-v48 直接使用） | 每日挑战 / 成就 / 战绩 / 普通回归（v48 适配 T5/T6/T7 分享模板） | **89 项** |
+| `v48/v480/qa-run/qa_i18n.mjs`（verify-v48 直接使用） | 双语 i18n（v48 适配 A12 标题「模式」、E1 新文案） | **132 项** |
+| `v48/v480/qa-new/daily2/qa_v48_daily2.mjs` | **新增**：每日 2.0（挑战码、词缀、回放、连续 / 周目标、每日 tab、输入浮层、EN、跨线） | **112 项** |
+| `v48/v480/qa-new/modes/qa_v48_modes.mjs` | **新增**：模式层（11 词缀、周常、Boss Rush 状态机、无尽深潜 / 封顶、模式面板三视口、EN、回归） | **122 项** |
+| `v48/v480/qa-run/qa_v47_integration.mjs`、`v48/v480/qa-run/qa_v471_extra.mjs` | 联合回归（1.3–1.5 普通 Heat 0 对 v46.0.0 基线逐字节 ===、4.9 旧续玩档、5.1 成就 11、5.3 军械库 11 件 295）与 v47 专属集成断言 | **64 项 / 26 项** |
+| `v48/v480/qa-merged/{access,armory2,boss3,elite,pad}/test-*.mjs` | 既有特性回归（v48 适配：access S5 模块数 59、elite H2 因 `iron_skin` +150 押金后 500、armory2 S1 版本号；pad 含手柄 + 改键 + integration-pad 副本） | **47 / 99 / 94 / 58 / 98 项** |
+| `v48/v480/perf/raw/v48.0-release-r1.summary.json`（`v46.1/perf/perf-spike.mjs`） | 60s live 性能：avgFps 236.22、p99.9 37.4ms、max 187.5ms、frames 14,203、pageErrors 0 | 单轮（profile 开） |
 
-E 交付后，Lead 会用 `verify-v47.mjs` 对重建的 `github-publish/index.html` 再跑一遍作为回归证明。注意 QA 断言里写死了版本号与部分文案（v47.0.0），改文案 / bump 版本时要同步更新对应 QA。
+- v48.0.0 汇总：`build --check` PASS、`build.test` 5/5、`ci-smoke` 13/13；`verify-v48` ALL PASS（89 + 132 + 13）；新增 112 + 122；既有回归 486/486（64 + 26 + 98 + 47 + 94 + 58 + 99）；**真实产品缺陷 0**（失败项均为测试脚本的过期假设 / 夹具，已适配并记录，未为过测改游戏行为）。日志在 `v48/v480/logs-r1/`、`logs-r2/`、`logs-r3/`；性能摘要见 `docs/perf/PERF_SUMMARY_v48.0.0.md`。
+- 注意：QA 断言里写死了部分文案与版本号；改文案 / bump 版本时要同步更新对应 QA。旧 harness（`v48/v472` 及更早）对 v48 的模块数 / 分享模板 / 版本断言已过期，以 `v48/v480/qa-merged` 与 `qa-new` 为准。
 
 ## 7. 与旧 `v47/eng/CONVENTIONS.md` 的关系
 
@@ -374,4 +385,4 @@ E 交付后，Lead 会用 `verify-v47.mjs` 对重建的 `github-publish/index.ht
 4. **不要把它当作重写引擎的许可**：E 的验收线是「产物逐字节一致、行为零变化」。任何玩法、数值、文案、渲染改造都应另立任务，按 `src/` 正常开发流程走并跑回归；不要借「已经模块化了」在 E 里夹带行为改动。
 5. **CI 只做「构建一致性 + 无头冒烟」**：T1–T5 与 `ci-smoke.mjs` 在 GitHub Actions 里跑；功能/双语/性能 QA 仍是仓库外本地脚本（路径写死本机），未进 CI。
 6. **`manifest.lines` / `manifest.bytes` 是展示字段**：构建和测试都不校验它们与磁盘文件一致（`snapshot.scriptInnerBytes` 由实时读取的模块字节算出）。改模块后请手动同步，避免模块地图漂移。
-7. **PWA 的 `manifest.json` / `sw.js` 不参与构建**：`src/template.html` 里保留了对 `vendor/three.min.js`、`manifest.json`、`icons/` 的引用；Service Worker 注册仍在 `55-main-loop.js`。发布时 `index.vX.Y.Z.html` 副本与 `dist/` 打包仍需按发布流程重新生成。
+7. **PWA 的 `manifest.json` / `sw.js` 不参与构建**：`src/template.html` 里保留了对 `vendor/three.min.js`、`manifest.json`、`icons/` 的引用；Service Worker 注册仍在 `58-main-loop.js`（原 `55-main-loop.js`，v48 仅改名）。发布时 `index.vX.Y.Z.html` 副本与 `dist/` 打包仍需按发布流程重新生成。
