@@ -388,6 +388,7 @@ try{
 const WAVE_TYPES = {
   normal:  { n:'常规', mult:1.00, mix:[0.42,0.22,0.18,0.18] },
   rush:    { n:'突袭', mult:1.05, mix:[0.28,0.60,0.02,0.10], side:true },
+  drop:    { n:'空降', mult:1.05, mix:[0.28,0.60,0.02,0.10] },   // v48 空降潮（仅 drop_ops 词缀触发，不进标准循环）
   siege:   { n:'围城', mult:1.10, mix:[0.40,0.24,0.20,0.16], corners:true },
   snipe:   { n:'狙击', mult:0.82, mix:[0.30,0.16,0.52,0.02], far:true },
   armor:   { n:'重装', mult:0.88, mix:[0.36,0.08,0.16,0.40] },

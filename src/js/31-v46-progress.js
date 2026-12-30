@@ -187,7 +187,8 @@ function v46HistSave(a){ store(V46_HIST_KEY, JSON.stringify(a.slice(-V46_HIST_MA
 function v46HistPut(wasDaily){
   const a = v46HistLoad();
   const now = Date.now();
-  const entry = { ts: now, date: v46TimeStr(now), run: S._runId || 0, mode: wasDaily ? 'daily' : 'normal',
+  const mkey = wasDaily ? 'daily' : (S.kind==='weekly' ? 'weekly' : (S.kind==='endless' ? 'endless' : (S.kind==='bossrush' ? 'rush' : 'normal')));   // v48：战绩 mode 值新增 weekly/endless/rush
+  const entry = { ts: now, date: v46TimeStr(now), run: S._runId || 0, mode: mkey,
                   wave: S.wave|0, score: S.score|0, kills: S.kills|0, diff: OPT.diff|0, heat: wasDaily ? 0 : (S.heat|0) };
   let idx = -1;
   for(let i=a.length-1;i>=0;i--){ if(entry.run && a[i].run === entry.run){ idx = i; break; } }
@@ -196,6 +197,7 @@ function v46HistPut(wasDaily){
   v46HistSave(a);
 }
 function v46OnRunOver(wasDaily){
+  if(S.kind==='weekly' || S.kind==='endless' || S.kind==='bossrush'){ v48OnRunOverAlt(); return; }   // v48：周常/无尽/连战结算分支（记录写入/战绩/mode='over'）
   const first = !S._runRecorded;
   S._runRecorded = true;
   v46HistPut(wasDaily);
@@ -212,7 +214,7 @@ function v46OnRunOver(wasDaily){
     if(first) v47MetaOnDaily(d.date);                  // v47：每日首局结算 +5 徽章（按日期幂等；0 分也算）
   }
   v46CheckAch();
-  v47MetaOnRunOver();                                  // v47：到达第 30 / 50 波里程碑徽章（任意模式）
+  if(S.kind==='normal' || S.kind==='daily' || S.kind==='endless') v47MetaOnRunOver();   // v47：到达第 30 / 50 波里程碑徽章（v48：周常/连战不发）
 }
 /* 离开每日挑战：恢复玩家原难度与普通模式随机流 */
 function v46ExitDaily(){
@@ -411,11 +413,12 @@ function drawV46Panel(){
         if(r === 0){ ctx.fillStyle = T.accent || '#74CFC6'; ctx.fillRect(x0, y + 2, 3, rowH - 6); }
         const fs = clamp(Math.round(rowH * 0.36), 11, 15);
         const by = y + rowH * 0.5 + fs * 0.35;
-        const isDaily = e.mode === 'daily';
+        const isDaily = (e.mode === 'daily' || e.mode === 'weekly' || e.mode === 'endless' || e.mode === 'rush');   // v48：alt 模式行同样高亮
+        const eMode = e.mode || 'normal';
         const diffDef = DIFF[e.diff | 0] || DIFF[1];
         const vals = {
           date: String(e.date || v46TimeStr(e.ts || Date.now())),
-          mode: isDaily ? V46_TXT.modeDaily : V46_TXT.modeNormal,
+          mode: eMode === 'daily' ? V46_TXT.modeDaily : (eMode === 'weekly' ? V48M_TXT.modeWeekly : (eMode === 'endless' ? V48M_TXT.modeEndless : (eMode === 'rush' ? V48M_TXT.modeRush : V46_TXT.modeNormal))),
           wave: v46Fmt(V46_TXT.waveN, e.wave | 0),
           score: String(e.score | 0),
           kills: String(e.kills | 0),

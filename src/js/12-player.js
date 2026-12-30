@@ -2,7 +2,7 @@
 function hurtPlayer(dmg){
   if(REPLAY_TUT) return;
   if(P.inv>0) return;
-  P.hp -= Math.max(1, dmg || 1); P.inv=1.8 + P.shield; P.flash=0.25;
+  P.hp -= Math.max(1, dmg || 1) * (v48Mod('glass_cannon') ? 2 : 1); P.inv=1.8 + P.shield; P.flash=0.25;   // v48 玻璃大炮：受到伤害 ×2
   musicKick(0.32);
   addLight(P.x,P.y, 70, 0.26, 0);
   flashA=0.55;
@@ -73,7 +73,7 @@ function gameOver(){
   explode(P.x,P.y,2.4,'#ffb060');
   shake(11); hitstop=0.25;
   S._usedRevive = true;              // v46：本局已死亡一次（普通模式「继续」后不再满足“不复活”）
-  if(!S.isDaily){
+  if(S.kind==='normal' && !S.isDaily){ // v48：仅标准局写 tincan.best / asc.best（每日/周常/无尽/连战不写）
     const hNow = clamp(S.heat|0, 0, V47_HEATMAX);
     if(hNow > 0){
       // v47：Heat 局最高分按档写 tincan.asc.best[h]，tincan.best 不被污染

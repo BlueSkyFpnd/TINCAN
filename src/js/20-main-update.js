@@ -8,6 +8,8 @@ function update(dt){
   if(S.mode==='cards' && (!cards || cards.length===0)) cards = pickCards();
   padLevel(S.mode==='play' ? 0.022 : 0.011);
   S.t += dt;
+  if(S.kind==='bossrush' && S.mode==='play') S.brT += dt;   // v48 连战计时：真实 dt（hitstop 前，慢放不扣时）
+  if(S.kind==='endless' && S.score > 999999999) S.score = 999999999;   // v48 无尽：分数硬顶
   saveT -= dt;
   if(saveT <= 0){ saveRun(); saveT = 2.0; }
   if(S.comboT>0){ S.comboT-=dt; if(S.comboT<=0) S.combo=0; }
@@ -45,7 +47,7 @@ function update(dt){
       spawnQ[i].t -= dt;
       if(spawnQ[i].t<=0){
         const q=spawnQ[i];
-        const p=spawnPoint(q.side, q.far);
+        const p=q.drop ? v48DropSpot() : spawnPoint(q.side, q.far);   // v48 空降潮：场内空位落点（普通局同原路径）
         const en = makeEnemy(q.type, p.x, p.y, q.affix);   // v47：透传 spawnQ 词缀（H3/H9 精英保底、H9 BOSS 护卫；不传才 rollAffix）
         if(q.elite){                                       // v47.1 精英悬赏：精英重装（HP×1.6、得分×2，护盾由 affix='shield' 自动生成）
           en.elite = true; en.hp *= 1.6; en.maxhp = en.hp; en.score *= 2;

@@ -56,8 +56,22 @@ function drawHUD(){
   txt(String(S.wave), 76, 28, 22, '#ffd79a');
   cn(tr(TH(S.theme).n) + '  ' + (((S.wave-1)%5)+1) + '/5', 16, 47, 13, '#F0ECE2');
   txt('SCORE', W-16, 29, 19, '#ffffff', 'right');
-  txt(String(S.score), W-16, 52, 26, '#ffffff', 'right');
+  txt((S.kind==='endless' && (S.score|0) >= 100000) ? v48FmtScore(S.score) : String(S.score), W-16, 52, 26, '#ffffff', 'right');   // v48 无尽：≥100000 用 v48FmtScore
   v47DrawHeatBadge();                // v47：Heat 徽标（仅 S.heat>0 时在左面板右上角画 H{n}）
+  if(S.kind==='bossrush'){           // v48 连战计时：mm:ss + {stage+1}/5（暂停键右侧，避开 y=64 BOSS 血条与左右面板）
+    const bt = Math.max(0, Math.round(S.brT||0));
+    const tx = Math.round(W/2) + 30;
+    txt(v46Pad2(Math.floor(bt/60)) + ':' + v46Pad2(bt % 60), tx, 28, 21, '#ffd79a', 'left');
+    cnFit((S.brStage+1) + '/5', tx, 46, 13, '#F0ECE2', 'left', 80);
+  }
+  if(S.kind==='weekly'){              // v48 周常：左面板下 y=67 词缀行（有 BOSS 时按血条左界截断，避免压条）
+    const m0 = (S.mods && S.mods[0] && V48_MODS[S.mods[0]]) ? tr(V48_MODS[S.mods[0]].n) : '';
+    const m1 = (S.mods && S.mods[1] && V48_MODS[S.mods[1]]) ? tr(V48_MODS[S.mods[1]].n) : '';
+    const wt = v48mFmt(V48M_TXT.weeklyHud, { wk: v48mIsoWeek(v46DateStr()), a: m0, b: m1 });
+    const bz = enemies.find(e => e.type==='boss' && e.spawn <= 0);
+    if(bz){ const bw0 = Math.min(W*0.6, 520), bx0 = (W-bw0)/2; cnClip(wt, 16, 67, 11, 'rgba(240,236,226,0.88)', 'left', Math.max(72, bx0 - 30)); }
+    else cnFit(wt, 16, 67, 11, 'rgba(240,236,226,0.88)', 'left', W - 32);
+  }
 
   const boss = enemies.find(e=>e.type==='boss' && e.spawn<=0);
   if(boss){

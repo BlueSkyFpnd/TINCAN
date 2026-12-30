@@ -58,7 +58,9 @@ function makeEnemy(type, x, y, affix){
   let hp = type==='boss' ? (26 + S.wave*2.5) * (0.95 + (pwF-1)*0.55) : t.hp * mul;
   hp *= df.hp || 1;
   if(type==='boss') hp *= heatMods().bossHp;   // v47 H8：BOSS 生命 ×1.10（Heat 0 为 ×1，逐位不变）
+  hp *= v48EndlessHpMul();                     // v48 无尽深潜：生命 ×1.06^L（非无尽/浅层 ×1，逐位不变）
   let spd = t.spd * (1 + Math.min(S.wave, 45)*0.02) * df.spd;
+  spd *= v48EndlessSpdMul();                   // v48 无尽深潜：移速 ×1.01^L
   const af = (affix !== undefined) ? affix : rollAffix(type);
   if(af==='swift')  spd *= 1.22;
   // v47 主题 BOSS 变体（未启用/未实现的主题 → BV=null → e.variant=-1 走现行巨像，数值不动）
@@ -69,7 +71,7 @@ function makeEnemy(type, x, y, affix){
   const e = {
     type:type, x:x, y:y, vx:0, vy:0, ang:rnd(0,TAU), tang:0,
     hp:hp, maxhp:hp, spd:spd, size:sz,
-    rateMul: df.rate * (1 - Math.min(0.22, Math.max(0, S.wave-12)*0.006)), affix: af,
+    rateMul: df.rate * (1 - Math.min(0.22, Math.max(0, S.wave-12)*0.006)) * v48EndlessRateMul(), affix: af,   // v48 无尽深潜：开火间隔 ×(1−0.01L)
     col:t.col, col2:t.col2, dark:t.dark, cd:rnd(0.6,1.8), flash:0, fireKick:0, spawn:0.85,
     thinkT:0, dirx:0, diry:0, stuck:0, score:t.score, slowT:0, charge:0,
     burnT:0, burnTick:0, ramCd:0,
@@ -147,6 +149,7 @@ function killEnemy(e){
   if(P.vamp>0 && S.kills % P.vamp === 0 && P.hp < P.maxhp) P.hp++;
   const gain = Math.round(e.score * (1 + (S.combo-1)*0.25));
   S.score += gain;
+  if(S.kind==='endless' && S.score > 999999999) S.score = 999999999;   // v48 无尽：分数硬顶
   // v47.1 精英悬赏：击杀悬赏目标 → 押金返还 150 + 奖励 200（+350），并记 1 次额外抽卡（checkWave 发放）
   if(e.elite && S.bounty && S.bounty.state==='active'){
     S.bounty.state='killed';

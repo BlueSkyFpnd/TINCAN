@@ -156,10 +156,13 @@ function drawTitle(){
     txt(bestLine, W-16, (H < 520 ? H - 5 : H - 14), (H < 520 ? 13 : 16), 'rgba(140,132,170,0.5)','right');
   }
   txt(VER, 14, 20, 11, 'rgba(140,132,170,0.35)');
+  v48DrawModeChip();       // v48：标题左下「模式」chip（模式面板入口；M 键同效）
 }
 
 function clickTitle(p){
+  if(v48Modal){ v48ClickModal(p); return; }   // v48：模式面板/挑战码浮层打开时优先处理
   if(v46Panel){ clickV46Panel(p); return; }    // v46：成就/战绩面板打开时优先处理关闭
+  if(inRect(p, v48ModeChipRect())){ v48Modal='modes'; SFX.ui(); return; }   // v48：标题左下「模式」chip
   {
     const S3 = stepperLayout();
     const map = [[S3.down2,-10],[S3.down1,-1],[S3.up1,1],[S3.up2,10]];
