@@ -24,7 +24,7 @@
 - **`no_boss_tide`**：要塞波不 push BOSS、`n=round(n*1.5)`、`maxN+=4`（上限 30），清波奖励仍走 `picksForWave(wave)`（Heat 0 的 BOSS 波 = 3 次）；`S.waveType` 仍为 `'fortress'`（Boss 横幅文案沿用既有）。**因此该周没有 BOSS**：周常首通徽章与 BOSS 类成就自然拿不到（见 §三）。
 - **`bounty_rush`**：事件波必为精英悬赏；押金 150 / 奖励 200 / 下波多抽 1 张卡的口径不变；`score<150` 仍禁用「接单」。
 - **模式面板 / chip**：未解锁行点击只 toast 条件原文、不启动；解锁条件读 `tincan.ach.unlocked`（`daily_done` / `boss_first` / `wave_20`）。窄屏 chip 按第二行按钮左界收窄（实测 640×360 / 844×390 为 89 / 88 / 96 宽，不与标题控件相交）；`M` 为**固定快捷键**，不进 `OPT.keys` 重绑定；面板打开时 `M` 仅在 modes ↔ 空 之间切换，`Esc` / `P` 关闭。面板不拦截滚轮 / 触屏手势，也不改 OPT。
-- **`glass_cannon`**：开局 `P.dmg=round(dmg×1.5×10)/10`、`hurtPlayer` 受伤 ×2（`Math.max(1,dmg)*2`）；每日池一次只取 1 条，不会出现组合；周常禁配表（`v48mBannedPair`）已禁 `iron_skin+glass_cannon` 与 `no_dash+light_treads`，因此 104 周实测无这两组配对。
+- **`glass_cannon`**：开局 `P.dmg=round(dmg×1.5×10)/10`、`hurtPlayer` 受伤 ×2（`Math.max(1,dmg)*2`）；每日池一次只取 1 条，不会出现组合；周常禁配表（`v48mBannedPair`）已禁 `iron_skin+glass_cannon` 与 `no_dash+light_treads`，因此 105 个 ISO 周（2026-W01…2027-W52）实测无这两组配对。
 
 ## 三、周常挑战（`weekly`）
 
@@ -32,7 +32,7 @@
 - **不写 `tincan.run`**：周常不写续玩档，玩家原本的普通续玩档被保留（`v48NoRunSave()` 守卫 `saveRun / clearRunSave`）；刷新即丢当前周常进度（`tincan.weekly` 中已结算的 `best/runs` 保留）。不写 `tincan.best` / `tincan.asc.best`。
 - **不发徽章 / 不解锁 Heat**：`v47MetaOnBoss` 对 weekly / bossrush 直接 return，Heat 解锁只在 `S.kind==='normal'`；因此周常**不发** `boss:20/30`、`wave:30/50`、`heat5:*` 徽章（完成波次 30 / 50 的 wave 类成就也走 `v47MetaOnRunOver` 的 gate，周常不触发）；仅击杀第 10 波 BOSS → `weekly:<wk>` 徽章 +10（周幂等）。`S._v48Cleared=1` 后结算写 `cleared:1`。
 - **`no_boss_tide` 周的已知后果**：该周两词缀之一为「无主之潮」时，第 10 波（要塞波）没有 BOSS → 无法触发 `weekly:<wk>` 首通徽章与 `boss_first` / `boss:*` 等 BOSS 成就（词缀本身的设计结果，不是 bug）；`weeks[wk].cleared` 只由第 10 波 BOSS 击杀置 1，因此该周 `cleared` 恒 0。
-- **周次与种子**：`v48WeekMods(wk)` 是纯函数，自 `2026-W01` 锚点逐周累积保证「相邻周组合不同」；锚点之前或超长跨度的周回退为单周选取（只保证互异 / 无禁配）。104 周实测 11 条词缀各出现 ≥8 次（最小 16 次）、相邻周相同组合 0；扩展 300 周相邻相同 0。`tincan.weekly.weeks` 只留最近 8 周（按 `YYYY-Www` 字符串排序裁旧）。结算页「近 7 周最佳」取最近 7 个周键的 `best` 最大值。
+- **周次与种子**：`v48WeekMods(wk)` 是纯函数，自 `2026-W01` 锚点逐周累积保证「相邻周组合不同」；锚点之前或超长跨度的周回退为单周选取（只保证互异 / 无禁配）。105 个 ISO 周（2026-W01…2027-W52）实测 11 条词缀各出现 ≥8 次（最小 17 次）、相邻周相同组合 0；扩展 300 周相邻相同 0。`tincan.weekly.weeks` 只留最近 8 周（按 `YYYY-Www` 字符串排序裁旧）。结算页「近 7 周最佳」取最近 7 个周键的 `best` 最大值。
 - **复制成绩**：周常复制文案含周次与两词缀（`TINCAN 周常 {wk} · 词缀 {a}+{b} · …`）；剪贴板不可用走 `v46LegacyCopy` 兜底与 toast（成功 / 失败沿用 `V46_TXT.copyOk/copyFail`）。
 
 ## 四、Boss Rush（`bossrush`）

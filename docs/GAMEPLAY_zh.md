@@ -443,7 +443,7 @@
 
 ### 7. 周常挑战（Weekly Challenge）
 
-- **刷新**：每 ISO 周一换周。种子 = FNV(`"TINCAN-WEEKLY|" + 周次`)。每周 **2 条**词缀：从 11 条里取 2 条（不重复），禁配 `iron_skin + glass_cannon` 与 `no_dash + light_treads`，且与上周组合不同。104 周实测 11 条各出现 ≥8 次（最少 16 次），相邻周同组合 0。
+- **刷新**：每 ISO 周一换周。种子 = FNV(`"TINCAN-WEEKLY|" + 周次`)。每周 **2 条**词缀：从 11 条里取 2 条（不重复），禁配 `iron_skin + glass_cannon` 与 `no_dash + light_treads`，且与上周组合不同。105 个 ISO 周（2026-W01…2027-W52）实测 11 条各出现 ≥8 次（最少 17 次），相邻周同组合 0。
 - **开局**：固定普通难度 + Heat 0（退出后恢复你原本的难度选择）、从第 1 波起、随机种子由周次接管并在退出时归还；**不能跳波、整备无芯片**；**不写 `tincan.run`**（不覆盖你的普通续玩档）、不写 `tincan.best` / `tincan.asc.best`。
 - **记录**：`tincan.weekly.weeks[周次] = { best, runs, lastScore, lastWave, cleared, mods, ts }`，只留最近 8 周。
 - **徽章**：击杀第 10 波 BOSS → `weekly:<周次>` 徽章 **+10**（每周一次）。**不发** `boss:20/30`、`wave:30/50`、`heat5:*` 徽章，**不解锁 Heat**。

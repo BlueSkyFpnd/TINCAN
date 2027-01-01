@@ -48,7 +48,7 @@
 
 ### C. 周常挑战（`56-v48-modes.js`）
 
-- `v48mIsoWeek / v48mWeekMonday / v48mNextWeek`（私有，ISO 周四规则）；`v48WeekSeed(wk) = v48mFnv('TINCAN-WEEKLY|'+wk) || 1`；`v48WeekMods(wk)` 纯函数：`v48mFnv('TINCAN-DAILY2|WEEK|'+wk)` → i / j（11 取 2 不重复），禁配 `iron_skin+glass_cannon`、`no_dash+light_treads`，与上一周最终组合相同则 j 顺移；自锚点 `2026-W01` 逐周累积；104 周实测长度 2 / 互异 / 无禁配 / 各词缀 ≥8（min 16）/ 相邻周相同 0，扩展 300 周相邻相同 0。
+- `v48mIsoWeek / v48mWeekMonday / v48mNextWeek`（私有，ISO 周四规则）；`v48WeekSeed(wk) = v48mFnv('TINCAN-WEEKLY|'+wk) || 1`；`v48WeekMods(wk)` 纯函数：`v48mFnv('TINCAN-DAILY2|WEEK|'+wk)` → i / j（11 取 2 不重复），禁配 `iron_skin+glass_cannon`、`no_dash+light_treads`，与上一周最终组合相同则 j 顺移；自锚点 `2026-W01` 逐周累积；105 个 ISO 周（2026-W01…2027-W52）实测长度 2 / 互异 / 无禁配 / 各词缀 ≥8（min 17）/ 相邻周相同 0，扩展 300 周相邻相同 0。
 - `v48StartWeekly()` → `v48StartAlt('weekly')`：`OPT.diff=1`（退出恢复）、`S.heat=0`、`S.runSeed=weekSeed`、`S.mods=weekMods`、`grndSeed(weekSeed)`；`S.kind` 先预置让 `reset()` 里的 `clearRunSave()` 守卫（`v48NoRunSave()`）保留普通续玩档；`v48ExitAlt()` 归还 `grndRestore()`、恢复 `OPT.diff`、`S.kind='normal'`（`28-between-refit.js` / `36-pause-settings.js` home 分支调用）。
 - **记录**：`v48mWeeklyLoad/Save/Record`，`tincan.weekly.weeks[wk] = {best,runs,lastScore,lastWave,cleared,mods,ts}`，只留最近 8 周；`v48mWeeklyRecentBest()`（近 7 周最佳）。
 - **徽章**：`33` `v47OnBossKilled` 在 weekly 且 `wave>=10` → `S._v48Cleared=1; v47MetaGrant('weekly:'+wk, 10, V48M_TXT.weeklyBadge)`（周幂等）；`v47MetaOnBoss` 对 weekly / bossrush return；`v47MetaOnRunOver` 仅 `normal|daily|endless` 调用。
