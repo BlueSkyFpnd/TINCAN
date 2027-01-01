@@ -1,9 +1,9 @@
 {
   "name": "TINCAN · 铁罐",
-  "version": "v49.0.0",
+  "version": "v49.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1161709,
+  "scriptBytes": 1175734,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -20,8 +20,8 @@
     {
       "file": "js/02-config.js",
       "title": "3D 视图参数、分辨率/铺满适配、工具函数、设置 OPT/DIFF 等",
-      "lines": 388,
-      "bytes": 18018
+      "lines": 391,
+      "bytes": 18168
     },
     {
       "file": "js/03-boss-variants.js",
@@ -56,8 +56,8 @@
     {
       "file": "js/08-input.js",
       "title": "输入（键盘/鼠标/触屏）",
-      "lines": 416,
-      "bytes": 20306
+      "lines": 432,
+      "bytes": 21961
     },
     {
       "file": "js/09-particles.js",
@@ -225,7 +225,7 @@
       "file": "js/36-pause-settings.js",
       "title": "暂停 / 设置",
       "lines": 327,
-      "bytes": 18211
+      "bytes": 18565
     },
     {
       "file": "js/37-tutorial.js",
@@ -320,8 +320,8 @@
     {
       "file": "js/52-main-draw.js",
       "title": "主绘制 draw()",
-      "lines": 206,
-      "bytes": 8435
+      "lines": 207,
+      "bytes": 8566
     },
     {
       "file": "js/53-theme-weather.js",
@@ -357,7 +357,7 @@
       "file": "js/58-v481-share.js",
       "title": "v48.1 成绩分享卡（PNG）、解锁进度提示、首用引导与模式说明",
       "lines": 673,
-      "bytes": 32246
+      "bytes": 32343
     },
     {
       "file": "js/59-v48-themes.js",
@@ -380,14 +380,14 @@
     {
       "file": "js/62-v491-freelook.js",
       "title": "v49.1 自由视角：360° 环绕 / 中键拖动 / 滚轮缩放 / Q·E·R·T / 双击复位 / HUD",
-      "lines": 1,
-      "bytes": 56
+      "lines": 239,
+      "bytes": 11549
     },
     {
       "file": "js/63-main-loop.js",
       "title": "主循环 frame()、启动与 Service Worker 注册（原 62 改名）",
-      "lines": 111,
-      "bytes": 4193
+      "lines": 112,
+      "bytes": 4338
     }
   ]
 }
