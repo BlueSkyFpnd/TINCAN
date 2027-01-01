@@ -52,6 +52,7 @@ function reset(){
   P.x=W/2; P.y=H-2.6*T; P.ang=-Math.PI/2; P.tang=-Math.PI/2;
   camX=0; camY=0; computeView();
   S.kind='normal'; S.mods=[]; S.dailyReplay=false; S.brStage=0; S.brT=0; S.brReward=0; S.brDown=0; S.v48Reroll=null;   // v48：模式身份/词缀/连战计时清零
+  S.evos = [];   // v49 进化：新局清空本局已触发进化
   S.endlessClear=0; S._v48Cleared=0; S.rushRank=''; S.rushClear=0; S._rushDone=0;   // v48 内部结算标记
 }
 /* 从指定波次开局：按波次补发起步升级，避免高波次裸奔

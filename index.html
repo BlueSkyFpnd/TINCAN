@@ -2610,6 +2610,7 @@ const S = {
     }catch(e){ return []; }
   })(),
   runPicks: 0, runPickShown: 0,
+  evos: [],   // v49 进化：本局已触发进化 id 数组（按获得顺序）
   /* v47 波间事件（events 线）：本局事件种子与事件状态（旧档缺省=0/null → 不补发事件） */
   runSeed: 0, evt: null, pickMode: null, buff: null, bounty: null, bonusPicks: 0,
   /* v48 模式线默认值（reset() 会统一清零；此处保证标题界面即有合法 kind='normal'） */
@@ -4322,6 +4323,7 @@ function clickCard(p){
         S.pins = S.pins.filter(id => id !== c.id);
         savePins();
       }
+      if(typeof v49EvoCheck === 'function') v49EvoCheck();   // v49 进化：选卡后判定配方（未达成时零动作）
       S.runPickShown = (S.runPickShown||0) + 1;
       S.runCards = (S.runCards||0) + 1;                 // v46 成就：单局收集升级卡
       if(S.runCards >= 5) v46AchUnlock('cards_5');
@@ -4402,6 +4404,7 @@ function reset(){
   P.x=W/2; P.y=H-2.6*T; P.ang=-Math.PI/2; P.tang=-Math.PI/2;
   camX=0; camY=0; computeView();
   S.kind='normal'; S.mods=[]; S.dailyReplay=false; S.brStage=0; S.brT=0; S.brReward=0; S.brDown=0; S.v48Reroll=null;   // v48：模式身份/词缀/连战计时清零
+  S.evos = [];   // v49 进化：新局清空本局已触发进化
   S.endlessClear=0; S._v48Cleared=0; S.rushRank=''; S.rushClear=0; S._rushDone=0;   // v48 内部结算标记
 }
 /* 从指定波次开局：按波次补发起步升级，避免高波次裸奔
@@ -4521,7 +4524,8 @@ function saveRun(){
           usedRevive:!!S._usedRevive, heat:(S.heat|0),
           runSeed:S.runSeed>>>0, evt:S.evt ? JSON.parse(JSON.stringify(S.evt)) : null, pickMode:S.pickMode||null,
           buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0,
-          kind:S.kind||'normal', mods:(S.mods||[]).slice(), v48Reroll:S.v48Reroll ? { w:S.v48Reroll.w|0, n:S.v48Reroll.n|0 } : null },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）；v48：模式身份/词缀
+          kind:S.kind||'normal', mods:(S.mods||[]).slice(), v48Reroll:S.v48Reroll ? { w:S.v48Reroll.w|0, n:S.v48Reroll.n|0 } : null,
+          evos:(S.evos||[]).slice() },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）；v48：模式身份/词缀；v49：已触发进化
       P:Object.assign({}, P),
       taken:Object.assign({}, taken),
       enemies: JSON.parse(JSON.stringify(enemies)),
@@ -4543,9 +4547,12 @@ function restoreRun(){
     reset();                    // 清掉当前状态（reset 内部会清存档）
     const s0 = d.S || {};
     for(const k of ['wave','score','lives','sel','startWave','theme','waveType','kills','noKillT','stall','waveT','runPicks','runPickShown','combo','comboT',
-                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks','kind','mods','v48Reroll']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）；v48：kind/mods/v48Reroll（旧档缺省 → 'normal'/[]/null）
+                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks','kind','mods','v48Reroll','evos']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）；v48：kind/mods/v48Reroll（旧档缺省 → 'normal'/[]/null）；v49：evos（旧档缺省 → []）
       if(k in s0) S[k] = s0[k];
     }
+    // v49 进化：存档 evos 清洗（非数组 → []；只保留 V49_EVOS 已知 id，去脏值与重复）
+    if(!Array.isArray(S.evos)) S.evos = [];
+    S.evos = S.evos.filter(function(id, i, arr){ return arr.indexOf(id) === i && V49_EVOS.some(function(e){ return e.id === id; }); });
     if(S.kind !== 'endless') S.kind = 'normal';   // v48：周常/连战不写续玩档；旧档缺省/异常 kind 一律按标准局
     if(!Array.isArray(S.mods)) S.mods = [];
     S._usedRevive = !!s0.usedRevive;   // v46.1：恢复复活标记（旧档无 usedRevive 字段 → false）
@@ -7067,6 +7074,7 @@ function drawCards(){
           : '选一件装上车  ·  右上角方块可锁定（最多 '+MAX_PINS+' 个）');
     cnFit(tr(pickTip)+pickTag, W/2, r0.y-32, 15, 'rgba(240,236,226,0.84)', 'center', W-80);
   }
+  if((S.evos||[]).length && typeof v49EvoHeader === 'function') v49EvoHeader(r0);   // v49 进化：有进化时画「已进化」列表行（无进化零调用）
 
   for(let i=0;i<cards.length;i++){
     const r=cardRect(i), c=cards[i];
@@ -18156,7 +18164,152 @@ window.__v481 = Object.assign(window.__v481 || {}, {
   guide: function(){ try{ return load('tincan.guide'); }catch(e){ return ''; } }
 });
 /* v48 · 主题扩展（57-v48-themes.js）— 预留占位（v49：主题 6 霜港 + BOSS 霜环监工；v48 不实现） */
-/* v49 进化/合成（c 线）占位 —— v49/evolve 分支在 60-v49-evolve.js 全文实现 */
+/* ============================================================
+   v49 进化/合成（c 线：60-v49-evolve.js）
+   - V49_EVOS 8 条配方：两条源线 taken 达到阈值 → 融合触发一次
+   - 触发点唯一：17-upgrade-cards.js clickCard() 选卡后调用 v49EvoCheck()
+   - 触发后：效果写入 P/S（clampStats）→ 两条源线 taken 封存到 max → S.evos.push
+     → 去 pins + savePins → toast「进化！{n}」→ ring（不写 flashA）
+   - 普通 Heat 0 局未触发进化时对局行为与 v48.1.0 逐位一致
+   - 文案：V49E_TXT 中文原文 + EN_V49E 整串查表（EN 值不含汉字）
+   ============================================================ */
+
+/* v49 进化配方（顺序即判定顺序；8 条，16 条源线互不重复） */
+const V49_EVOS = [
+  { id:'barrage',     n:'弹幕风暴', d:'束流 Lv4 + 穿甲弹 Lv3：弹丸 +2 · 穿透 +2 · 散射再减半 · 弹速 +15%',
+    a:'spread',  la:4, b:'pierce',   lb:3,
+    f(){ P.shots+=2; P.spread*=0.5; P.pierce+=2; P.bspd*=1.15; } },
+  { id:'phasewall',   n:'相位壁垒', d:'相位护盾 Lv3 + 相位校准 Lv2：无敌 +1.2s · 暴击 +10% · 每波回复 +1',
+    a:'shield',  la:3, b:'phase',    lb:2,
+    f(){ P.shield+=1.2; P.crit+=0.10; P.regen+=1; } },
+  { id:'fortress',    n:'钢铁堡垒', d:'附加装甲 Lv4 + 战地维修 Lv3：生命上限 +3 并回满 · 每波回复 +1 · 无敌 +0.6s',
+    a:'hp',      la:4, b:'regen',    lb:3,
+    f(){ P.maxhp+=3; P.hp=P.maxhp; P.regen+=1; P.shield+=0.6; } },
+  { id:'railgun',     n:'磁轨炮',   d:'长管炮 Lv5 + 磁轨加速 Lv2：弹速 ×1.25 · 穿透 +2 · 伤害 +2',
+    a:'bspd',    la:5, b:'rail',     lb:2,
+    f(){ P.bspd*=1.25; P.pierce+=2; P.dmg+=2; } },
+  { id:'ricostorm',   n:'弹射风暴', d:'跳弹 Lv4 + 弹射强化 Lv2：反弹 +3 · 弹射强化生效 · 弹丸 +1',
+    a:'bounce',  la:4, b:'ricochet', lb:2,
+    f(){ P.bounces+=3; P.ricochet=1; P.shots+=1; } },
+  { id:'apex',        n:'掠食者',   d:'掠夺 Lv3 + 以战养战 Lv2：每 2 次击杀回复 1 点生命 · 冲击波 +1 · 备用坦克 +1',
+    a:'vamp',    la:3, b:'scav',     lb:2,
+    f(){ P.vamp=2; P.splash+=1; S.lives+=1; } },
+  { id:'scattercore', n:'霰射核心', d:'双联装 Lv5 + 枪口爆破 Lv3：弹丸 +2 · 枪口爆破 +1 · 射击间隔 ×0.90 · 散射 ×0.75',
+    a:'shot',    la:5, b:'muzzle',   lb:3,
+    f(){ P.shots+=2; P.muzzle+=1; P.rate*=0.90; P.spread*=0.75; } },
+  { id:'cryocore',    n:'冰霜核心', d:'减速弹 Lv1 + 冲击波 Lv3：冲击波 +2 · 伤害 +1 · 暴击 +10% · 减速弹生效',
+    a:'freeze',  la:1, b:'splash',   lb:3,
+    f(){ P.splash+=2; P.dmg+=1; P.crit+=0.10; P.freeze=1; } }
+];
+
+/* v49 进化文案（中文原文 → 英文整串；并入共享 EN） */
+const V49E_TXT = {
+  evoToast: '进化！{n}',
+  evolved: '已进化'
+};
+
+/* EN 整串查表（key 与 V49_EVOS / V49E_TXT 原文逐字一致；值不含汉字） */
+const EN_V49E = {
+  '进化！{n}': 'Evolution! {n}',
+  '已进化': 'Evolved',
+  '弹幕风暴': 'Barrage Storm',
+  '相位壁垒': 'Phase Bulwark',
+  '钢铁堡垒': 'Iron Citadel',
+  '磁轨炮': 'Railgun',
+  '弹射风暴': 'Ricochet Storm',
+  '掠食者': 'Apex Predator',
+  '霰射核心': 'Scatter Core',
+  '冰霜核心': 'Cryo Core',
+  '束流 Lv4 + 穿甲弹 Lv3：弹丸 +2 · 穿透 +2 · 散射再减半 · 弹速 +15%':
+    'Streamline Lv4 + AP Rounds Lv3: +2 Projectiles · +2 Pierce · Spread halved again · +15% Bullet Speed',
+  '相位护盾 Lv3 + 相位校准 Lv2：无敌 +1.2s · 暴击 +10% · 每波回复 +1':
+    'Phase Shield Lv3 + Phase Tune Lv2: +1.2s invulnerability · +10% Crit · Heal 1 each wave',
+  '附加装甲 Lv4 + 战地维修 Lv3：生命上限 +3 并回满 · 每波回复 +1 · 无敌 +0.6s':
+    'Extra Armor Lv4 + Field Repair Lv3: +3 Max HP and heal to full · Heal 1 each wave · +0.6s invulnerability',
+  '长管炮 Lv5 + 磁轨加速 Lv2：弹速 ×1.25 · 穿透 +2 · 伤害 +2':
+    'Long Barrel Lv5 + Rail Feed Lv2: Bullet Speed ×1.25 · +2 Pierce · +2 Damage',
+  '跳弹 Lv4 + 弹射强化 Lv2：反弹 +3 · 弹射强化生效 · 弹丸 +1':
+    'Ricochet Lv4 + Bounce Boost Lv2: +3 Bounces · Bounce Boost active · +1 Projectile',
+  '掠夺 Lv3 + 以战养战 Lv2：每 2 次击杀回复 1 点生命 · 冲击波 +1 · 备用坦克 +1':
+    'Scavenge Lv3 + Scavenger Lv2: Heal 1 HP every 2 kills · +1 Shockwave · +1 Spare Tank',
+  '双联装 Lv5 + 枪口爆破 Lv3：弹丸 +2 · 枪口爆破 +1 · 射击间隔 ×0.90 · 散射 ×0.75':
+    'Twin Link Lv5 + Muzzle Blast Lv3: +2 Projectiles · +1 Muzzle Blast · ×0.90 Fire Interval · ×0.75 Spread',
+  '减速弹 Lv1 + 冲击波 Lv3：冲击波 +2 · 伤害 +1 · 暴击 +10% · 减速弹生效':
+    'Slow Rounds Lv1 + Shockwave Lv3: +2 Shockwave · +1 Damage · +10% Crit · Slow Rounds active'
+};
+Object.assign(EN, EN_V49E);
+
+/* 文案格式化：tr(中文原文) 后做 {k} 替换（缺键保留原占位） */
+function v49eTxt(key, o){
+  let s = tr(V49E_TXT[key] == null ? key : V49E_TXT[key]);
+  if(o && typeof s === 'string'){
+    s = s.replace(/\{(\w+)\}/g, function(m, k){
+      return (o[k] === undefined || o[k] === null) ? m : String(o[k]);
+    });
+  }
+  return s;
+}
+
+/* 进化名（已按当前语言查表；未知 id 原样返回） */
+function v49EvoName(id){
+  const e = V49_EVOS.find(function(x){ return x.id === id; });
+  return tr(e ? e.n : id);
+}
+
+/* 选卡屏「已进化」列表行（仅在有进化时由 27-card-draft.js 调用） */
+function v49EvoHeader(r0){
+  cnFit(tr(V49E_TXT.evolved) + ' ✦ ' + (S.evos||[]).map(function(id){ return tr((V49_EVOS.find(function(e){ return e.id === id; })||{}).n || id); }).join(' · '),
+    W/2, r0.y - 12, 13, (ART.tok.primaryHi || '#FFDFA8'), 'center', W - 80, 'bold');
+}
+
+/* 进化列表（只读；供 UI / QA） */
+function v49EvoList(){
+  return V49_EVOS.map(function(e){
+    return { id:e.id, n:tr(e.n), d:tr(e.d), a:e.a, la:e.la, b:e.b, lb:e.lb };
+  });
+}
+
+/* 进化判定：达成 → 应用 → 源线满级封存 → 记入 S.evos → 去 pin → toast → ring；返回本次新触发 id 数组（幂等） */
+function v49EvoCheck(){
+  const fired = [];
+  if(!Array.isArray(S.evos)) S.evos = [];
+  for(const e of V49_EVOS){
+    if(S.evos.indexOf(e.id) >= 0) continue;                                 // 已触发：跳过（幂等）
+    if((taken[e.a]||0) < e.la || (taken[e.b]||0) < e.lb) continue;         // 配方未达成
+    e.f();                                                                  // ① 一次性效果
+    clampStats();
+    const ua = UPGS.find(function(u){ return u.id === e.a; });
+    const ub = UPGS.find(function(u){ return u.id === e.b; });
+    if(ua) taken[e.a] = ua.max;                                             // ② 两条源线满级封存 → pickCards 不再给出
+    if(ub) taken[e.b] = ub.max;
+    S.evos.push(e.id);                                                      // ③ 记入本局进化
+    const pinN = S.pins.length;                                             // ④ 去锁定
+    if(pinN){ S.pins = S.pins.filter(function(id){ return id !== e.a && id !== e.b; }); if(S.pins.length !== pinN) savePins(); }
+    v46Toast(v49eTxt('evoToast', { n: tr(e.n) }));                          // ⑤ 提示
+    ring(P.x, P.y, '#ffe9a8', 4, 52, 0.4);                                  // ⑥ 与 clickCard 同款光环（不写 flashA）
+    fired.push(e.id);
+  }
+  return fired;
+}
+
+/* QA 钩子（固定导出名，CONTRACT §1.2） */
+window.__v49Evo = Object.assign(window.__v49Evo || {}, {
+  list: v49EvoList,
+  check: v49EvoCheck,
+  state: function(){
+    return {
+      evos: (S.evos||[]).slice(),
+      taken: Object.assign({}, taken),
+      stats: {
+        shots:P.shots, spread:+P.spread.toFixed(5), pierce:P.pierce, bspd:+P.bspd.toFixed(2),
+        dmg:P.dmg, crit:+P.crit.toFixed(3), bounces:P.bounces, ricochet:P.ricochet,
+        shield:+P.shield.toFixed(3), regen:P.regen, maxhp:P.maxhp, hp:P.hp,
+        vamp:P.vamp, splash:P.splash, muzzle:P.muzzle, freeze:P.freeze,
+        rate:+P.rate.toFixed(5), lives:S.lives
+      }
+    };
+  }
+});
 /* v49 自定义挑战码（a 线）占位 —— v49/custom 分支在 61-v49-custom.js 全文实现 */
 /* ---------- 循环 ---------- */
 let last=0;

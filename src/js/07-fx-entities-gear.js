@@ -188,6 +188,7 @@ const S = {
     }catch(e){ return []; }
   })(),
   runPicks: 0, runPickShown: 0,
+  evos: [],   // v49 进化：本局已触发进化 id 数组（按获得顺序）
   /* v47 波间事件（events 线）：本局事件种子与事件状态（旧档缺省=0/null → 不补发事件） */
   runSeed: 0, evt: null, pickMode: null, buff: null, bounty: null, bonusPicks: 0,
   /* v48 模式线默认值（reset() 会统一清零；此处保证标题界面即有合法 kind='normal'） */
