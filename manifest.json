@@ -1,7 +1,7 @@
 {
-  "name": "TINCAN 铁罐 v48.0.0",
+  "name": "TINCAN 铁罐 v48.1.0",
   "short_name": "TINCAN",
-  "description": "正交3D俯视坦克 Roguelite：v48.0.0（每日挑战 2.0 挑战码/回放/每日词缀/连续与周目标、周常词缀、Boss Rush 5 关连战、无尽深潜、11 条词缀与模式面板；5 主题 BOSS、Heat 与军械库 11 件、手柄与按键重绑定、色弱配色与减少闪屏）。",
+  "description": "正交3D俯视坦克 Roguelite：v48.1.0（手柄全菜单可达、结算成绩分享卡 1200×630 PNG、模式解锁进度与首用引导、平衡测量与仓内 QA；每日挑战 2.0 挑战码/回放/每日词缀/连续与周目标、周常词缀、Boss Rush 5 关连战、无尽深潜、11 条词缀与模式面板；5 主题 BOSS、Heat 与军械库 11 件、手柄与按键重绑定、色弱配色与减少闪屏）。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
