@@ -3,7 +3,7 @@
   "version": "v48.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1126533,
+  "scriptBytes": 1126736,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -366,8 +366,20 @@
       "bytes": 127
     },
     {
-      "file": "js/60-main-loop.js",
-      "title": "主循环 frame()、启动与 Service Worker 注册",
+      "file": "js/60-v49-evolve.js",
+      "title": "v49 进化/合成占位（c 线：60-v49-evolve.js）",
+      "lines": 1,
+      "bytes": 99
+    },
+    {
+      "file": "js/61-v49-custom.js",
+      "title": "v49 自定义挑战码占位（a 线：61-v49-custom.js）",
+      "lines": 1,
+      "bytes": 104
+    },
+    {
+      "file": "js/62-main-loop.js",
+      "title": "主循环 frame()、启动与 Service Worker 注册（原 60 改名）",
       "lines": 111,
       "bytes": 4193
     }
