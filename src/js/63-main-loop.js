@@ -9,7 +9,8 @@ function frame(t){
   if(typeof v491CamTick === 'function') v491CamTick(dt);   // v49.1：自由视角（Q/E/R/T 连续操控 + 首用提示 + 收尾 refreshView）
   updateCamDamping(dt);
   musicUpdate(dt);
-  update(dt);
+  /* v49.1.1：看板底面展示模式冻结对局（不推进 update，不记成绩）；镜头阻尼/绘制继续 */
+  if(!(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive())) update(dt);
   draw();
 }
 fit();

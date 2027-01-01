@@ -162,9 +162,16 @@ function glToWorld(cx, cy){
   const d = ptToPx(cx, cy);
   GL.ndc.set((d.x / cv.width) * 2 - 1, -((d.y / cv.height) * 2 - 1));
   GL.ray.setFromCamera(GL.ndc, GL.camera);
+  const dir = GL.ray.ray.direction;
+  const last = GL.lastAim || (GL.lastAim = { x:W/2, y:H/2 });
+  /* v49.1.1：近地平线/相机位于板面附近（|cosT|<0.08 或射线不朝下）时，射线与 y=0 近乎平行，交点会爆到极远或打不到 → 回退上次有效瞄准点 */
+  if(Math.abs(COS_T) < 0.08 || !(dir.y < -0.06)) return { x:last.x, y:last.y };
   const hit = GL.v3.set(0,0,0);
-  if(GL.ray.ray.intersectPlane(GL.plane, hit)) return { x:hit.x + W/2, y:hit.z + H/2 };
-  return { x:0, y:0 };
+  if(GL.ray.ray.intersectPlane(GL.plane, hit)){
+    const wx = hit.x + W/2, wy = hit.z + H/2;
+    if(isFinite(wx) && isFinite(wy)){ last.x = wx; last.y = wy; return { x:wx, y:wy }; }
+  }
+  return { x:last.x, y:last.y };
 }
 
 function glUpdateDecals(){
@@ -235,13 +242,20 @@ function glUpdateWalls(){
           const rw2 = T * (0.35 + 0.60 * _ar(gx * 1.93 + gy * 4.17));
           const rh2 = 2.0 + 5.8 * _ar(gx * 2.71 + gy * 1.37 + (t === STEEL ? 3 : 7));
           const rx0 = px + (_ar(gx * 5.17 + gy * 2.03) - 0.5) * (T - rw2);
-          dummy.position.set(rx0, rh2 * 0.5, pz + T * 0.5 + 0.35); dummy.rotation.set(0, 0, 0); dummy.scale.set(rw2, rh2, 1); dummy.updateMatrix();
+          const rz0 = pz + (_ar(gx * 7.13 + gy * 3.91 + 1.7) - 0.5) * (T - rw2);
           const rb = 0.30 + 0.62 * _ar(gx * 4.13 + gy * 7.37 + 2.2);
-          GL.wallRust.setMatrixAt(nr, dummy.matrix);
+          /* v49.1.1：锈带四向（南 +Z / 北 -Z / 东 +X / 西 -X 各一片，向外偏 0.35）——原仅 +Z 朝南，|yaw|>90° 被背面剔除看不见 */
+          for(let side = 0; side < 4 && nr < 4096; side++){
+            if(side === 0){ dummy.position.set(rx0, rh2 * 0.5, pz + T * 0.5 + 0.35); dummy.rotation.set(0, 0, 0); }
+            else if(side === 1){ dummy.position.set(rx0, rh2 * 0.5, pz - T * 0.5 - 0.35); dummy.rotation.set(0, Math.PI, 0); }
+            else if(side === 2){ dummy.position.set(px + T * 0.5 + 0.35, rh2 * 0.5, rz0); dummy.rotation.set(0, Math.PI / 2, 0); }
+            else { dummy.position.set(px - T * 0.5 - 0.35, rh2 * 0.5, rz0); dummy.rotation.set(0, -Math.PI / 2, 0); }
+            dummy.scale.set(rw2, rh2, 1); dummy.updateMatrix();
+            GL.wallRust.setMatrixAt(nr++, dummy.matrix);
+          }
           /* v46.1 perf 修复（wallRust 渲染差异）：不写 per-instance 颜色、不创建 instanceColor。
              v46.0.0 基线运行时实际渲染为「未乘实例色」的均匀锈带（rb 变量在基线画面中不生效）；候选若乘实例色（rb 0.30–0.92）锈带会暗约 30%。
              为与 v46.0.0 画面逐像素一致，这里保持与基线相同的渲染路径（rb 仍计算但不再写入；去掉此行可恢复「明暗变化」的未发布观感）。 */
-          nr++;
         }
       }
     } else if(t === WATER){

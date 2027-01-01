@@ -14,8 +14,15 @@ const camT = { yaw: 0, tilt: 33, zoom: 1.4 };
 /* v49.1 自由视角：yaw 任意角归一 / 最短角差（与 62-v491-freelook.js 的 v491NormYaw/v491YawDelta 同式） */
 function camNormYaw(d){ d = (+d || 0) % 360; if(d > 180) d -= 360; if(d <= -180) d += 360; return d; }
 function camYawDelta(from, to){ return ((to - from + 540) % 360) - 180; }
-/* v49.1 俯仰 360°：tilt 归一 [0,360)；与 yaw 共用最短角差 camYawDelta（跨 0/360 不绕远路） */
-function camNormTilt(d){ d = (+d || 0) % 360; if(d < 0) d += 360; if(d >= 360) d = 0; return d; }
+/* v49.1.1：可玩俯仰夹在 [0, V491_TILT_MAX]（0–85°，不再 360° 环绕）；180° 仅展示模式内部经 camT 设置 */
+function camNormTilt(d){ d = +d || 0; if(!(d > 0)) return 0; return d > V491_TILT_MAX ? V491_TILT_MAX : d; }
+/* 当前俯仰值：展示模式/退出过渡（>85 只可能来自展示路径）允许 0–180；正常玩法夹在 0–85 */
+function camTiltCur(){
+  const t = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  if(+t > V491_TILT_MAX) return Math.min(180, +t);
+  if(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive()) return Math.max(0, Math.min(180, +t || 0));
+  return camNormTilt(t);
+}
 /* 双指视角手势：两指都落在屏幕上方区域（y 62 ~ 0.62H，避开顶部按钮）时启动。
    转指 / 两指同向水平滑 → yaw；两指同向上下滑 → tilt；两指开合 → zoom。
    目标值在 updateCamDamping() 里做指数平滑，手势结束也继续收尾到目标并保存。 */
@@ -32,7 +39,7 @@ function startCamGesture(idA, ptA, idB, ptB){
   if(stick.right && (stick.right.id === idA || stick.right.id === idB)) stick.right = null;
   mouse.down = false;
   const yaw0 = OPT.yaw || 0;
-  const tilt0 = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
+  const tilt0 = camTiltCur();
   const zoom0 = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
   camGesture = {
     idA:idA, idB:idB, xA:ptA.x, yA:ptA.y, xB:ptB.x, yB:ptB.y,
@@ -59,7 +66,7 @@ function updateCamGesture(id, u){
   // 旋转：转指 1° → yaw 1°；两指同向水平滑 100 UI px → yaw 16°
   camT.yaw = g.yaw0 + da * 180 / Math.PI + (midX - g.midX0) * 0.16;   // v49.1：不再限制 ±60，360° 自由（阻尼里归一）
   // 倾斜：两指同向上下滑；向下拉 → TILT 增大（更斜、更立体），向上推 → 更接近正俯视
-  camT.tilt = camNormTilt(g.tilt0 + (midY - g.midY0) * 0.12);   // v49.1：俯仰 360°（不再夹在 0..55）
+  if(!(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive())) camT.tilt = camNormTilt(g.tilt0 + (midY - g.midY0) * 0.12);   // v49.1.1：0–85° 夹住；展示模式忽略触屏俯仰
   // 缩放：两指开合，按当前指距 / 初始指距换算
   camT.zoom = clamp(g.zoom0 * (dist / g.dist0), 1.0, 2.0);
   camDampActive = true;
@@ -67,32 +74,32 @@ function updateCamGesture(id, u){
 function updateCamDamping(dt){
   if(!camDampActive) return;
   const yawNow = OPT.yaw || 0;
-  const tiltNow = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
+  const tiltNow = camTiltCur();
   const zoomNow = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
   const ky = 1 - Math.exp(-dt * 18);
   const kt = 1 - Math.exp(-dt * 14);
   const kz = 1 - Math.exp(-dt * 16);
-  let ny = camNormYaw(yawNow + camYawDelta(yawNow, camT.yaw) * ky);   // v49.1：按最短角差插值（跨 ±180 不绕远路）
-  let nt = camNormTilt(tiltNow + camYawDelta(tiltNow, camT.tilt) * kt);   // v49.1：俯仰 360°，跨 0/360 走最短角差
+  let ny = camNormYaw(yawNow + camYawDelta(yawNow, camT.yaw) * ky);   // 按最短角差插值（跨 ±180 不绕远路）
+  let nt = tiltNow + (camT.tilt - tiltNow) * kt;   // v49.1.1：0–85（可玩）/ 0–180（展示过渡）线性夹区间，不再跨 0/360 环绕
   let nz = zoomNow + (camT.zoom - zoomNow) * kz;
-  // v49.1：近目标吸附（否则两位/三位小数取整会在距目标 0.01/0.001 处停住，settle 永不触发）
+  // 近目标吸附（否则两位/三位小数取整会在距目标 0.01/0.001 处停住，settle 永不触发）
   if(Math.abs(camYawDelta(ny, camT.yaw)) < 0.03) ny = camNormYaw(camT.yaw);
-  if(Math.abs(camYawDelta(nt, camT.tilt)) < 0.03) nt = camNormTilt(camT.tilt);
+  if(Math.abs(nt - camT.tilt) < 0.03) nt = camT.tilt;
   if(Math.abs(camT.zoom - nz) < 0.003) nz = camT.zoom;
-  /* v49.1：阻尼期间直接用原值应用（不做小数取整，避免高帧率下步长被取整抹平后停在离目标 0.01/0.001 处）；收尾时统一吸附到目标并 saveOpt */
+  /* 阻尼期间直接用原值应用（不做小数取整，避免高帧率下步长被取整抹平后停在离目标处）；收尾时统一吸附到目标并 saveOpt */
   if(Math.abs(camYawDelta(yawNow, ny)) > 0.0005){ OPT.yaw = ny; applyYaw(OPT.yaw); }
-  if(Math.abs(camYawDelta(tiltNow, nt)) > 0.0005){ OPT.tilt = camNormTilt(nt); applyTilt(OPT.tilt); }
+  if(Math.abs(nt - tiltNow) > 0.0005){ OPT.tilt = nt; applyTilt(OPT.tilt); }
   if(Math.abs(nz - zoomNow) > 0.0001){ OPT.zoom = clamp(nz, 1.0, 2.0); computeView(0); }
   // 手势结束后继续阻尼到目标，再统一吸附、重建墙面贴图并保存
   if(!camGesture){
     const cy = OPT.yaw || 0;
-    const ct = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
+    const ct = camTiltCur();
     const cz = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
-    if(Math.abs(camYawDelta(cy, camT.yaw)) < 0.03 && Math.abs(camYawDelta(ct, camT.tilt)) < 0.03 && Math.abs(cz - camT.zoom) < 0.003){
-      const tiltChanged = Math.abs(camYawDelta(ct, camT.tilt)) > 0.00005;
+    if(Math.abs(camYawDelta(cy, camT.yaw)) < 0.03 && Math.abs(camT.tilt - ct) < 0.03 && Math.abs(cz - camT.zoom) < 0.003){
+      const tiltChanged = Math.abs(camT.tilt - ct) > 0.00005;
       const zoomChanged = Math.abs(cz - camT.zoom) > 0.00005;
       OPT.yaw = camNormYaw(camT.yaw); applyYaw(OPT.yaw);
-      OPT.tilt = camNormTilt(camT.tilt);
+      OPT.tilt = camT.tilt;
       if(tiltChanged){ applyTilt(OPT.tilt); buildWallFaceSprites(); }
       OPT.zoom = camT.zoom;
       if(zoomChanged) computeView(0);
@@ -265,6 +272,15 @@ function pollGamepad(){
 
 addEventListener('keydown', e=>{
   if(v48CodeInputOpen) return;                       // v48：挑战码输入浮层打开时键盘交给 HTML input（Space/Enter 不得触发开局/选卡）
+  if(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive()){   // v49.1.1：看板底面展示——屏蔽全部玩法输入，仅镜头键与退出键
+    if(e.code === 'Escape' || e.code === 'KeyX'){
+      if(!e.repeat){ e.preventDefault(); if(typeof v491ShowcaseExit === 'function') v491ShowcaseExit(); }
+      return;
+    }
+    if(e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'KeyR' || e.code === 'KeyT'){ keys[e.code] = true; e.preventDefault(); return; }
+    if(['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+    return;
+  }
   /* v47.2：按键设置子面板打开时吞掉输入；捕获中把新键绑定给当前动作 */
   if(keysPanel){
     e.preventDefault();
@@ -293,6 +309,7 @@ addEventListener('keydown', e=>{
     return;
   }
   if(e.code==='KeyM' && !e.repeat && S.mode==='title' && !paused){ v48Modal = 'modes'; e.preventDefault(); return; }   // v48：固定快捷键 M 打开模式面板（不进 OPT.keys）
+  if(e.code==='KeyX' && !e.repeat && typeof v491ShowcaseEnter === 'function' && !v491KeyBusy('KeyX') && v491ShowcaseEnter()){ e.preventDefault(); return; }   // v49.1.1：X = 进入 180° 看板底面展示（暂停/不记成绩）；被绑定则让位
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
   if((e.code===keyFor('dash')||e.code==='ShiftRight') && !e.repeat){ tryDash(); }
@@ -357,6 +374,10 @@ cv.addEventListener('pointerdown', e=>{
   touchMode = touchMode || e.pointerType==='touch';
   const p = toUI(e.clientX, e.clientY);
 
+  if(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive()){   // v49.1.1：展示模式只允许中键拖动（旋转/双击复位），其余点击一律忽略
+    if(e.button === 1){ if(typeof v491CamDown === 'function' && v491CamDown(p, e)) return; return; }
+    return;
+  }
   if(tutorialStep >= 0){ tutorialClick(p); return; }
   if(e.button===2){ tryDash(); return; }
   if(e.button===1){                                       // v49.1：中键 = 拖动自由视角（对局内）；其它界面忽略，不触发 UI

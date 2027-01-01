@@ -2,12 +2,14 @@
    正交俯视 + 倾角 TILT：世界 (x,y) 在屏幕上纵向压缩 cos，高度 z 沿屏幕纵向
    偏移 -z*sin。所有绘制仍然发生在「压扁后的 2D 空间」，高度等价于向上平移
    z*tan(TILT)。碰撞、弹道、AI 全部留在原平面，渲染层单独完成立体化。 */
-let TILT = 28 * Math.PI / 180;          // 相机俯仰角（弧度）：0=正俯视，90=贴地平线，>90=翻到看板底面/背面
-let TILT_DEG = 33;                      // v49.1 俯仰 360°：归一化到 [0,360) 的俯仰角（OPT.tilt / HUD / 设置滑条用）
+let TILT = 28 * Math.PI / 180;          // 相机俯仰角（弧度）：0=正俯视，90=贴地平线，>90=看板底面（仅展示模式）
+let TILT_DEG = 33;                      // 归一化到 [0,360) 的俯仰角（OPT.tilt / HUD / 设置滑条用）
 let COS_T = 1, SIN_T = 0, TAN_T = 0, COS_TA = 1;
-/* v49.1 俯仰 360°：任意角归一到 [0,360)。cos<0 即从底面看（90°–270°）；sin<0 时高度向屏幕下方生长。
-   COS_TA = |COS_T| 专供椭圆半径 / drawImage 高度等不可为负的参数；世界矩阵仍用带符号的 COS_T。
-   贴近地平线（90°/270°）时 cos 夹到 ±0.05，避免 tan 无穷、地面压成零厚度（±2.9° 内略有近似）。 */
+/* v49.1.1「视角止血」：可玩俯仰只允许 0–V491_TILT_MAX（85°），180° 仅由独立「看板底面展示」模式使用。
+   cos<0 即从底面看（仅 180° 展示及阻尼过渡穿过 90° 时出现）；sin<0 时高度向屏幕下方生长。
+   COS_TA = |COS_T| 专供椭圆半径 / drawImage 高度 / 布局等不可为负的参数；世界矩阵仍用带符号的 COS_T。
+   贴近地平线（90°）时 cos 夹到 ±0.05，避免 tan 无穷、地面压成零厚度（±2.9° 内略有近似）。 */
+const V491_TILT_MAX = 85;               // v49.1.1：可玩俯仰上限（0–85°）；避开 90° 地平线奇异（准星/布局）
 function applyTilt(deg){
   let d = ((+deg || 0) % 360 + 360) % 360;
   if(d >= 360) d -= 360;
@@ -120,17 +122,17 @@ function chooseLayout(devW, devH){
   let best = null;
   for(let k=1;k<=6;k++){
     const gw = Math.floor(devW/(T*k));
-    const gh = Math.floor(devH/(T*k*COS_T));
+    const gh = Math.floor(devH/(T*k*COS_TA));   // v49.1.1：布局取 |cos|（tilt>90 的展示/过渡不再退化）
     if(gw < 16 || gw > 56) continue;
     if(gh < 12 || gh > 56) continue;
-    const fill = Math.min(gw*T*k/devW, gh*T*k*COS_T/devH);
+    const fill = Math.min(gw*T*k/devW, gh*T*k*COS_TA/devH);
     // 偏好大视野：接近 26 行最好，同时轻微惩罚更大的整数倍率
     // （K 越大世界越小，3D 视角下会显得局促）
     const score = fill - Math.abs(gh-26)*0.008 - (k-1)*0.03;
     if(!best || score > best.score) best = {k:k, gw:gw, gh:gh, fill:fill, score:score};
   }
   if(!best){
-    const k = Math.max(1, Math.min(6, Math.min(Math.floor(devW/(T*32)), Math.floor(devH/(T*20*COS_T)))));
+    const k = Math.max(1, Math.min(6, Math.min(Math.floor(devW/(T*32)), Math.floor(devH/(T*20*COS_TA)))));
     best = {k:k, gw:32, gh:20, fill:0, score:0};
   }
   return best;
@@ -228,7 +230,7 @@ function fit(){
 
   OX = Math.floor((devW - W*K)/2);
   OY  = Math.floor((devH - H*K)/2);          // UI / 菜单用完整 H
-  OYW = Math.floor((devH - H*K*COS_T)/2);    // 世界被纵向压扁，单独居中
+  OYW = Math.floor((devH - H*K*COS_TA)/2);    // 世界被纵向压扁，单独居中（v49.1.1：取 |cos|，底面展示也居中）
 
   cv.width  = devW;
   cv.height = devH;
@@ -345,6 +347,8 @@ const OPT = (function(){
       if(typeof o.warm !== 'number') o.warm = 0.65;
       if(typeof o.themeAmt !== 'number') o.themeAmt = 1.0;
       if(typeof o.tilt !== 'number') o.tilt = 33;
+      if(!isFinite(o.tilt)) o.tilt = 33;
+      o.tilt = Math.max(0, Math.min(V491_TILT_MAX, o.tilt));   // v49.1.1：旧 v49.1.0 存档 >85° 夹到 85°（可玩带 0–85）
       if(typeof o.yaw !== 'number') o.yaw = 0;
       // 旧存档已有玩家视为看过新手引导；新安装（无 raw）保持 false
       if(typeof o.tutorialDone !== 'boolean') o.tutorialDone = true;
@@ -368,7 +372,17 @@ function saveOpt(){
   if(!OPT.tutorial || typeof OPT.tutorial !== 'object') OPT.tutorial = tutNormalize(null, OPT.tutorialDone);
   OPT.tutorial.done = OPT.tutorialDone;
   if(OPT.tutorial.done) OPT.tutorial.step = TUT_STEP_DONE;
-  try{ store('tincan.opt', JSON.stringify(OPT)); }catch(e){}
+  try{
+    let o = OPT;
+    /* v49.1.1：展示模式中 OPT.tilt 为 180（仅内存/渲染用），落盘写回进入展示前的可玩俯仰，避免存档被写成 180 */
+    try{
+      if(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive()){
+        const pt = (typeof v491ShowcaseSavedTilt === 'function') ? v491ShowcaseSavedTilt() : 33;
+        o = Object.assign({}, OPT, { tilt: Math.max(0, Math.min(V491_TILT_MAX, +pt || 33)) });
+      }
+    }catch(e2){}   // 加载期旧档清洗（33-v47 模块 IIFE）早于 62 模块执行：v491Showcase 尚在 TDZ → 按非展示模式落盘
+    store('tincan.opt', JSON.stringify(o));
+  }catch(e){}
 }
 /* 倾斜角会影响布局（世界纵向压缩量），读档后立刻生效 */
 applyTilt(OPT.tilt);

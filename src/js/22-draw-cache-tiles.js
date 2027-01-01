@@ -46,10 +46,11 @@ function refreshView(){
   if(cv.width > 1 && cv.height > 1){
     OX = Math.floor((cv.width  - W*K)/2);
     OY  = Math.floor((cv.height - H*K)/2);
-    OYW = Math.floor((cv.height - H*K*COS_T)/2);
+    OYW = Math.floor((cv.height - H*K*COS_TA)/2);
   }
   computeView();
-  rebuildFilters();
+  /* v49.1.1：GL 路径只用 computeView（2D 离屏缓存/墙贴图在 GL 下不用）；避免拖相机收尾时重建整套 2D 缓存并消耗 grnd */
+  if(!(typeof RENDER_GL !== 'undefined' && RENDER_GL && typeof GL !== 'undefined' && GL)) rebuildFilters();
 }
 
 function rebuildFilters(){
