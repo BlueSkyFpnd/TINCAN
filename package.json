@@ -1,0 +1,13 @@
+{
+  "name": "tincan",
+  "private": true,
+  "version": "48.0.0",
+  "description": "TINCAN · 铁罐 — single-file HTML5 arena shooter; src/ modules build to index.html, zero-dependency QA under tools/qa/",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node --test tools/build.test.mjs",
+    "qa": "node tools/qa/qa-daily2.mjs && node tools/qa/qa-modes.mjs"
+  }
+}

@@ -86,7 +86,7 @@ v47.2.0 把输入与无障碍能力（手柄、按键重绑定、色弱配色、
 
 ### 3. 周常挑战（`weekly`）
 
-- **刷新与种子**：ISO 周（周一为始）；`v48IsoWeek` → `'YYYY-Www'`（如 2026-12-28 → `2026-W53`，2027-01-04 → `2027-W01`）；`v48WeekSeed(wk)` = FNV over `'TINCAN-WEEKLY|' + wk`（非 0）；`v48WeekMods(wk)` 纯函数：11 取 2 不重复，禁配 `iron_skin + glass_cannon`、`no_dash + light_treads`，且与上一周最终组合不同（自 `2026-W01` 锚点逐周累积；104 周实测各词缀出现 ≥8 次（最小 16 次）、相邻周同组合 0；扩展 300 周相邻相同 0）。
+- **刷新与种子**：ISO 周（周一为始）；`v48IsoWeek` → `'YYYY-Www'`（如 2026-12-28 → `2026-W53`，2027-01-04 → `2027-W01`）；`v48WeekSeed(wk)` = FNV over `'TINCAN-WEEKLY|' + wk`（非 0）；`v48WeekMods(wk)` 纯函数：11 取 2 不重复，禁配 `iron_skin + glass_cannon`、`no_dash + light_treads`，且与上一周最终组合不同（自 `2026-W01` 锚点逐周累积；105 个 ISO 周（2026-W01…2027-W52）实测各词缀出现 ≥8 次（最小 17 次）、相邻周同组合 0；扩展 300 周相邻相同 0）。
 - **开局**：固定普通难度（临时 `OPT.diff=1`，退出恢复原值）+ `S.heat=0`、第 1 波、`S.runSeed=weekSeed`、`grndSeed(weekSeed)` 接管并在退出时 `grndRestore()` 归还；无跳波、无芯片（整备 chips 为空）、暂停无跳波行；**不写 `tincan.run`**（保留玩家的普通续玩档）、不写 `tincan.best / tincan.asc.best`。
 - **记录**：`tincan.weekly.weeks[wk] = { best, runs, lastScore, lastWave, cleared, mods, ts }`，只留最近 8 周；`cleared` 由击杀第 10 波 BOSS 置 1；`tincan.history` 条目 `mode:'weekly'`。
 - **徽章**：击杀第 10 波 BOSS → `weekly:<wk>` 徽章 **+10**（周幂等）；**不发** `boss:20/30`、`wave:30/50`、`heat5:*` 徽章，**不解锁 Heat**。`no_boss_tide` 周没有 BOSS → 自然拿不到周常首通徽章与 BOSS 成就。
