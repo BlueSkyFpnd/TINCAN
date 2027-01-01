@@ -31,6 +31,7 @@ function drawCards(){
           : '选一件装上车  ·  右上角方块可锁定（最多 '+MAX_PINS+' 个）');
     cnFit(tr(pickTip)+pickTag, W/2, r0.y-32, 15, 'rgba(240,236,226,0.84)', 'center', W-80);
   }
+  if((S.evos||[]).length && typeof v49EvoHeader === 'function') v49EvoHeader(r0);   // v49 进化：有进化时画「已进化」列表行（无进化零调用）
 
   for(let i=0;i<cards.length;i++){
     const r=cardRect(i), c=cards[i];

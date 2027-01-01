@@ -42,7 +42,8 @@ function saveRun(){
           usedRevive:!!S._usedRevive, heat:(S.heat|0),
           runSeed:S.runSeed>>>0, evt:S.evt ? JSON.parse(JSON.stringify(S.evt)) : null, pickMode:S.pickMode||null,
           buff:S.buff ? JSON.parse(JSON.stringify(S.buff)) : null, bounty:S.bounty ? JSON.parse(JSON.stringify(S.bounty)) : null, bonusPicks:S.bonusPicks||0,
-          kind:S.kind||'normal', mods:(S.mods||[]).slice(), v48Reroll:S.v48Reroll ? { w:S.v48Reroll.w|0, n:S.v48Reroll.n|0 } : null },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）；v48：模式身份/词缀
+          kind:S.kind||'normal', mods:(S.mods||[]).slice(), v48Reroll:S.v48Reroll ? { w:S.v48Reroll.w|0, n:S.v48Reroll.n|0 } : null,
+          evos:(S.evos||[]).slice() },   // v46.1：复活标记随续玩档持久化（旧档缺字段按 false）；v47：事件/临时增益（旧档缺字段=无事件）；v48：模式身份/词缀；v49：已触发进化
       P:Object.assign({}, P),
       taken:Object.assign({}, taken),
       enemies: JSON.parse(JSON.stringify(enemies)),
@@ -64,9 +65,12 @@ function restoreRun(){
     reset();                    // 清掉当前状态（reset 内部会清存档）
     const s0 = d.S || {};
     for(const k of ['wave','score','lives','sel','startWave','theme','waveType','kills','noKillT','stall','waveT','runPicks','runPickShown','combo','comboT',
-                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks','kind','mods','v48Reroll']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）；v48：kind/mods/v48Reroll（旧档缺省 → 'normal'/[]/null）
+                    'heat','runSeed','evt','pickMode','buff','bounty','bonusPicks','kind','mods','v48Reroll','evos']){   // v47：事件相关字段（旧档缺省 → 保持 reset 后的 0/null）；v48：kind/mods/v48Reroll（旧档缺省 → 'normal'/[]/null）；v49：evos（旧档缺省 → []）
       if(k in s0) S[k] = s0[k];
     }
+    // v49 进化：存档 evos 清洗（非数组 → []；只保留 V49_EVOS 已知 id，去脏值与重复）
+    if(!Array.isArray(S.evos)) S.evos = [];
+    S.evos = S.evos.filter(function(id, i, arr){ return arr.indexOf(id) === i && V49_EVOS.some(function(e){ return e.id === id; }); });
     if(S.kind !== 'endless') S.kind = 'normal';   // v48：周常/连战不写续玩档；旧档缺省/异常 kind 一律按标准局
     if(!Array.isArray(S.mods)) S.mods = [];
     S._usedRevive = !!s0.usedRevive;   // v46.1：恢复复活标记（旧档无 usedRevive 字段 → false）

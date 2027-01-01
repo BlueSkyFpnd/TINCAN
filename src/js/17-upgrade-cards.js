@@ -145,6 +145,7 @@ function clickCard(p){
         S.pins = S.pins.filter(id => id !== c.id);
         savePins();
       }
+      if(typeof v49EvoCheck === 'function') v49EvoCheck();   // v49 进化：选卡后判定配方（未达成时零动作）
       S.runPickShown = (S.runPickShown||0) + 1;
       S.runCards = (S.runCards||0) + 1;                 // v46 成就：单局收集升级卡
       if(S.runCards >= 5) v46AchUnlock('cards_5');
