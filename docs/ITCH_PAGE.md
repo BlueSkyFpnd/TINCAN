@@ -689,7 +689,7 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ## 25. v49.2.0 仍仅 GitHub（itch 停留 v49.1.0，无动作）
 
-> 状态：**v49.2.0（体验补丁「2.5D 打磨」，2027-01-02）已发布 GitHub（发布提交 `4d5a3ab`；GitHub Pages / GitHub Release `v49.2.0` 已上线），且只发 GitHub**；按用户规则（2027-01-02：「itch.io 的同步版本更新就到这里吧…之后一段时间的版本我们同步到 GitHub 上就行了。itch.io 的话，等我再说明。」），**v49.2.0 只发 GitHub（GitHub Release / GitHub Pages / 文档），itch 仍暂停同步、无任何动作**——**itch 停留 v49.1.0**（v49.1.1 与 v49.2.0 均未动 itch）。v49.2.0 发布实数（发布提交 `4d5a3ab` / Actions `53175213124`、`53175211707` / Pages `built@4d5a3ab` / GitHub Release `v49.2.0` Latest published 2027-01-01T17:45:37Z / 线上冒烟 `ver=v49.2.0` 0 异常 / `index.v49.2.0.html` = 1,199,241 B / `dist/TINCAN-v49.2.0.zip` 1,355,170 B / `89B3EFE8…FA65` / 回填提交 `docs: record v49.2.0 release` 待 Lead commit）已回填到 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md` 与 `README.md`。**§24 及以前保持原文不动。**
+> 状态：**v49.2.0（体验补丁「2.5D 打磨」，2027-01-02）已发布 GitHub（发布提交 `4d5a3ab`；GitHub Pages / GitHub Release `v49.2.0` 已上线），且只发 GitHub**；按用户规则（2027-01-02：「itch.io 的同步版本更新就到这里吧…之后一段时间的版本我们同步到 GitHub 上就行了。itch.io 的话，等我再说明。」），**v49.2.0 只发 GitHub（GitHub Release / GitHub Pages / 文档），itch 仍暂停同步、无任何动作**——**itch 停留 v49.1.0**（v49.1.1 与 v49.2.0 均未动 itch）。v49.2.0 发布实数（发布提交 `4d5a3ab` / Actions `53175213124`、`53175211707` / Pages `built@4d5a3ab` / GitHub Release `v49.2.0` Latest published 2027-01-01T17:45:37Z / 线上冒烟 `ver=v49.2.0` 0 异常 / `index.v49.2.0.html` = 1,199,241 B / `dist/TINCAN-v49.2.0.zip` 1,355,170 B / `89B3EFE8…FA65` / 回填提交 `docs: record v49.2.0 release` 已由 Lead commit/push（`eb261fe`））已回填到 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md` 与 `README.md`。**§24 及以前保持原文不动。**
 
 ### 25.1 口径（继承 §24 用户决定）
 
