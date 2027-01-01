@@ -74,7 +74,10 @@
 
 ## 发布后补记（文档回填提交核验）
 
-- 文档回填提交：见 `git log`（`docs: record v48.1.0 release`）；其 Actions run 与 Pages 状态在补记提交 `docs: note v48.1.0 docs-backfill verification in release record` 写入前实测为 success / `built@<回填提交>`；线上 `index.html` 二次核对仍为 200 / 1,128,095 B / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`（回填只改文档，未改入口）；本记录线上 200。
+- 文档回填提交 'bd2e3（'bd2e3e321f8bde37a56fa9905ecf6abec64675，docs: record v48.1.0 release (release record + itch record + backfill hashes/URLs)，10 files changed，+171/−86；只动文档与 README，不改 index.html / src/ / manifest.json / sw.js / dist/）。
+- 其 **Actions** run +135365013（smoke.yml，headSha 'bd2e3e321f8bde37a56fa9905ecf6abec64675）→ **completed / success**；**Pages** uilt@47bd2e3e321f8bde37a56fa9905ecf6abec64675。
+- 线上二次核对（curl）：index.html 200 / 1,128,095 B / D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE（未变）；index.v48.1.0.html 200 / 同字节同哈希；index.v48.0.0.html 200 / 1,076,294 B / B3E3754…C9486；dist/TINCAN-v48.1.0.zip 200 / 1,215,716 B / D177FB5…508C；docs/RELEASE_NOTES_v48.1.0.md 200（28,969 B，已含「已发布（2027-01-01）」）；docs/ITCH_PAGE.md 200（80,564 B，§21「已上线 2027-01-01」）；docs/project/RELEASE_RECORD_v48.1.0.md 200（20,884 B，回填版）。
+- 随后补记提交 docs: note v48.1.0 docs-backfill verification in release record（仅改本记录）推送后同样核验 Actions success / Pages built 与线上入口未变（见 git log 与 Actions 列表）。
 
 ## 已知限制（详见 `docs/KNOWN_LIMITATIONS_v48.1.0.md`）
 
