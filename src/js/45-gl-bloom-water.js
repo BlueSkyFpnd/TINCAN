@@ -137,7 +137,7 @@ function glInitWaterReflection(){
 }
 function glRenderWaterReflection(){
   const q = OPT.perf | 0;
-  const strength = q >= 2 ? ART.water.reflHigh : (q === 1 ? ART.water.reflMid : 0.0);
+  const strength = (COS_T < 0) ? 0.0 : (q >= 2 ? ART.water.reflHigh : (q === 1 ? ART.water.reflMid : 0.0));   // v49.1：从底面看（cos<0）时不做水面反射
   GL.waterMat.uniforms.uStrength.value = strength;
   GL.waterMat.uniforms.uTime.value = S.t;
   GL.waterMat.uniforms.uView.value.set(Math.sin(YAW) * Math.sin(TILT), Math.cos(TILT), Math.cos(YAW) * Math.sin(TILT));   // WA3 Fresnel 视线方向（正交）

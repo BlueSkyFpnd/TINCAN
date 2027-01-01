@@ -1,13 +1,13 @@
 /* ============================================================
    v49.1 自由视角（62-v491-freelook.js）—— 键鼠 360° 自由相机（纯视觉选项，不碰玩法状态）
-   - 360° 环绕：applyYaw 已改为任意角归一化（[-180,180)）；倾斜 0..55°；缩放 1.0..2.0×
-   - 鼠标中键拖动（对局内）：水平 = 360° 旋转（1 UI px ≈ 0.38°，无角度上限），垂直 = 俯仰（1 px ≈ 0.22°）
+   - 双轴 360°：yaw 任意角归一 (-180,180]；俯仰 tilt 任意角归一 [0,360)（0=正俯视，90=贴地平线，>90 翻到看板底面，270=另一侧地平线）；缩放 1.0..2.0×
+   - 鼠标中键拖动（对局内）：水平 = 360° 旋转（1 UI px ≈ 0.38°），垂直 = 俯仰 360° 环绕（1 px ≈ 0.22°，不再夹在 0..55°）
        · 松开后由 updateCamDamping 指数阻尼收尾（与触屏双指手势共用 camT/camDampActive 通道）并 saveOpt
        · 双击中键（两次按下间隔 < 360ms）= 视角复位（yaw 0° / tilt 33° / zoom 1.4×，阻尼过渡）
    - 滚轮（对局 / 选卡 / 整备）：缩放 ±0.1×/格，平滑阻尼；向上滚 = 放大
-   - 键盘（对局内按住）：Q/E 旋转（110°/s）· R 更俯视（tilt −42°/s）· T 更斜（tilt +42°/s）
+   - 键盘（对局内按住）：Q/E 旋转（110°/s）· R 俯仰减小（−42°/s，更接近正俯视并越过 0 继续翻面）· T 俯仰增大（+42°/s，更斜并越过 90 进入底面）
        · 仅当该键没有被 OPT.keys 的 9 个动作占用时生效（玩家重绑定到 Q/E/R/T 时自动让位）
-   - 设置滑条（36-pause-settings）：yaw 行改为 -180..180°（360°）；拖动 yaw/tilt 条走 v491CamSetTarget → 阻尼平滑，
+   - 设置滑条（36-pause-settings）：yaw 行 -180..180°、tilt 行 0..360°（两轴都 360°）；拖动 yaw/tilt 条走 v491CamSetTarget → 阻尼平滑，
        收尾后统一 refreshView() 一次（不再每个 pointermove 整表重建）
    - HUD：拖动 / 按键 / 滚轮 / 复位后 1.2s 内底部居中显示「视角 X° · 倾斜 Y° · 缩放 Z×」+ 一行操作提示
    - 首用提示：首次进入实际对局（非 auto/demo/perf、非教程）toast 一次，写 tincan.guide.camTip=1（保留已有字段）
@@ -51,7 +51,8 @@ function v491YawDelta(from, to){
   return ((to - from + 540) % 360) - 180;
 }
 function v491YawNow(){ return v491NormYaw(OPT.yaw || 0); }
-function v491TiltNow(){ return (OPT.tilt === undefined) ? 33 : OPT.tilt; }
+function v491NormTilt(d){ d = (+d || 0) % 360; if(d < 0) d += 360; if(d >= 360) d = 0; return d; }
+function v491TiltNow(){ return v491NormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt); }
 function v491ZoomNow(){ return (OPT.zoom === undefined) ? 1.4 : OPT.zoom; }
 function v491Fmt(key, o){
   let out = tr(V491_TXT[key]);
@@ -76,7 +77,7 @@ function v491CamSetTarget(axis, val){
   if(!camDampActive) v491CamSync();
   camDampActive = true;
   if(axis === 'yaw') camT.yaw = v491NormYaw(val);
-  else if(axis === 'tilt') camT.tilt = clamp(+val || 0, 0, 55);
+  else if(axis === 'tilt') camT.tilt = v491NormTilt(val);
   else if(axis === 'zoom') camT.zoom = clamp(+val || 1, 1.0, 2.0);
   v491DirtyView = true;
   v491HudT = 1.2;
@@ -115,7 +116,7 @@ function v491CamMove(u){
   if(!dx && !dy) return true;
   v491Drag.x = +u.x || 0; v491Drag.y = +u.y || 0;
   camT.yaw = v491NormYaw(camT.yaw + dx * 0.38);
-  camT.tilt = clamp(camT.tilt + dy * 0.22, 0, 55);
+  camT.tilt = v491NormTilt(camT.tilt + dy * 0.22);
   if(dy) v491DirtyView = true;          // 倾斜变了：阻尼收尾后统一 refreshView() 一次（墙贴图/离屏缓冲不陈旧）
   camDampActive = true;
   v491HudT = 1.2;
@@ -189,7 +190,7 @@ function v491CamTick(dt){
       if(!camDampActive) v491CamSync();
       camDampActive = true;
       if(spin && dt > 0) camT.yaw = v491NormYaw(camT.yaw + spin * 110 * dt);
-      if(td && dt > 0) camT.tilt = clamp(camT.tilt + td * 42 * dt, 0, 55);
+      if(td && dt > 0) camT.tilt = v491NormTilt(camT.tilt + td * 42 * dt);
       if(td) v491DirtyView = true;       // 倾斜变了：收尾后统一 refreshView() 一次
       v491HudT = Math.max(v491HudT, 0.6);
     }
@@ -213,7 +214,7 @@ function v491DrawCamHud(){
   ctx.save();
   ctx.globalAlpha = a;
   uiPanel(x, y, w, h, { fill: 'rgba(10,13,16,0.82)', border: T.border || '#3A4A52', accent: T.primary || '#F0A950', stripe: 0 });
-  cnFit(v491Fmt('hud', { y: Math.round(v491YawNow()), t: Math.round(v491TiltNow()), z: v491ZoomNow().toFixed(2) }), W / 2, y + 19, 13, T.primaryHi || '#FFDFA8', 'center', w - 20, 'bold');
+  cnFit(v491Fmt('hud', { y: Math.round(v491YawNow()), t: Math.round(v491TiltNow()) % 360, z: v491ZoomNow().toFixed(2) }), W / 2, y + 19, 13, T.primaryHi || '#FFDFA8', 'center', w - 20, 'bold');
   cnFit(v491Fmt('hudHint'), W / 2, y + 37, 11, 'rgba(200,196,188,0.82)', 'center', w - 18);
   ctx.restore();
 }
@@ -222,7 +223,7 @@ function v491DrawCamHud(){
 function v491CamState(){
   return {
     yaw: +v491YawNow().toFixed(2), tilt: +(+v491TiltNow()).toFixed(2), zoom: +(+v491ZoomNow()).toFixed(3),
-    tYaw: +v491NormYaw(camT.yaw).toFixed(2), tTilt: +(+camT.tilt).toFixed(2), tZoom: +(+camT.zoom).toFixed(3),
+    tYaw: +v491NormYaw(camT.yaw).toFixed(2), tTilt: +v491NormTilt(camT.tilt).toFixed(2), tZoom: +(+camT.zoom).toFixed(3),
     damp: !!camDampActive, dragging: !!v491Drag, hudT: +(+v491HudT).toFixed(2), dirty: !!v491DirtyView,
     yawRad: +(+YAW).toFixed(6)
   };

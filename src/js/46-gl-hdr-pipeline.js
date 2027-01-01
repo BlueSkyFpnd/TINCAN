@@ -211,15 +211,16 @@ function glRenderWorld(){
   // 画风灯光（含熔炉主题的主光/半球光/点光修正；W30：H 下非熔炉主题另乘 glThemeLightMul 压 mean L*，不改合成曝光）
   {
     const LT = ART.light, thMod = (S.theme === 1 && LT.theme1) ? LT.theme1 : null, tlm = glThemeLightMul();
-    GL.hemi.color.set(LT.hemiSky); GL.hemi.groundColor.set(LT.hemiGround);
-    GL.hemi.intensity = LT.hemiInt * (thMod ? (thMod.hemiMul || 1) : 1) * tlm;
+    const uf = (COS_T < 0) ? -1 : 1;   // v49.1 俯仰 360°：cos<0 即相机在看板底面 → 主光/补光/轮廓光自下而上、半球光天/地色对调，底面与墙体底视正常受光
+    GL.hemi.color.set(uf < 0 ? LT.hemiGround : LT.hemiSky); GL.hemi.groundColor.set(uf < 0 ? LT.hemiSky : LT.hemiGround);
+    GL.hemi.intensity = LT.hemiInt * (thMod ? (thMod.hemiMul || 1) : 1) * tlm * (uf < 0 ? 1.35 : 1);
     GL.dir.color.set(thMod ? thMod.keyColor : LT.keyColor);
     GL.dir.intensity = LT.keyInt * (thMod ? (thMod.keyMul || 1) : 1) * tlm;
-    GL.dir.position.set(LT.keyDir[0]*760, LT.keyDir[1]*760, LT.keyDir[2]*760);
+    GL.dir.position.set(LT.keyDir[0]*760, uf * Math.abs(LT.keyDir[1])*760, LT.keyDir[2]*760);
     GL.fill.color.set(LT.fillColor); GL.fill.intensity = LT.fillInt * tlm;
-    GL.fill.position.set(LT.fillDir[0]*760, LT.fillDir[1]*760, LT.fillDir[2]*760);
+    GL.fill.position.set(LT.fillDir[0]*760, uf * Math.abs(LT.fillDir[1])*760, LT.fillDir[2]*760);
     GL.rim.color.set(LT.rimColor); GL.rim.intensity = LT.rimInt * tlm;
-    GL.rim.position.set(LT.rimDir[0]*760, LT.rimDir[1]*760, LT.rimDir[2]*760);
+    GL.rim.position.set(LT.rimDir[0]*760, uf * Math.abs(LT.rimDir[1])*760, LT.rimDir[2]*760);
   }
   const sq = OPT.perf | 0, ssz = ART.light.shadow[sq >= 2 ? 2 : (sq === 1 ? 1 : 0)];
   if(GL.shadowSize !== ssz){

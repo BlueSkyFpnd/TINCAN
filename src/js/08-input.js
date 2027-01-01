@@ -14,6 +14,8 @@ const camT = { yaw: 0, tilt: 33, zoom: 1.4 };
 /* v49.1 自由视角：yaw 任意角归一 / 最短角差（与 62-v491-freelook.js 的 v491NormYaw/v491YawDelta 同式） */
 function camNormYaw(d){ d = (+d || 0) % 360; if(d > 180) d -= 360; if(d <= -180) d += 360; return d; }
 function camYawDelta(from, to){ return ((to - from + 540) % 360) - 180; }
+/* v49.1 俯仰 360°：tilt 归一 [0,360)；与 yaw 共用最短角差 camYawDelta（跨 0/360 不绕远路） */
+function camNormTilt(d){ d = (+d || 0) % 360; if(d < 0) d += 360; if(d >= 360) d = 0; return d; }
 /* 双指视角手势：两指都落在屏幕上方区域（y 62 ~ 0.62H，避开顶部按钮）时启动。
    转指 / 两指同向水平滑 → yaw；两指同向上下滑 → tilt；两指开合 → zoom。
    目标值在 updateCamDamping() 里做指数平滑，手势结束也继续收尾到目标并保存。 */
@@ -30,7 +32,7 @@ function startCamGesture(idA, ptA, idB, ptB){
   if(stick.right && (stick.right.id === idA || stick.right.id === idB)) stick.right = null;
   mouse.down = false;
   const yaw0 = OPT.yaw || 0;
-  const tilt0 = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  const tilt0 = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
   const zoom0 = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
   camGesture = {
     idA:idA, idB:idB, xA:ptA.x, yA:ptA.y, xB:ptB.x, yB:ptB.y,
@@ -57,7 +59,7 @@ function updateCamGesture(id, u){
   // 旋转：转指 1° → yaw 1°；两指同向水平滑 100 UI px → yaw 16°
   camT.yaw = g.yaw0 + da * 180 / Math.PI + (midX - g.midX0) * 0.16;   // v49.1：不再限制 ±60，360° 自由（阻尼里归一）
   // 倾斜：两指同向上下滑；向下拉 → TILT 增大（更斜、更立体），向上推 → 更接近正俯视
-  camT.tilt = clamp(g.tilt0 + (midY - g.midY0) * 0.12, 0, 55);
+  camT.tilt = camNormTilt(g.tilt0 + (midY - g.midY0) * 0.12);   // v49.1：俯仰 360°（不再夹在 0..55）
   // 缩放：两指开合，按当前指距 / 初始指距换算
   camT.zoom = clamp(g.zoom0 * (dist / g.dist0), 1.0, 2.0);
   camDampActive = true;
@@ -65,32 +67,32 @@ function updateCamGesture(id, u){
 function updateCamDamping(dt){
   if(!camDampActive) return;
   const yawNow = OPT.yaw || 0;
-  const tiltNow = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  const tiltNow = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
   const zoomNow = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
   const ky = 1 - Math.exp(-dt * 18);
   const kt = 1 - Math.exp(-dt * 14);
   const kz = 1 - Math.exp(-dt * 16);
   let ny = camNormYaw(yawNow + camYawDelta(yawNow, camT.yaw) * ky);   // v49.1：按最短角差插值（跨 ±180 不绕远路）
-  let nt = tiltNow + (camT.tilt - tiltNow) * kt;
+  let nt = camNormTilt(tiltNow + camYawDelta(tiltNow, camT.tilt) * kt);   // v49.1：俯仰 360°，跨 0/360 走最短角差
   let nz = zoomNow + (camT.zoom - zoomNow) * kz;
   // v49.1：近目标吸附（否则两位/三位小数取整会在距目标 0.01/0.001 处停住，settle 永不触发）
   if(Math.abs(camYawDelta(ny, camT.yaw)) < 0.03) ny = camNormYaw(camT.yaw);
-  if(Math.abs(camT.tilt - nt) < 0.03) nt = camT.tilt;
+  if(Math.abs(camYawDelta(nt, camT.tilt)) < 0.03) nt = camNormTilt(camT.tilt);
   if(Math.abs(camT.zoom - nz) < 0.003) nz = camT.zoom;
   /* v49.1：阻尼期间直接用原值应用（不做小数取整，避免高帧率下步长被取整抹平后停在离目标 0.01/0.001 处）；收尾时统一吸附到目标并 saveOpt */
   if(Math.abs(camYawDelta(yawNow, ny)) > 0.0005){ OPT.yaw = ny; applyYaw(OPT.yaw); }
-  if(Math.abs(nt - tiltNow) > 0.0005){ OPT.tilt = clamp(nt, 0, 55); applyTilt(OPT.tilt); }
+  if(Math.abs(camYawDelta(tiltNow, nt)) > 0.0005){ OPT.tilt = camNormTilt(nt); applyTilt(OPT.tilt); }
   if(Math.abs(nz - zoomNow) > 0.0001){ OPT.zoom = clamp(nz, 1.0, 2.0); computeView(0); }
   // 手势结束后继续阻尼到目标，再统一吸附、重建墙面贴图并保存
   if(!camGesture){
     const cy = OPT.yaw || 0;
-    const ct = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+    const ct = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
     const cz = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
-    if(Math.abs(camYawDelta(cy, camT.yaw)) < 0.03 && Math.abs(ct - camT.tilt) < 0.03 && Math.abs(cz - camT.zoom) < 0.003){
-      const tiltChanged = Math.abs(ct - camT.tilt) > 0.00005;
+    if(Math.abs(camYawDelta(cy, camT.yaw)) < 0.03 && Math.abs(camYawDelta(ct, camT.tilt)) < 0.03 && Math.abs(cz - camT.zoom) < 0.003){
+      const tiltChanged = Math.abs(camYawDelta(ct, camT.tilt)) > 0.00005;
       const zoomChanged = Math.abs(cz - camT.zoom) > 0.00005;
       OPT.yaw = camNormYaw(camT.yaw); applyYaw(OPT.yaw);
-      OPT.tilt = camT.tilt;
+      OPT.tilt = camNormTilt(camT.tilt);
       if(tiltChanged){ applyTilt(OPT.tilt); buildWallFaceSprites(); }
       OPT.zoom = camT.zoom;
       if(zoomChanged) computeView(0);

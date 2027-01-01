@@ -593,7 +593,7 @@ function drawParticles(){
       // v2a：取消冲击环衰减（v2 实测会压暗环周地面导致 hit1 sim 过冲）；冲击环保持原样
       ctx.strokeStyle = p.col; ctx.globalAlpha = a*0.9;
       ctx.lineWidth = 5*(a)+1;
-      ctx.beginPath(); ctx.ellipse(p.x+rgX, p.y+rgY, rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x+rgX, p.y+rgY, rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     } else if(p.t==='flash'){
       ctx.save();
       ctx.translate(p.x+flX, p.y+flY); ctx.rotate(Math.atan2(p.vy,p.vx));
@@ -618,11 +618,11 @@ function drawParticles(){
       }
       ctx.globalAlpha = a*0.50*fa;
       ctx.fillStyle=p.col;
-      ctx.beginPath(); ctx.ellipse(p.x+smX, p.y+smY, r, r*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(p.x+smX, p.y+smY, r, r*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t==='dust'){
       ctx.globalAlpha = a*0.28;
       ctx.fillStyle = p.col;
-      ctx.beginPath(); ctx.ellipse(p.x+duX, p.y+duY, p.size, p.size*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(p.x+duX, p.y+duY, p.size, p.size*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t==='deb'){
       ctx.globalAlpha = a;
       ctx.save(); ctx.translate(p.x+dbX, p.y+dbY); ctx.rotate(p.rot); ctx.scale(1, COS_T);

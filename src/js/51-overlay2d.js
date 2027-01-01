@@ -40,7 +40,7 @@ function drawGLOverlay2D(){
       const cutG = _glFxGlow ? (dP < 24 ? 0.10 : (dP < 72 ? 0.10 + 0.90 * (dP - 24) / 48 : 1))
                              : (dP < 22 ? 0.12 : (dP < 62 ? 0.12 + 0.88 * (dP - 22) / 40 : 1));
       ctx.globalAlpha = a * (_glFxGlow ? 0.78 : 0.85) * cutG;
-      ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_T, r*2*Z, r*2*Z*COS_T);
+      ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_TA, r*2*Z, r*2*Z*COS_TA);
     }
   }
 
@@ -63,7 +63,7 @@ function drawGLOverlay2D(){
       const q0 = glProjectDevice(p.x, p.y, 3);
       ctx.strokeStyle = p.col; ctx.globalAlpha = a * 0.9;
       ctx.lineWidth = (5*a + 1) * Z * 0.55;
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_TA, 0, 0, TAU); ctx.stroke();
     } else if(p.t === 'flash'){
       const q0 = glProjectDevice(p.x, p.y, 12);
       ctx.globalAlpha = a; ctx.fillStyle = p.col;
@@ -83,11 +83,11 @@ function drawGLOverlay2D(){
       const dP = Math.hypot(p.x - P.x, p.y - P.y);
       const cut = dP < 36 ? 0 : (dP < 64 ? (dP - 36) / 28 : 1);
       ctx.globalAlpha = a * 0.50 * cut; ctx.fillStyle = p.col;
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, r*Z, r*Z*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, r*Z, r*Z*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t === 'dust'){
       const q0 = glProjectDevice(p.x, p.y, 3);
       ctx.globalAlpha = a * 0.28; ctx.fillStyle = p.col;
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, p.size*Z, p.size*Z*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, p.size*Z, p.size*Z*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t === 'deb' || p.t === 'casing'){
       const q0 = glProjectDevice(p.x, p.y, 10);
       const sz = p.size * Z * 0.72;
@@ -136,14 +136,14 @@ function drawGLOverlay2D(){
     ctx.save();
     const lwP = Math.max(3.6, 2.35 * Z);
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = lwP + 2.8;
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.strokeStyle = ART.tok.rim || '#FFF4DC';
     ctx.lineWidth = lwP;
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_TA, 0, 0, TAU); ctx.stroke();
     // 亮芯（白热细线，同预警环的「警示色 + 热芯」结构；受击/无敌时同样常驻）
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = Math.max(2.6, lwP * 1.0);
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
   }
   // 敌车底缘暗描边（§2.9：1px 暗描边，避免在亮地面上散开）
@@ -154,7 +154,7 @@ function drawGLOverlay2D(){
     if(e.spawn > 0 || e.type === 'boss') continue;   // v44：BOSS 外形已扩为宽肩装甲，旧小车底圆描边不再贴合，改由 3D 冷钢轮廓/深度自证
     const q0 = glProjectDevice(e.x, e.y, 0);
     const rr = 17.2 * (e.size || 1) * Z;
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr, rr * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr, rr * COS_TA, 0, 0, TAU); ctx.stroke();
   }
   ctx.restore();
 
@@ -163,7 +163,7 @@ function drawGLOverlay2D(){
     if(e.spawn > 0){
       const k = 1 - e.spawn / 0.85, rr = 32 * (1 - k) + 12;
       const q0 = glProjectDevice(e.x, e.y, 0);
-      const rx = rr * Z, ry = rr * Z * COS_T;
+      const rx = rr * Z, ry = rr * Z * COS_TA;
       const lwm = Math.max(4.2, 1.9 * Z);
       ctx.save();
       ctx.fillStyle = cbAlertFill(0.15);
@@ -198,7 +198,7 @@ function drawGLOverlay2D(){
     const q0 = glProjectDevice(P.x, P.y, 0);
     ctx.globalAlpha = 0.35 + 0.2 * Math.sin(S.t * 10);
     ctx.strokeStyle = '#8fe3ff'; ctx.lineWidth = Math.max(2, 2.4 * Z * 0.55);
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 27*Z, 27*Z*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 27*Z, 27*Z*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
@@ -240,7 +240,7 @@ function drawGLOverlay2D(){
       const rr = 22 + 5 * (e.phase || 0), q0 = glProjectDevice(e.x, e.y, 2);
       const lwb = Math.max(4, 1.8 * Z);
       ctx.save();
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_T, 0, 0, TAU);
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_TA, 0, 0, TAU);
       ctx.strokeStyle = 'rgba(5,7,9,0.9)'; ctx.lineWidth = lwb + 3.6; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwb; ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2, lwb * 0.62); ctx.stroke();

@@ -66,9 +66,9 @@ function drawGarage(){
   uiPanel(pvx - 96, pvy - 62, 192, 152, { fill: ART.tok.panelSolid || '#0E1216', stripe: 0 });
   ctx.save();
   ctx.fillStyle = 'rgba(255,176,96,0.05)';
-  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_T, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_TA, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(255,176,96,0.22)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_T, 0, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_TA, 0, 0, TAU); ctx.stroke();
   ctx.restore();
   ctx.save();
   ctx.translate(pvx, pvy);

@@ -67,7 +67,7 @@ try{
   /* ?tilt=度 / ?yaw=度 覆盖视角（调试/截图用） */
   {
     const tq = parseFloat(q.get('tilt'));
-    if(!isNaN(tq)){ OPT.tilt = tq; applyTilt(tq); fit(); }
+    if(!isNaN(tq)){ OPT.tilt = camNormTilt(tq); applyTilt(OPT.tilt); fit(); }
     const yq = parseFloat(q.get('yaw'));
     if(!isNaN(yq)){ OPT.yaw = yq; applyYaw(yq); fit(); }
   }

@@ -52,7 +52,7 @@ function draw(){
     dl.push({ d: e.y + 13*(e.size||1), k: 2, e: e });
   }
   if(S.mode!=='over' || P.hp>0) dl.push({ d: P.y + 13, k: 3 });
-  dl.sort((a,b) => a.d - b.d);
+  dl.sort((a,b) => (COS_T >= 0 ? (a.d - b.d) : (b.d - a.d)));   // v49.1：俯仰 >90° 后纵深方向反转，近大远小的画家顺序反向
 
   for(const it of dl){
     if(it.k === 1) drawWall3(it.gx, it.gy);
@@ -69,7 +69,7 @@ function draw(){
       const lwm = Math.max(4.2, 1.9 * ZS) / ZS;
       ctx.save();
       ctx.fillStyle = cbAlertFill(0.15);
-      ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr*COS_TA, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = OPT.reduceFlash ? 0.93 : (0.86 + 0.14 * Math.abs(Math.sin(S.t*22)));
       ctx.strokeStyle = 'rgba(5,7,9,0.92)'; ctx.lineWidth = lwm + 3.6 / ZS; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwm; ctx.stroke();

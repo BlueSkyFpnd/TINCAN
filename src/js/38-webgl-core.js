@@ -130,7 +130,7 @@ function initGLRender(){
     baseMesh.rotation.x = -Math.PI/2; baseMesh.position.y = -0.06;
     baseMesh.scale.set(W+700, H+700, 1); baseMesh.receiveShadow = true; scene.add(baseMesh);
 
-    const floorMat = new THREE.MeshStandardMaterial({ color:0xffffff, metalness:ART.mat.floor.metal, roughness:ART.mat.floor.rough, envMapIntensity:ART.mat.floor.env });
+    const floorMat = new THREE.MeshStandardMaterial({ color:0xffffff, metalness:ART.mat.floor.metal, roughness:ART.mat.floor.rough, envMapIntensity:ART.mat.floor.env, side:THREE.DoubleSide });
     glFloorDetailPatch(floorMat);   // F2：平铺细节贴图（世界坐标 UV，乘在烘焙底色上；qlt=0 无 map 时自动跳过）
     const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(1,1), floorMat);
     floorMesh.rotation.x = -Math.PI/2; floorMesh.position.y = 0;

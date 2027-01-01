@@ -34,7 +34,7 @@ function drawLights(){
     const a = clamp(L.life/L.max,0,1);
     const r = L.r*(0.55+0.45*a);
     ctx.globalAlpha = a*0.85;
-    ctx.drawImage(glowSprites[L.tint]||glowSprites[0], L.x + LZX - r, L.y + LZY - r, r*2, r*2*COS_T);
+    ctx.drawImage(glowSprites[L.tint]||glowSprites[0], L.x + LZX - r, L.y + LZY - r, r*2, r*2*COS_TA);
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation='source-over';

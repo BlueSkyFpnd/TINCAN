@@ -466,14 +466,23 @@ Object.assign(EN, {
    正交俯视 + 倾角 TILT：世界 (x,y) 在屏幕上纵向压缩 cos，高度 z 沿屏幕纵向
    偏移 -z*sin。所有绘制仍然发生在「压扁后的 2D 空间」，高度等价于向上平移
    z*tan(TILT)。碰撞、弹道、AI 全部留在原平面，渲染层单独完成立体化。 */
-let TILT = 28 * Math.PI / 180;          // 相机偏离正俯视的角度（0=纯俯视）
-let COS_T = 1, SIN_T = 0, TAN_T = 0;
+let TILT = 28 * Math.PI / 180;          // 相机俯仰角（弧度）：0=正俯视，90=贴地平线，>90=翻到看板底面/背面
+let TILT_DEG = 33;                      // v49.1 俯仰 360°：归一化到 [0,360) 的俯仰角（OPT.tilt / HUD / 设置滑条用）
+let COS_T = 1, SIN_T = 0, TAN_T = 0, COS_TA = 1;
+/* v49.1 俯仰 360°：任意角归一到 [0,360)。cos<0 即从底面看（90°–270°）；sin<0 时高度向屏幕下方生长。
+   COS_TA = |COS_T| 专供椭圆半径 / drawImage 高度等不可为负的参数；世界矩阵仍用带符号的 COS_T。
+   贴近地平线（90°/270°）时 cos 夹到 ±0.05，避免 tan 无穷、地面压成零厚度（±2.9° 内略有近似）。 */
 function applyTilt(deg){
-  // 注意：这里不能用 clamp()，它在文件更后面才初始化（const 的 TDZ）
-  TILT = Math.max(0, Math.min(55, deg)) * Math.PI / 180;
-  COS_T = Math.cos(TILT);
+  let d = ((+deg || 0) % 360 + 360) % 360;
+  if(d >= 360) d -= 360;
+  TILT_DEG = d;
+  TILT = d * Math.PI / 180;
+  let c = Math.cos(TILT);
+  if(Math.abs(c) < 0.05) c = (c < 0 ? -0.05 : 0.05);
+  COS_T = c;
   SIN_T = Math.sin(TILT);
-  TAN_T = Math.tan(TILT);
+  TAN_T = SIN_T / c;
+  COS_TA = Math.abs(COS_T);
 }
 applyTilt(33);
 let YAW = 0, SIN_YAW = 0, COS_YAW = 1;
@@ -1521,7 +1530,7 @@ function v47BDrawBossTelegraph(e, map, s, lwk, u){
     const o = map(e.x, e.y, 2);
     const rr = sz * ((hot ? 34 : 30) + 26 * k) * s;
     ctx.save();
-    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_T, 0, 0, TAU);
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_TA, 0, 0, TAU);
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = ((hot ? 3.0 : 2.5) + 3.6) * lwk; ctx.stroke();
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = (hot ? 3.0 : 2.5) * lwk; ctx.stroke();
     ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2 * lwk, (hot ? 3.0 : 2.5) * lwk * 0.62); ctx.stroke();
@@ -1574,7 +1583,7 @@ function v47BDrawZones(map, s, lwk){
     const z = bossZones[zi];
     const k = clamp(z.t / z.dur, 0, 1);
     const o = map(z.x, z.y, 0);
-    const rx = z.r * s, ry = z.r * s * COS_T;
+    const rx = z.r * s, ry = z.r * s * COS_TA;
     ctx.save();
     ctx.fillStyle = cbAlertFill(0.15);
     ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.fill();
@@ -1591,12 +1600,12 @@ function v47BDrawZones(map, s, lwk){
     ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.stroke();
     const rr = Math.max(0.5, z.r * (1 - k)) * s;
     ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = 2.2 * lwk;
-    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_TA, 0, 0, TAU); ctx.stroke();
     const cs = 9 * s;
     ctx.lineWidth = 1.8 * lwk;
     ctx.beginPath();
     ctx.moveTo(o.x - cs, o.y); ctx.lineTo(o.x + cs, o.y);
-    ctx.moveTo(o.x, o.y - cs * COS_T); ctx.lineTo(o.x, o.y + cs * COS_T);
+    ctx.moveTo(o.x, o.y - cs * COS_TA); ctx.lineTo(o.x, o.y + cs * COS_TA);
     ctx.stroke();
     ctx.restore();
   }
@@ -2459,7 +2468,7 @@ function drawLights(){
     const a = clamp(L.life/L.max,0,1);
     const r = L.r*(0.55+0.45*a);
     ctx.globalAlpha = a*0.85;
-    ctx.drawImage(glowSprites[L.tint]||glowSprites[0], L.x + LZX - r, L.y + LZY - r, r*2, r*2*COS_T);
+    ctx.drawImage(glowSprites[L.tint]||glowSprites[0], L.x + LZX - r, L.y + LZY - r, r*2, r*2*COS_TA);
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation='source-over';
@@ -2645,6 +2654,8 @@ const camT = { yaw: 0, tilt: 33, zoom: 1.4 };
 /* v49.1 自由视角：yaw 任意角归一 / 最短角差（与 62-v491-freelook.js 的 v491NormYaw/v491YawDelta 同式） */
 function camNormYaw(d){ d = (+d || 0) % 360; if(d > 180) d -= 360; if(d <= -180) d += 360; return d; }
 function camYawDelta(from, to){ return ((to - from + 540) % 360) - 180; }
+/* v49.1 俯仰 360°：tilt 归一 [0,360)；与 yaw 共用最短角差 camYawDelta（跨 0/360 不绕远路） */
+function camNormTilt(d){ d = (+d || 0) % 360; if(d < 0) d += 360; if(d >= 360) d = 0; return d; }
 /* 双指视角手势：两指都落在屏幕上方区域（y 62 ~ 0.62H，避开顶部按钮）时启动。
    转指 / 两指同向水平滑 → yaw；两指同向上下滑 → tilt；两指开合 → zoom。
    目标值在 updateCamDamping() 里做指数平滑，手势结束也继续收尾到目标并保存。 */
@@ -2661,7 +2672,7 @@ function startCamGesture(idA, ptA, idB, ptB){
   if(stick.right && (stick.right.id === idA || stick.right.id === idB)) stick.right = null;
   mouse.down = false;
   const yaw0 = OPT.yaw || 0;
-  const tilt0 = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  const tilt0 = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
   const zoom0 = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
   camGesture = {
     idA:idA, idB:idB, xA:ptA.x, yA:ptA.y, xB:ptB.x, yB:ptB.y,
@@ -2688,7 +2699,7 @@ function updateCamGesture(id, u){
   // 旋转：转指 1° → yaw 1°；两指同向水平滑 100 UI px → yaw 16°
   camT.yaw = g.yaw0 + da * 180 / Math.PI + (midX - g.midX0) * 0.16;   // v49.1：不再限制 ±60，360° 自由（阻尼里归一）
   // 倾斜：两指同向上下滑；向下拉 → TILT 增大（更斜、更立体），向上推 → 更接近正俯视
-  camT.tilt = clamp(g.tilt0 + (midY - g.midY0) * 0.12, 0, 55);
+  camT.tilt = camNormTilt(g.tilt0 + (midY - g.midY0) * 0.12);   // v49.1：俯仰 360°（不再夹在 0..55）
   // 缩放：两指开合，按当前指距 / 初始指距换算
   camT.zoom = clamp(g.zoom0 * (dist / g.dist0), 1.0, 2.0);
   camDampActive = true;
@@ -2696,32 +2707,32 @@ function updateCamGesture(id, u){
 function updateCamDamping(dt){
   if(!camDampActive) return;
   const yawNow = OPT.yaw || 0;
-  const tiltNow = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+  const tiltNow = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
   const zoomNow = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
   const ky = 1 - Math.exp(-dt * 18);
   const kt = 1 - Math.exp(-dt * 14);
   const kz = 1 - Math.exp(-dt * 16);
   let ny = camNormYaw(yawNow + camYawDelta(yawNow, camT.yaw) * ky);   // v49.1：按最短角差插值（跨 ±180 不绕远路）
-  let nt = tiltNow + (camT.tilt - tiltNow) * kt;
+  let nt = camNormTilt(tiltNow + camYawDelta(tiltNow, camT.tilt) * kt);   // v49.1：俯仰 360°，跨 0/360 走最短角差
   let nz = zoomNow + (camT.zoom - zoomNow) * kz;
   // v49.1：近目标吸附（否则两位/三位小数取整会在距目标 0.01/0.001 处停住，settle 永不触发）
   if(Math.abs(camYawDelta(ny, camT.yaw)) < 0.03) ny = camNormYaw(camT.yaw);
-  if(Math.abs(camT.tilt - nt) < 0.03) nt = camT.tilt;
+  if(Math.abs(camYawDelta(nt, camT.tilt)) < 0.03) nt = camNormTilt(camT.tilt);
   if(Math.abs(camT.zoom - nz) < 0.003) nz = camT.zoom;
   /* v49.1：阻尼期间直接用原值应用（不做小数取整，避免高帧率下步长被取整抹平后停在离目标 0.01/0.001 处）；收尾时统一吸附到目标并 saveOpt */
   if(Math.abs(camYawDelta(yawNow, ny)) > 0.0005){ OPT.yaw = ny; applyYaw(OPT.yaw); }
-  if(Math.abs(nt - tiltNow) > 0.0005){ OPT.tilt = clamp(nt, 0, 55); applyTilt(OPT.tilt); }
+  if(Math.abs(camYawDelta(tiltNow, nt)) > 0.0005){ OPT.tilt = camNormTilt(nt); applyTilt(OPT.tilt); }
   if(Math.abs(nz - zoomNow) > 0.0001){ OPT.zoom = clamp(nz, 1.0, 2.0); computeView(0); }
   // 手势结束后继续阻尼到目标，再统一吸附、重建墙面贴图并保存
   if(!camGesture){
     const cy = OPT.yaw || 0;
-    const ct = (OPT.tilt === undefined) ? 33 : OPT.tilt;
+    const ct = camNormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt);
     const cz = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
-    if(Math.abs(camYawDelta(cy, camT.yaw)) < 0.03 && Math.abs(ct - camT.tilt) < 0.03 && Math.abs(cz - camT.zoom) < 0.003){
-      const tiltChanged = Math.abs(ct - camT.tilt) > 0.00005;
+    if(Math.abs(camYawDelta(cy, camT.yaw)) < 0.03 && Math.abs(camYawDelta(ct, camT.tilt)) < 0.03 && Math.abs(cz - camT.zoom) < 0.003){
+      const tiltChanged = Math.abs(camYawDelta(ct, camT.tilt)) > 0.00005;
       const zoomChanged = Math.abs(cz - camT.zoom) > 0.00005;
       OPT.yaw = camNormYaw(camT.yaw); applyYaw(OPT.yaw);
-      OPT.tilt = camT.tilt;
+      OPT.tilt = camNormTilt(camT.tilt);
       if(tiltChanged){ applyTilt(OPT.tilt); buildWallFaceSprites(); }
       OPT.zoom = camT.zoom;
       if(zoomChanged) computeView(0);
@@ -4900,7 +4911,7 @@ function buildWallFaceSprites(){
   const sc = 4;
   const mk = (steel, sideStyle) => {
     const t = steel ? STEEL : BRICK;
-    const off = lift(wallH3(t));
+    const off = Math.abs(lift(wallH3(t)));   // v49.1：俯仰 >180° 后 lift 为负（高度朝屏幕下方），贴图高度取绝对值
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(T*sc));
     c.height = Math.max(1, Math.round(off*sc));
@@ -5236,11 +5247,11 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       ? 'rgba(255,105,80,'+(0.48+0.35*pul).toFixed(3)+')'
       : 'rgba(255,120,170,'+(0.40+0.30*pul).toFixed(3)+')';
     ctx.lineWidth = (hot ? 3.0 : 2.2)*sc;
-    ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.36, hullWd*0.30*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.36, hullWd*0.30*COS_TA, 0, 0, TAU); ctx.stroke();
     if(hot){
       ctx.strokeStyle = 'rgba(255,220,140,'+(0.22+0.28*pul).toFixed(3)+')';
       ctx.lineWidth = 1.6*sc;
-      ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.47, hullWd*0.39*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.47, hullWd*0.39*COS_TA, 0, 0, TAU); ctx.stroke();
     }
     ctx.restore();
   }
@@ -5276,9 +5287,9 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(255,170,80,'+(0.45*p)+')';
-      ctx.beginPath(); ctx.ellipse(wx, wy, 7*(0.7+0.5*p), 7*(0.7+0.5*p)*COS_T, ang, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(wx, wy, 7*(0.7+0.5*p), 7*(0.7+0.5*p)*COS_TA, ang, 0, TAU); ctx.fill();
       ctx.fillStyle = 'rgba(255,240,190,'+(0.7*p)+')';
-      ctx.beginPath(); ctx.ellipse(wx, wy, 3.5*(0.7+0.4*p), 3.5*(0.7+0.4*p)*COS_T, ang, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(wx, wy, 3.5*(0.7+0.4*p), 3.5*(0.7+0.4*p)*COS_TA, ang, 0, TAU); ctx.fill();
       ctx.restore();
     } else if(fx === 'sidegun'){
       for(const sgn of [-1,1]){
@@ -5289,7 +5300,7 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       for(const [sx, sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
         const [wx, wy] = l2w(sx*(hullL/2 - 3), sy*(hullWd/2 - 2), 3);
         ctx.fillStyle = flash ? '#ffffff' : shadeOf(base.track, 1.0);
-        ctx.beginPath(); ctx.ellipse(wx, wy, 3.2, 3.2*COS_T, 0, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(wx, wy, 3.2, 3.2*COS_TA, 0, 0, TAU); ctx.fill();
       }
     } else if(fx === 'wings'){
       const flp = Math.sin(S.t*6)*1.2;
@@ -5314,13 +5325,13 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(120,220,255,'+(0.5*p)+')';
-      ctx.beginPath(); ctx.ellipse(rcx, rcy, (6+3*p)*sc, (6+3*p)*sc*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rcx, rcy, (6+3*p)*sc, (6+3*p)*sc*COS_TA, 0, 0, TAU); ctx.fill();
       ctx.restore();
     } else if(fx === 'drone'){
       const a = S.t*1.5;
       const [dx, dy] = l2w(Math.cos(a)*11, Math.sin(a)*9, HH3 + 9);
       ctx.fillStyle = '#7fe0a8';
-      ctx.beginPath(); ctx.ellipse(dx, dy, 3.5, 3.5*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(dx, dy, 3.5, 3.5*COS_TA, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(dx-1, dy-1, 2, 2);
     } else if(fx === 'shield'){
@@ -5328,7 +5339,7 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       const rr = 21 + 2*p;
       ctx.strokeStyle = 'rgba(140,220,255,'+(0.35+0.3*p)+')';
       ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.ellipse(cx + hx(2), cy + hy(2), rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + hx(2), cy + hy(2), rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     } else if(fx === 'radar'){
       const a = S.t*2.2;
       const [rx, ry] = l2w(Math.cos(a)*10, Math.sin(a)*10, HH3 + TH3 + 1);
@@ -5690,7 +5701,7 @@ function drawShadows(){
     if(!soft){
       // 低画质：仅平涂接触阴影
       ctx.fillStyle = 'rgba(2,2,6,0.38)';
-      ctx.beginPath(); ctx.ellipse(x + 1.5*s, y + 1.2*s, 13*s, 9*s*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 1.5*s, y + 1.2*s, 13*s, 9*s*COS_TA, 0, 0, TAU); ctx.fill();
       return;
     }
     // 柔和接触阴影（预烘焙径向渐变）
@@ -5733,7 +5744,7 @@ function drawEnemy3(e){
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = Math.max(2.2, 1.1 * ZS * 0.8) / ZS;
-    ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
   }
   // shield 词缀：可再生的蓝色护盾泡 + 分段弧
@@ -5745,17 +5756,17 @@ function drawEnemy3(e){
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = 'rgba(100,190,255,' + (0.035 + 0.06*k).toFixed(3) + ')';
-    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_T, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_TA, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(120,205,255,' + (0.18 + 0.50*k).toFixed(3) + ')';
     ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_TA, 0, 0, TAU); ctx.stroke();
     if(k > 0.02){
       ctx.strokeStyle = 'rgba(190,240,255,' + (0.45+0.40*k).toFixed(3) + ')';
       ctx.lineWidth = 3.2;
       const segs = Math.ceil(k*4);
       for(let j=0;j<segs;j++){
         const a0 = j*TAU/4 + S.t*0.8;
-        ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_T, 0, a0, a0+1.1); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_TA, 0, a0, a0+1.1); ctx.stroke();
       }
     }
     ctx.restore();
@@ -5801,7 +5812,7 @@ function drawEnemyTelegraphs(){
       ctx.save();
       // P1-9：BOSS 蓄力环三层同 GL 叠加层口径（暗描边 + enemyAlert + alertHot 亮芯）
       const lwb = (hot ? 3.0 : 2.5) / ZS;
-      ctx.beginPath(); ctx.ellipse(bx, by, rr, rr*COS_T, 0, 0, TAU);
+      ctx.beginPath(); ctx.ellipse(bx, by, rr, rr*COS_TA, 0, 0, TAU);
       ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = lwb + 3.6 / ZS; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwb; ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2 / ZS, lwb * 0.62); ctx.stroke();
@@ -5855,10 +5866,10 @@ function drawPlayer3(){
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.22+0.26*pulse;
     ctx.strokeStyle='#8fe3ff'; ctx.lineWidth=3.4;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 0.10+0.16*pulse;
     ctx.strokeStyle='#e8fbff'; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -5920,13 +5931,13 @@ function drawPlayer3(){
     gsh.addColorStop(0.86, 'rgba(195,242,255,' + (shBase * (0.76 + 0.04*k1)).toFixed(3) + ')');
     gsh.addColorStop(1.00, 'rgba(160,232,255,0)');
     ctx.fillStyle = gsh;
-    ctx.beginPath(); ctx.ellipse(ox, oy, 14.0, 17.6*COS_T, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ox, oy, 14.0, 17.6*COS_TA, 0, 0, TAU); ctx.fill();
     ctx.globalAlpha = 0.10 + 0.26*k1;
     ctx.strokeStyle = '#7fe6ff'; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.ellipse(ox, oy, 20.5, 24*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(ox, oy, 20.5, 24*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 0.05 + 0.20*k1;
     ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(ox, oy, 17.8, 21.3*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(ox, oy, 17.8, 21.3*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -5935,12 +5946,12 @@ function drawPlayer3(){
     const lwP = Math.max(3.6, 2.35 * ZS) / ZS;
     ctx.save();
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = lwP + 2.8 / ZS;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.strokeStyle = ART.tok.rim || '#FFF4DC'; ctx.lineWidth = lwP;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_TA, 0, 0, TAU); ctx.stroke();
     // P1b-6：白热芯与 GL 叠加层同口径（受击/无敌同样常驻）
     ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2.6, lwP * ZS) / ZS;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
   }
 }
@@ -6596,7 +6607,7 @@ function drawParticles(){
       // v2a：取消冲击环衰减（v2 实测会压暗环周地面导致 hit1 sim 过冲）；冲击环保持原样
       ctx.strokeStyle = p.col; ctx.globalAlpha = a*0.9;
       ctx.lineWidth = 5*(a)+1;
-      ctx.beginPath(); ctx.ellipse(p.x+rgX, p.y+rgY, rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x+rgX, p.y+rgY, rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     } else if(p.t==='flash'){
       ctx.save();
       ctx.translate(p.x+flX, p.y+flY); ctx.rotate(Math.atan2(p.vy,p.vx));
@@ -6621,11 +6632,11 @@ function drawParticles(){
       }
       ctx.globalAlpha = a*0.50*fa;
       ctx.fillStyle=p.col;
-      ctx.beginPath(); ctx.ellipse(p.x+smX, p.y+smY, r, r*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(p.x+smX, p.y+smY, r, r*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t==='dust'){
       ctx.globalAlpha = a*0.28;
       ctx.fillStyle = p.col;
-      ctx.beginPath(); ctx.ellipse(p.x+duX, p.y+duY, p.size, p.size*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(p.x+duX, p.y+duY, p.size, p.size*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t==='deb'){
       ctx.globalAlpha = a;
       ctx.save(); ctx.translate(p.x+dbX, p.y+dbY); ctx.rotate(p.rot); ctx.scale(1, COS_T);
@@ -7314,9 +7325,9 @@ function drawGarage(){
   uiPanel(pvx - 96, pvy - 62, 192, 152, { fill: ART.tok.panelSolid || '#0E1216', stripe: 0 });
   ctx.save();
   ctx.fillStyle = 'rgba(255,176,96,0.05)';
-  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_T, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_TA, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(255,176,96,0.22)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_T, 0, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(pvx, pvy + 14, 84, 34*COS_TA, 0, 0, TAU); ctx.stroke();
   ctx.restore();
   ctx.save();
   ctx.translate(pvx, pvy);
@@ -9178,7 +9189,7 @@ function optVal(id){
   if(id==='zoom') return (OPT.zoom-1.0)/1.0;
   if(id==='warm') return (OPT.warm===undefined?0.65:OPT.warm);
   if(id==='themeAmt') return (OPT.themeAmt===undefined?1:OPT.themeAmt)/1.5;
-  if(id==='tilt') return (OPT.tilt===undefined?33:OPT.tilt)/55;
+  if(id==='tilt') return camNormTilt(OPT.tilt===undefined?33:OPT.tilt)/360;   // v49.1：俯仰 360°（0..360）
   if(id==='yaw') return clamp(((OPT.yaw===undefined?0:OPT.yaw) + 180)/360, 0, 1);   // v49.1：360° 全范围（-180..180）
   if(id==='perf') return (OPT.perf | 0);
   if(id==='crt') return OPT.crt;
@@ -9197,7 +9208,7 @@ function optSet(id, d){
   else if(id==='zoom'){ OPT.zoom = clamp(Math.round((OPT.zoom + d*0.1)*10)/10, 1.0, 2.0); computeView(); rebuildFilters(); }
   else if(id==='warm'){ OPT.warm = clamp(Math.round(((OPT.warm===undefined?0.65:OPT.warm) + d*0.1)*10)/10, 0, 1); }
   else if(id==='themeAmt'){ OPT.themeAmt = clamp(Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt) + d*0.1)*10)/10, 0, 1.5); }
-  else if(id==='tilt'){ OPT.tilt = clamp(Math.round((OPT.tilt===undefined?33:OPT.tilt) + d*3), 0, 55); applyTilt(OPT.tilt); refreshView(); }
+  else if(id==='tilt'){ OPT.tilt = camNormTilt(Math.round((OPT.tilt===undefined?33:OPT.tilt) + d*3)); applyTilt(OPT.tilt); refreshView(); }   // v49.1：俯仰 360° 环绕步进 ±3°
   else if(id==='yaw'){ OPT.yaw = clamp((OPT.yaw===undefined?0:OPT.yaw) + d*6, -180, 180); applyYaw(OPT.yaw); refreshView(); }   // v49.1：360° 范围
   else if(id==='crt'){ OPT.crt = !OPT.crt; rebuildFilters(); }
   else if(id==='sticks'){ OPT.sticks = !OPT.sticks; }
@@ -9324,7 +9335,7 @@ function clickPause(p){
         else if(d.id==='zoom'){ OPT.zoom = Math.round((1.0 + t*1.0)*10)/10; computeView(); rebuildFilters(); saveOpt(); }
         else if(d.id==='warm'){ OPT.warm = Math.round(t*10)/10; saveOpt(); }
         else if(d.id==='themeAmt'){ OPT.themeAmt = Math.round(t*15)/10; saveOpt(); }
-        else if(d.id==='tilt'){ if(typeof v491CamSetTarget === 'function') v491CamSetTarget('tilt', t*55); else { OPT.tilt = Math.round(t*55); applyTilt(OPT.tilt); refreshView(); saveOpt(); } }   // v49.1：拖动走阻尼平滑，收尾 refreshView+saveOpt
+        else if(d.id==='tilt'){ if(typeof v491CamSetTarget === 'function') v491CamSetTarget('tilt', t*360); else { OPT.tilt = Math.round(t*360)%360; applyTilt(OPT.tilt); refreshView(); saveOpt(); } }   // v49.1：俯仰 360° 全范围 + 拖动走阻尼平滑，收尾 refreshView+saveOpt
         else if(d.id==='yaw'){ if(typeof v491CamSetTarget === 'function') v491CamSetTarget('yaw', t*360 - 180); else { OPT.yaw = Math.round(t*360 - 180); applyYaw(OPT.yaw); refreshView(); saveOpt(); } }   // v49.1：360° 范围 + 阻尼
         else { OPT.shake = Math.round(t*10)/10; saveOpt(); }
       }
@@ -9386,7 +9397,7 @@ function drawPause(){
       }
       txt(r.id==='ui' ? ('x'+OPT.ui.toFixed(1)) : r.id==='zoom' ? ('x'+OPT.zoom.toFixed(1))
         : (r.id==='yaw') ? (Math.round((OPT.yaw===undefined?0:OPT.yaw))+'°')
-        : (r.id==='tilt') ? (Math.round((OPT.tilt===undefined?33:OPT.tilt))+'°')
+        : (r.id==='tilt') ? ((Math.round((OPT.tilt===undefined?33:OPT.tilt))%360)+'°')
         : r.id==='themeAmt' ? (Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt))*100)+'%') : (Math.round(val*100)+'%'), v.minus.x-14, r.y+r.h/2+6, 15, 'rgba(160,150,195,0.8)', 'right');
     } else if(r.def.kind==='cycle'){
       cn(r.id==='perf' ? PERF_NAMES[OPT.perf | 0] : r.id==='lang' ? (LANG === 'en' ? 'English' : '中文') : r.id==='cb' ? tr(OPT.cb === 'rg' ? '红绿色弱' : OPT.cb === 'by' ? '蓝黄色弱' : '关') : DIFF[OPT.diff].n, r.x+r.w-18, r.y+r.h/2+fs*0.36, fs, '#ffd79a', 'right', 'bold');
@@ -9874,7 +9885,7 @@ function initGLRender(){
     baseMesh.rotation.x = -Math.PI/2; baseMesh.position.y = -0.06;
     baseMesh.scale.set(W+700, H+700, 1); baseMesh.receiveShadow = true; scene.add(baseMesh);
 
-    const floorMat = new THREE.MeshStandardMaterial({ color:0xffffff, metalness:ART.mat.floor.metal, roughness:ART.mat.floor.rough, envMapIntensity:ART.mat.floor.env });
+    const floorMat = new THREE.MeshStandardMaterial({ color:0xffffff, metalness:ART.mat.floor.metal, roughness:ART.mat.floor.rough, envMapIntensity:ART.mat.floor.env, side:THREE.DoubleSide });
     glFloorDetailPatch(floorMat);   // F2：平铺细节贴图（世界坐标 UV，乘在烘焙底色上；qlt=0 无 map 时自动跳过）
     const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(1,1), floorMat);
     floorMesh.rotation.x = -Math.PI/2; floorMesh.position.y = 0;
@@ -11621,9 +11632,12 @@ function glUpdateCamera(){
   cam.top = cv.height / (2*ZS); cam.bottom = -cv.height / (2*ZS);
   cam.near = 1; cam.far = 4600;
   const D = 1800;
-  const tilt = Math.max(0.006, TILT); // 避免 tilt=0 时 lookAt 与 up 平行退化
+  /* v49.1 俯仰 360°：相机沿过目标点的垂直大圆绕行（0°=正上方，90°/270°=贴地平线，180°=正下方），
+     up 取轨道切向的连续延拓（不再固定 (0,1,0)），全程无 lookAt 退化、过顶不翻滚。 */
+  const tilt = TILT;
   cam.position.set(cx + Math.sin(YAW) * Math.sin(tilt) * D, Math.cos(tilt) * D, cz + Math.cos(YAW) * Math.sin(tilt) * D);
-  cam.up.set(0, 1, 0);
+  const cs = Math.cos(tilt), sn = Math.sin(tilt);
+  cam.up.set(-cs * Math.sin(YAW), sn, -cs * Math.cos(YAW));
   cam.lookAt(cx, 0, cz);
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
@@ -12976,7 +12990,7 @@ function glInitWaterReflection(){
 }
 function glRenderWaterReflection(){
   const q = OPT.perf | 0;
-  const strength = q >= 2 ? ART.water.reflHigh : (q === 1 ? ART.water.reflMid : 0.0);
+  const strength = (COS_T < 0) ? 0.0 : (q >= 2 ? ART.water.reflHigh : (q === 1 ? ART.water.reflMid : 0.0));   // v49.1：从底面看（cos<0）时不做水面反射
   GL.waterMat.uniforms.uStrength.value = strength;
   GL.waterMat.uniforms.uTime.value = S.t;
   GL.waterMat.uniforms.uView.value.set(Math.sin(YAW) * Math.sin(TILT), Math.cos(TILT), Math.cos(YAW) * Math.sin(TILT));   // WA3 Fresnel 视线方向（正交）
@@ -13225,15 +13239,16 @@ function glRenderWorld(){
   // 画风灯光（含熔炉主题的主光/半球光/点光修正；W30：H 下非熔炉主题另乘 glThemeLightMul 压 mean L*，不改合成曝光）
   {
     const LT = ART.light, thMod = (S.theme === 1 && LT.theme1) ? LT.theme1 : null, tlm = glThemeLightMul();
-    GL.hemi.color.set(LT.hemiSky); GL.hemi.groundColor.set(LT.hemiGround);
-    GL.hemi.intensity = LT.hemiInt * (thMod ? (thMod.hemiMul || 1) : 1) * tlm;
+    const uf = (COS_T < 0) ? -1 : 1;   // v49.1 俯仰 360°：cos<0 即相机在看板底面 → 主光/补光/轮廓光自下而上、半球光天/地色对调，底面与墙体底视正常受光
+    GL.hemi.color.set(uf < 0 ? LT.hemiGround : LT.hemiSky); GL.hemi.groundColor.set(uf < 0 ? LT.hemiSky : LT.hemiGround);
+    GL.hemi.intensity = LT.hemiInt * (thMod ? (thMod.hemiMul || 1) : 1) * tlm * (uf < 0 ? 1.35 : 1);
     GL.dir.color.set(thMod ? thMod.keyColor : LT.keyColor);
     GL.dir.intensity = LT.keyInt * (thMod ? (thMod.keyMul || 1) : 1) * tlm;
-    GL.dir.position.set(LT.keyDir[0]*760, LT.keyDir[1]*760, LT.keyDir[2]*760);
+    GL.dir.position.set(LT.keyDir[0]*760, uf * Math.abs(LT.keyDir[1])*760, LT.keyDir[2]*760);
     GL.fill.color.set(LT.fillColor); GL.fill.intensity = LT.fillInt * tlm;
-    GL.fill.position.set(LT.fillDir[0]*760, LT.fillDir[1]*760, LT.fillDir[2]*760);
+    GL.fill.position.set(LT.fillDir[0]*760, uf * Math.abs(LT.fillDir[1])*760, LT.fillDir[2]*760);
     GL.rim.color.set(LT.rimColor); GL.rim.intensity = LT.rimInt * tlm;
-    GL.rim.position.set(LT.rimDir[0]*760, LT.rimDir[1]*760, LT.rimDir[2]*760);
+    GL.rim.position.set(LT.rimDir[0]*760, uf * Math.abs(LT.rimDir[1])*760, LT.rimDir[2]*760);
   }
   const sq = OPT.perf | 0, ssz = ART.light.shadow[sq >= 2 ? 2 : (sq === 1 ? 1 : 0)];
   if(GL.shadowSize !== ssz){
@@ -14990,7 +15005,7 @@ function drawGLOverlay2D(){
       const cutG = _glFxGlow ? (dP < 24 ? 0.10 : (dP < 72 ? 0.10 + 0.90 * (dP - 24) / 48 : 1))
                              : (dP < 22 ? 0.12 : (dP < 62 ? 0.12 + 0.88 * (dP - 22) / 40 : 1));
       ctx.globalAlpha = a * (_glFxGlow ? 0.78 : 0.85) * cutG;
-      ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_T, r*2*Z, r*2*Z*COS_T);
+      ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_TA, r*2*Z, r*2*Z*COS_TA);
     }
   }
 
@@ -15013,7 +15028,7 @@ function drawGLOverlay2D(){
       const q0 = glProjectDevice(p.x, p.y, 3);
       ctx.strokeStyle = p.col; ctx.globalAlpha = a * 0.9;
       ctx.lineWidth = (5*a + 1) * Z * 0.55;
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_TA, 0, 0, TAU); ctx.stroke();
     } else if(p.t === 'flash'){
       const q0 = glProjectDevice(p.x, p.y, 12);
       ctx.globalAlpha = a; ctx.fillStyle = p.col;
@@ -15033,11 +15048,11 @@ function drawGLOverlay2D(){
       const dP = Math.hypot(p.x - P.x, p.y - P.y);
       const cut = dP < 36 ? 0 : (dP < 64 ? (dP - 36) / 28 : 1);
       ctx.globalAlpha = a * 0.50 * cut; ctx.fillStyle = p.col;
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, r*Z, r*Z*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, r*Z, r*Z*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t === 'dust'){
       const q0 = glProjectDevice(p.x, p.y, 3);
       ctx.globalAlpha = a * 0.28; ctx.fillStyle = p.col;
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, p.size*Z, p.size*Z*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, p.size*Z, p.size*Z*COS_TA, 0, 0, TAU); ctx.fill();
     } else if(p.t === 'deb' || p.t === 'casing'){
       const q0 = glProjectDevice(p.x, p.y, 10);
       const sz = p.size * Z * 0.72;
@@ -15086,14 +15101,14 @@ function drawGLOverlay2D(){
     ctx.save();
     const lwP = Math.max(3.6, 2.35 * Z);
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = lwP + 2.8;
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.strokeStyle = ART.tok.rim || '#FFF4DC';
     ctx.lineWidth = lwP;
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_TA, 0, 0, TAU); ctx.stroke();
     // 亮芯（白热细线，同预警环的「警示色 + 热芯」结构；受击/无敌时同样常驻）
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = Math.max(2.6, lwP * 1.0);
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 15.2 * Z, 15.2 * Z * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
   }
   // 敌车底缘暗描边（§2.9：1px 暗描边，避免在亮地面上散开）
@@ -15104,7 +15119,7 @@ function drawGLOverlay2D(){
     if(e.spawn > 0 || e.type === 'boss') continue;   // v44：BOSS 外形已扩为宽肩装甲，旧小车底圆描边不再贴合，改由 3D 冷钢轮廓/深度自证
     const q0 = glProjectDevice(e.x, e.y, 0);
     const rr = 17.2 * (e.size || 1) * Z;
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr, rr * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr, rr * COS_TA, 0, 0, TAU); ctx.stroke();
   }
   ctx.restore();
 
@@ -15113,7 +15128,7 @@ function drawGLOverlay2D(){
     if(e.spawn > 0){
       const k = 1 - e.spawn / 0.85, rr = 32 * (1 - k) + 12;
       const q0 = glProjectDevice(e.x, e.y, 0);
-      const rx = rr * Z, ry = rr * Z * COS_T;
+      const rx = rr * Z, ry = rr * Z * COS_TA;
       const lwm = Math.max(4.2, 1.9 * Z);
       ctx.save();
       ctx.fillStyle = cbAlertFill(0.15);
@@ -15148,7 +15163,7 @@ function drawGLOverlay2D(){
     const q0 = glProjectDevice(P.x, P.y, 0);
     ctx.globalAlpha = 0.35 + 0.2 * Math.sin(S.t * 10);
     ctx.strokeStyle = '#8fe3ff'; ctx.lineWidth = Math.max(2, 2.4 * Z * 0.55);
-    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 27*Z, 27*Z*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(q0.x, q0.y, 27*Z, 27*Z*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
@@ -15190,7 +15205,7 @@ function drawGLOverlay2D(){
       const rr = 22 + 5 * (e.phase || 0), q0 = glProjectDevice(e.x, e.y, 2);
       const lwb = Math.max(4, 1.8 * Z);
       ctx.save();
-      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_T, 0, 0, TAU);
+      ctx.beginPath(); ctx.ellipse(q0.x, q0.y, rr*Z, rr*Z*COS_TA, 0, 0, TAU);
       ctx.strokeStyle = 'rgba(5,7,9,0.9)'; ctx.lineWidth = lwb + 3.6; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwb; ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2, lwb * 0.62); ctx.stroke();
@@ -15262,7 +15277,7 @@ function draw(){
     dl.push({ d: e.y + 13*(e.size||1), k: 2, e: e });
   }
   if(S.mode!=='over' || P.hp>0) dl.push({ d: P.y + 13, k: 3 });
-  dl.sort((a,b) => a.d - b.d);
+  dl.sort((a,b) => (COS_T >= 0 ? (a.d - b.d) : (b.d - a.d)));   // v49.1：俯仰 >90° 后纵深方向反转，近大远小的画家顺序反向
 
   for(const it of dl){
     if(it.k === 1) drawWall3(it.gx, it.gy);
@@ -15279,7 +15294,7 @@ function draw(){
       const lwm = Math.max(4.2, 1.9 * ZS) / ZS;
       ctx.save();
       ctx.fillStyle = cbAlertFill(0.15);
-      ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr*COS_TA, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = OPT.reduceFlash ? 0.93 : (0.86 + 0.14 * Math.abs(Math.sin(S.t*22)));
       ctx.strokeStyle = 'rgba(5,7,9,0.92)'; ctx.lineWidth = lwm + 3.6 / ZS; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwm; ctx.stroke();
@@ -18863,14 +18878,14 @@ window.__v49Custom = Object.assign(window.__v49Custom || {}, {
 });
 /* ============================================================
    v49.1 自由视角（62-v491-freelook.js）—— 键鼠 360° 自由相机（纯视觉选项，不碰玩法状态）
-   - 360° 环绕：applyYaw 已改为任意角归一化（[-180,180)）；倾斜 0..55°；缩放 1.0..2.0×
-   - 鼠标中键拖动（对局内）：水平 = 360° 旋转（1 UI px ≈ 0.38°，无角度上限），垂直 = 俯仰（1 px ≈ 0.22°）
+   - 双轴 360°：yaw 任意角归一 (-180,180]；俯仰 tilt 任意角归一 [0,360)（0=正俯视，90=贴地平线，>90 翻到看板底面，270=另一侧地平线）；缩放 1.0..2.0×
+   - 鼠标中键拖动（对局内）：水平 = 360° 旋转（1 UI px ≈ 0.38°），垂直 = 俯仰 360° 环绕（1 px ≈ 0.22°，不再夹在 0..55°）
        · 松开后由 updateCamDamping 指数阻尼收尾（与触屏双指手势共用 camT/camDampActive 通道）并 saveOpt
        · 双击中键（两次按下间隔 < 360ms）= 视角复位（yaw 0° / tilt 33° / zoom 1.4×，阻尼过渡）
    - 滚轮（对局 / 选卡 / 整备）：缩放 ±0.1×/格，平滑阻尼；向上滚 = 放大
-   - 键盘（对局内按住）：Q/E 旋转（110°/s）· R 更俯视（tilt −42°/s）· T 更斜（tilt +42°/s）
+   - 键盘（对局内按住）：Q/E 旋转（110°/s）· R 俯仰减小（−42°/s，更接近正俯视并越过 0 继续翻面）· T 俯仰增大（+42°/s，更斜并越过 90 进入底面）
        · 仅当该键没有被 OPT.keys 的 9 个动作占用时生效（玩家重绑定到 Q/E/R/T 时自动让位）
-   - 设置滑条（36-pause-settings）：yaw 行改为 -180..180°（360°）；拖动 yaw/tilt 条走 v491CamSetTarget → 阻尼平滑，
+   - 设置滑条（36-pause-settings）：yaw 行 -180..180°、tilt 行 0..360°（两轴都 360°）；拖动 yaw/tilt 条走 v491CamSetTarget → 阻尼平滑，
        收尾后统一 refreshView() 一次（不再每个 pointermove 整表重建）
    - HUD：拖动 / 按键 / 滚轮 / 复位后 1.2s 内底部居中显示「视角 X° · 倾斜 Y° · 缩放 Z×」+ 一行操作提示
    - 首用提示：首次进入实际对局（非 auto/demo/perf、非教程）toast 一次，写 tincan.guide.camTip=1（保留已有字段）
@@ -18914,7 +18929,8 @@ function v491YawDelta(from, to){
   return ((to - from + 540) % 360) - 180;
 }
 function v491YawNow(){ return v491NormYaw(OPT.yaw || 0); }
-function v491TiltNow(){ return (OPT.tilt === undefined) ? 33 : OPT.tilt; }
+function v491NormTilt(d){ d = (+d || 0) % 360; if(d < 0) d += 360; if(d >= 360) d = 0; return d; }
+function v491TiltNow(){ return v491NormTilt((OPT.tilt === undefined) ? 33 : OPT.tilt); }
 function v491ZoomNow(){ return (OPT.zoom === undefined) ? 1.4 : OPT.zoom; }
 function v491Fmt(key, o){
   let out = tr(V491_TXT[key]);
@@ -18939,7 +18955,7 @@ function v491CamSetTarget(axis, val){
   if(!camDampActive) v491CamSync();
   camDampActive = true;
   if(axis === 'yaw') camT.yaw = v491NormYaw(val);
-  else if(axis === 'tilt') camT.tilt = clamp(+val || 0, 0, 55);
+  else if(axis === 'tilt') camT.tilt = v491NormTilt(val);
   else if(axis === 'zoom') camT.zoom = clamp(+val || 1, 1.0, 2.0);
   v491DirtyView = true;
   v491HudT = 1.2;
@@ -18978,7 +18994,7 @@ function v491CamMove(u){
   if(!dx && !dy) return true;
   v491Drag.x = +u.x || 0; v491Drag.y = +u.y || 0;
   camT.yaw = v491NormYaw(camT.yaw + dx * 0.38);
-  camT.tilt = clamp(camT.tilt + dy * 0.22, 0, 55);
+  camT.tilt = v491NormTilt(camT.tilt + dy * 0.22);
   if(dy) v491DirtyView = true;          // 倾斜变了：阻尼收尾后统一 refreshView() 一次（墙贴图/离屏缓冲不陈旧）
   camDampActive = true;
   v491HudT = 1.2;
@@ -19052,7 +19068,7 @@ function v491CamTick(dt){
       if(!camDampActive) v491CamSync();
       camDampActive = true;
       if(spin && dt > 0) camT.yaw = v491NormYaw(camT.yaw + spin * 110 * dt);
-      if(td && dt > 0) camT.tilt = clamp(camT.tilt + td * 42 * dt, 0, 55);
+      if(td && dt > 0) camT.tilt = v491NormTilt(camT.tilt + td * 42 * dt);
       if(td) v491DirtyView = true;       // 倾斜变了：收尾后统一 refreshView() 一次
       v491HudT = Math.max(v491HudT, 0.6);
     }
@@ -19076,7 +19092,7 @@ function v491DrawCamHud(){
   ctx.save();
   ctx.globalAlpha = a;
   uiPanel(x, y, w, h, { fill: 'rgba(10,13,16,0.82)', border: T.border || '#3A4A52', accent: T.primary || '#F0A950', stripe: 0 });
-  cnFit(v491Fmt('hud', { y: Math.round(v491YawNow()), t: Math.round(v491TiltNow()), z: v491ZoomNow().toFixed(2) }), W / 2, y + 19, 13, T.primaryHi || '#FFDFA8', 'center', w - 20, 'bold');
+  cnFit(v491Fmt('hud', { y: Math.round(v491YawNow()), t: Math.round(v491TiltNow()) % 360, z: v491ZoomNow().toFixed(2) }), W / 2, y + 19, 13, T.primaryHi || '#FFDFA8', 'center', w - 20, 'bold');
   cnFit(v491Fmt('hudHint'), W / 2, y + 37, 11, 'rgba(200,196,188,0.82)', 'center', w - 18);
   ctx.restore();
 }
@@ -19085,7 +19101,7 @@ function v491DrawCamHud(){
 function v491CamState(){
   return {
     yaw: +v491YawNow().toFixed(2), tilt: +(+v491TiltNow()).toFixed(2), zoom: +(+v491ZoomNow()).toFixed(3),
-    tYaw: +v491NormYaw(camT.yaw).toFixed(2), tTilt: +(+camT.tilt).toFixed(2), tZoom: +(+camT.zoom).toFixed(3),
+    tYaw: +v491NormYaw(camT.yaw).toFixed(2), tTilt: +v491NormTilt(camT.tilt).toFixed(2), tZoom: +(+camT.zoom).toFixed(3),
     damp: !!camDampActive, dragging: !!v491Drag, hudT: +(+v491HudT).toFixed(2), dirty: !!v491DirtyView,
     yawRad: +(+YAW).toFixed(6)
   };
@@ -19172,7 +19188,7 @@ try{
   /* ?tilt=度 / ?yaw=度 覆盖视角（调试/截图用） */
   {
     const tq = parseFloat(q.get('tilt'));
-    if(!isNaN(tq)){ OPT.tilt = tq; applyTilt(tq); fit(); }
+    if(!isNaN(tq)){ OPT.tilt = camNormTilt(tq); applyTilt(OPT.tilt); fit(); }
     const yq = parseFloat(q.get('yaw'));
     if(!isNaN(yq)){ OPT.yaw = yq; applyYaw(yq); fit(); }
   }

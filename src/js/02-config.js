@@ -2,14 +2,23 @@
    正交俯视 + 倾角 TILT：世界 (x,y) 在屏幕上纵向压缩 cos，高度 z 沿屏幕纵向
    偏移 -z*sin。所有绘制仍然发生在「压扁后的 2D 空间」，高度等价于向上平移
    z*tan(TILT)。碰撞、弹道、AI 全部留在原平面，渲染层单独完成立体化。 */
-let TILT = 28 * Math.PI / 180;          // 相机偏离正俯视的角度（0=纯俯视）
-let COS_T = 1, SIN_T = 0, TAN_T = 0;
+let TILT = 28 * Math.PI / 180;          // 相机俯仰角（弧度）：0=正俯视，90=贴地平线，>90=翻到看板底面/背面
+let TILT_DEG = 33;                      // v49.1 俯仰 360°：归一化到 [0,360) 的俯仰角（OPT.tilt / HUD / 设置滑条用）
+let COS_T = 1, SIN_T = 0, TAN_T = 0, COS_TA = 1;
+/* v49.1 俯仰 360°：任意角归一到 [0,360)。cos<0 即从底面看（90°–270°）；sin<0 时高度向屏幕下方生长。
+   COS_TA = |COS_T| 专供椭圆半径 / drawImage 高度等不可为负的参数；世界矩阵仍用带符号的 COS_T。
+   贴近地平线（90°/270°）时 cos 夹到 ±0.05，避免 tan 无穷、地面压成零厚度（±2.9° 内略有近似）。 */
 function applyTilt(deg){
-  // 注意：这里不能用 clamp()，它在文件更后面才初始化（const 的 TDZ）
-  TILT = Math.max(0, Math.min(55, deg)) * Math.PI / 180;
-  COS_T = Math.cos(TILT);
+  let d = ((+deg || 0) % 360 + 360) % 360;
+  if(d >= 360) d -= 360;
+  TILT_DEG = d;
+  TILT = d * Math.PI / 180;
+  let c = Math.cos(TILT);
+  if(Math.abs(c) < 0.05) c = (c < 0 ? -0.05 : 0.05);
+  COS_T = c;
   SIN_T = Math.sin(TILT);
-  TAN_T = Math.tan(TILT);
+  TAN_T = SIN_T / c;
+  COS_TA = Math.abs(COS_T);
 }
 applyTilt(33);
 let YAW = 0, SIN_YAW = 0, COS_YAW = 1;

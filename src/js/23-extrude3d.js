@@ -57,7 +57,7 @@ function drawShadows(){
     if(!soft){
       // 低画质：仅平涂接触阴影
       ctx.fillStyle = 'rgba(2,2,6,0.38)';
-      ctx.beginPath(); ctx.ellipse(x + 1.5*s, y + 1.2*s, 13*s, 9*s*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 1.5*s, y + 1.2*s, 13*s, 9*s*COS_TA, 0, 0, TAU); ctx.fill();
       return;
     }
     // 柔和接触阴影（预烘焙径向渐变）
@@ -100,7 +100,7 @@ function drawEnemy3(e){
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = Math.max(2.2, 1.1 * ZS * 0.8) / ZS;
-    ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(e.x, e.y, rr, rr * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
   }
   // shield 词缀：可再生的蓝色护盾泡 + 分段弧
@@ -112,17 +112,17 @@ function drawEnemy3(e){
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = 'rgba(100,190,255,' + (0.035 + 0.06*k).toFixed(3) + ')';
-    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_T, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_TA, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(120,205,255,' + (0.18 + 0.50*k).toFixed(3) + ')';
     ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_TA, 0, 0, TAU); ctx.stroke();
     if(k > 0.02){
       ctx.strokeStyle = 'rgba(190,240,255,' + (0.45+0.40*k).toFixed(3) + ')';
       ctx.lineWidth = 3.2;
       const segs = Math.ceil(k*4);
       for(let j=0;j<segs;j++){
         const a0 = j*TAU/4 + S.t*0.8;
-        ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_T, 0, a0, a0+1.1); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr*0.62*COS_TA, 0, a0, a0+1.1); ctx.stroke();
       }
     }
     ctx.restore();
@@ -168,7 +168,7 @@ function drawEnemyTelegraphs(){
       ctx.save();
       // P1-9：BOSS 蓄力环三层同 GL 叠加层口径（暗描边 + enemyAlert + alertHot 亮芯）
       const lwb = (hot ? 3.0 : 2.5) / ZS;
-      ctx.beginPath(); ctx.ellipse(bx, by, rr, rr*COS_T, 0, 0, TAU);
+      ctx.beginPath(); ctx.ellipse(bx, by, rr, rr*COS_TA, 0, 0, TAU);
       ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = lwb + 3.6 / ZS; ctx.stroke();
       ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = lwb; ctx.stroke();
       ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2 / ZS, lwb * 0.62); ctx.stroke();
@@ -222,10 +222,10 @@ function drawPlayer3(){
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.22+0.26*pulse;
     ctx.strokeStyle='#8fe3ff'; ctx.lineWidth=3.4;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 0.10+0.16*pulse;
     ctx.strokeStyle='#e8fbff'; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -287,13 +287,13 @@ function drawPlayer3(){
     gsh.addColorStop(0.86, 'rgba(195,242,255,' + (shBase * (0.76 + 0.04*k1)).toFixed(3) + ')');
     gsh.addColorStop(1.00, 'rgba(160,232,255,0)');
     ctx.fillStyle = gsh;
-    ctx.beginPath(); ctx.ellipse(ox, oy, 14.0, 17.6*COS_T, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ox, oy, 14.0, 17.6*COS_TA, 0, 0, TAU); ctx.fill();
     ctx.globalAlpha = 0.10 + 0.26*k1;
     ctx.strokeStyle = '#7fe6ff'; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.ellipse(ox, oy, 20.5, 24*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(ox, oy, 20.5, 24*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 0.05 + 0.20*k1;
     ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(ox, oy, 17.8, 21.3*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(ox, oy, 17.8, 21.3*COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -302,12 +302,12 @@ function drawPlayer3(){
     const lwP = Math.max(3.6, 2.35 * ZS) / ZS;
     ctx.save();
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = lwP + 2.8 / ZS;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.strokeStyle = ART.tok.rim || '#FFF4DC'; ctx.lineWidth = lwP;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_TA, 0, 0, TAU); ctx.stroke();
     // P1b-6：白热芯与 GL 叠加层同口径（受击/无敌同样常驻）
     ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2.6, lwP * ZS) / ZS;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(P.x, P.y, 15.2, 15.2 * COS_TA, 0, 0, TAU); ctx.stroke();
     ctx.restore();
   }
 }

@@ -160,7 +160,7 @@ function buildWallFaceSprites(){
   const sc = 4;
   const mk = (steel, sideStyle) => {
     const t = steel ? STEEL : BRICK;
-    const off = lift(wallH3(t));
+    const off = Math.abs(lift(wallH3(t)));   // v49.1：俯仰 >180° 后 lift 为负（高度朝屏幕下方），贴图高度取绝对值
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(T*sc));
     c.height = Math.max(1, Math.round(off*sc));
@@ -496,11 +496,11 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       ? 'rgba(255,105,80,'+(0.48+0.35*pul).toFixed(3)+')'
       : 'rgba(255,120,170,'+(0.40+0.30*pul).toFixed(3)+')';
     ctx.lineWidth = (hot ? 3.0 : 2.2)*sc;
-    ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.36, hullWd*0.30*COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.36, hullWd*0.30*COS_TA, 0, 0, TAU); ctx.stroke();
     if(hot){
       ctx.strokeStyle = 'rgba(255,220,140,'+(0.22+0.28*pul).toFixed(3)+')';
       ctx.lineWidth = 1.6*sc;
-      ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.47, hullWd*0.39*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(gx0b, gy0b, hullL*0.47, hullWd*0.39*COS_TA, 0, 0, TAU); ctx.stroke();
     }
     ctx.restore();
   }
@@ -536,9 +536,9 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(255,170,80,'+(0.45*p)+')';
-      ctx.beginPath(); ctx.ellipse(wx, wy, 7*(0.7+0.5*p), 7*(0.7+0.5*p)*COS_T, ang, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(wx, wy, 7*(0.7+0.5*p), 7*(0.7+0.5*p)*COS_TA, ang, 0, TAU); ctx.fill();
       ctx.fillStyle = 'rgba(255,240,190,'+(0.7*p)+')';
-      ctx.beginPath(); ctx.ellipse(wx, wy, 3.5*(0.7+0.4*p), 3.5*(0.7+0.4*p)*COS_T, ang, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(wx, wy, 3.5*(0.7+0.4*p), 3.5*(0.7+0.4*p)*COS_TA, ang, 0, TAU); ctx.fill();
       ctx.restore();
     } else if(fx === 'sidegun'){
       for(const sgn of [-1,1]){
@@ -549,7 +549,7 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       for(const [sx, sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
         const [wx, wy] = l2w(sx*(hullL/2 - 3), sy*(hullWd/2 - 2), 3);
         ctx.fillStyle = flash ? '#ffffff' : shadeOf(base.track, 1.0);
-        ctx.beginPath(); ctx.ellipse(wx, wy, 3.2, 3.2*COS_T, 0, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(wx, wy, 3.2, 3.2*COS_TA, 0, 0, TAU); ctx.fill();
       }
     } else if(fx === 'wings'){
       const flp = Math.sin(S.t*6)*1.2;
@@ -574,13 +574,13 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(120,220,255,'+(0.5*p)+')';
-      ctx.beginPath(); ctx.ellipse(rcx, rcy, (6+3*p)*sc, (6+3*p)*sc*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rcx, rcy, (6+3*p)*sc, (6+3*p)*sc*COS_TA, 0, 0, TAU); ctx.fill();
       ctx.restore();
     } else if(fx === 'drone'){
       const a = S.t*1.5;
       const [dx, dy] = l2w(Math.cos(a)*11, Math.sin(a)*9, HH3 + 9);
       ctx.fillStyle = '#7fe0a8';
-      ctx.beginPath(); ctx.ellipse(dx, dy, 3.5, 3.5*COS_T, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(dx, dy, 3.5, 3.5*COS_TA, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(dx-1, dy-1, 2, 2);
     } else if(fx === 'shield'){
@@ -588,7 +588,7 @@ function drawTank3(cx, cy, ang, tang, base, opts){
       const rr = 21 + 2*p;
       ctx.strokeStyle = 'rgba(140,220,255,'+(0.35+0.3*p)+')';
       ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.ellipse(cx + hx(2), cy + hy(2), rr, rr*COS_T, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + hx(2), cy + hy(2), rr, rr*COS_TA, 0, 0, TAU); ctx.stroke();
     } else if(fx === 'radar'){
       const a = S.t*2.2;
       const [rx, ry] = l2w(Math.cos(a)*10, Math.sin(a)*10, HH3 + TH3 + 1);

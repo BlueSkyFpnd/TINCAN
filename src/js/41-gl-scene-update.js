@@ -139,9 +139,12 @@ function glUpdateCamera(){
   cam.top = cv.height / (2*ZS); cam.bottom = -cv.height / (2*ZS);
   cam.near = 1; cam.far = 4600;
   const D = 1800;
-  const tilt = Math.max(0.006, TILT); // 避免 tilt=0 时 lookAt 与 up 平行退化
+  /* v49.1 俯仰 360°：相机沿过目标点的垂直大圆绕行（0°=正上方，90°/270°=贴地平线，180°=正下方），
+     up 取轨道切向的连续延拓（不再固定 (0,1,0)），全程无 lookAt 退化、过顶不翻滚。 */
+  const tilt = TILT;
   cam.position.set(cx + Math.sin(YAW) * Math.sin(tilt) * D, Math.cos(tilt) * D, cz + Math.cos(YAW) * Math.sin(tilt) * D);
-  cam.up.set(0, 1, 0);
+  const cs = Math.cos(tilt), sn = Math.sin(tilt);
+  cam.up.set(-cs * Math.sin(YAW), sn, -cs * Math.cos(YAW));
   cam.lookAt(cx, 0, cz);
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();

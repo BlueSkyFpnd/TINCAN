@@ -666,7 +666,7 @@ function v47BDrawBossTelegraph(e, map, s, lwk, u){
     const o = map(e.x, e.y, 2);
     const rr = sz * ((hot ? 34 : 30) + 26 * k) * s;
     ctx.save();
-    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_T, 0, 0, TAU);
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_TA, 0, 0, TAU);
     ctx.strokeStyle = 'rgba(5,7,9,0.90)'; ctx.lineWidth = ((hot ? 3.0 : 2.5) + 3.6) * lwk; ctx.stroke();
     ctx.strokeStyle = ART.tok.enemyAlert; ctx.lineWidth = (hot ? 3.0 : 2.5) * lwk; ctx.stroke();
     ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = Math.max(2.2 * lwk, (hot ? 3.0 : 2.5) * lwk * 0.62); ctx.stroke();
@@ -719,7 +719,7 @@ function v47BDrawZones(map, s, lwk){
     const z = bossZones[zi];
     const k = clamp(z.t / z.dur, 0, 1);
     const o = map(z.x, z.y, 0);
-    const rx = z.r * s, ry = z.r * s * COS_T;
+    const rx = z.r * s, ry = z.r * s * COS_TA;
     ctx.save();
     ctx.fillStyle = cbAlertFill(0.15);
     ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.fill();
@@ -736,12 +736,12 @@ function v47BDrawZones(map, s, lwk){
     ctx.beginPath(); ctx.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); ctx.stroke();
     const rr = Math.max(0.5, z.r * (1 - k)) * s;
     ctx.strokeStyle = ART.tok.alertHot || '#FFFFFF'; ctx.lineWidth = 2.2 * lwk;
-    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_T, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, rr, rr * COS_TA, 0, 0, TAU); ctx.stroke();
     const cs = 9 * s;
     ctx.lineWidth = 1.8 * lwk;
     ctx.beginPath();
     ctx.moveTo(o.x - cs, o.y); ctx.lineTo(o.x + cs, o.y);
-    ctx.moveTo(o.x, o.y - cs * COS_T); ctx.lineTo(o.x, o.y + cs * COS_T);
+    ctx.moveTo(o.x, o.y - cs * COS_TA); ctx.lineTo(o.x, o.y + cs * COS_TA);
     ctx.stroke();
     ctx.restore();
   }
