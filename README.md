@@ -1,16 +1,16 @@
 # TINCAN · 铁罐
 
 > 正交俯视坦克 Roguelite：改装一辆坦克，清波、选卡、打要塞，尽量活得久。  
-> 当前版本：**v48.1.0（2027-01-01，发布候选 / 待用户确认发布）** · 单人、离线可玩、单文件 HTML 游戏 · **简体中文 / English**
+> 当前版本：**v48.1.0（2027-01-01，已发布）** · 单人、离线可玩、单文件 HTML 游戏 · **简体中文 / English**
 
 TINCAN 是一个以“装一辆自己的坦克、在随机波次里活下去”为核心的俯视坦克 Roguelite。游戏包含五种主题、五类波型、每 10 波一次的要塞 BOSS（二阶段）、三档难度、五选一升级卡、8 槽改装车间、自动存档与 2D 回退。**v48.1.0 新增（体验收口包）：手柄全菜单焦点（标题 / 模式面板 / 成就面板 / 选卡 / 整备 / 暂停与设置 / 结算 / 改装车间；D-pad 或左摇杆移动、A 确认、B 返回）；成绩分享卡（结算屏右上角「成绩卡」chip，一键保存 1200×630 PNG，六种结算态，中英双语）；模式面板底部解锁进度与玩法一句话、首次进标题的一次性引导 toast；Boss Rush / 无尽深潜 / 周常词缀平衡测量（只量未改数值）；仓库内 QA（`tools/qa/qa-daily2.mjs` 112 条、`qa-modes.mjs` 122 条）、`package.json` 与 `CONTRIBUTING.md`。不改玩法数值、不加新内容。** v48.0.0 的每日挑战 2.0（挑战码 `TINCAN-YYYYMMDD-XXXX` 可回放最近 7 天、每日词缀、连续天数 3/7/14 天徽章与本周 3 天周目标、7 日曲线、成就面板第三 tab「每日」、新分享模板）；模式公共层（11 条词缀 `V48_MODS`、标题「模式」chip 与模式面板、固定快捷键 `M`）；周常挑战（每周两词缀、固定普通难度 + Heat 0、周常首通徽章 +10）；Boss Rush（5 关连战、计时评级 S/A/B/C、`ALL CLEAR`）；无尽模式（200 波封顶、50 波后深潜、33 档本地最佳）；空降波型 `drop`（仅周常词缀 `drop_ops` 触发），以及 v47.2.0 的手柄、按键重绑定、色弱配色、减少闪屏、设置 19 行，v47.1.0 的 5/5 主题专属 BOSS、精英悬赏、军械库二期 6 件（共 11 件 / 295 徽章），v47.0.0 的波间事件、Heat 1–10、钢铁徽章与军械库、成就 11 个，v46 系列的每日挑战、中英双语界面、战绩、性能修复全部保留。
 
 ## 立即游玩
 
-- **在线试玩（GitHub Pages）**：<https://blueskyfpnd.github.io/TINCAN/>（根 `index.html`，支持中文 / English；v48.1.0 发布后随 Pages 更新）。
-- **itch.io 页面**：<https://cest.itch.io/tincan>（当前可免费下载 `TINCAN-v48.0.0.zip`，并可在页内直接试玩 HTML5 版；v48.1.0 的包与页面描述将在发布时更新）。
-- **下载正式包（v48.1.0，待发布）**：`dist/TINCAN-v48.1.0.zip` —— 字节数与 SHA-256 **待回填**（发布时构建，记录于 GitHub Release `v48.1.0` 与 `docs/project/RELEASE_RECORD_v48.1.0.md`）。解压后打开 `index.html`（或 `index.v48.1.0.html`）即可。**当前已发布的最新包仍是 `dist/TINCAN-v48.0.0.zip`**（1,167,399 字节 / `8D9C3F30A8014268CFB33D1098EA0F59C506B8A5FD13DAD51D8CCF2B5BE2E98D`，见 [docs/project/RELEASE_RECORD_v48.0.0.md](docs/project/RELEASE_RECORD_v48.0.0.md) 与 GitHub Release `v48.0.0`）。
-- **仓库内直接打开**：`index.html`（当前 v48.1.0 **发布候选**；**1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`；发布时另存 `index.v48.1.0.html` 入口副本）。
+- **在线试玩（GitHub Pages）**：<https://blueskyfpnd.github.io/TINCAN/>（根 `index.html`，支持中文 / English；已更新为 v48.1.0）。
+- **itch.io 页面**：<https://cest.itch.io/tincan>（可免费下载 `TINCAN-v48.1.0.zip`，并可在页内直接试玩 v48.1.0 HTML5 版；Devlog：<https://cest.itch.io/tincan/devlog/1950436/tincan-v4810-is-out-full-gamepad-menus-shareable-score-cards-and-unlock-progress>）。
+- **下载正式包（v48.1.0）**：`dist/TINCAN-v48.1.0.zip` —— **1,215,716 字节**，SHA-256 `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`（GitHub Release `v48.1.0` 资产同字节；记录见 [docs/project/RELEASE_RECORD_v48.1.0.md](docs/project/RELEASE_RECORD_v48.1.0.md)）。解压后打开 `index.html`（或 `index.v48.1.0.html`）即可。上一版 `dist/TINCAN-v48.0.0.zip`（1,167,399 字节 / `8D9C3F30A8014268CFB33D1098EA0F59C506B8A5FD13DAD51D8CCF2B5BE2E98D`）保留供回退。
+- **仓库内直接打开**：`index.html`（当前 v48.1.0；**1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`；同内容另存 `index.v48.1.0.html` 入口副本）。
 - **本地 HTTP 服务（推荐，支持 PWA/离线缓存）**：
 
 ```powershell
@@ -50,7 +50,7 @@ python -m http.server 8080
 
 触屏横屏：左半屏拖动移动、左半屏双击冲刺；右半屏拖动瞄准开火；双指旋转/倾斜/缩放视角。详见 [docs/GAMEPLAY_zh.md](docs/GAMEPLAY_zh.md)（末尾「v48.1.0 新增」小节含手柄全菜单操作、成绩分享卡、解锁进度与首用引导、平衡说明与 FAQ；其前为 v48.0.0 模式入口 / 挑战码 / 周常 / Boss Rush / 无尽 / 11 条词缀表，以及 v47.2.0 手柄 / 改键 / 色弱 / 减闪）。
 
-## v48.1.0 更新内容（在 v48.0.0 基础上；发布候选）
+## v48.1.0 更新内容（在 v48.0.0 基础上；2027-01-01 已发布）
 
 | 类别 | 内容 |
 |---|---|
@@ -59,9 +59,9 @@ python -m http.server 8080
 | **解锁进度 / 玩法一句话 / 首用引导** | 模式面板底部两块文字（`v481DrawModesFooter`，`56-v48-modes.js` 1 行调用）：解锁进度只列未解锁项——`解锁进度 · 周常 0/1（完成一次每日） · Boss Rush 0/1（击败任意 BOSS） · 无尽 最佳 第 N/20 波`（全解锁 `全部模式已解锁`）+ 玩法一句话 `每日=今日词缀+挑战码 · 周常=每周两词缀 · Boss Rush=5 连战评级 · 无尽=50 波后深潜`；三视口 640×360 / 844×390 / 2560×1600 不溢出。首用引导：首次进标题 ≥0.6 s 弹一次 toast「新内容：左下「模式」或按 M → 每日挑战 · 周常 · Boss Rush · 无尽」，写新键 `tincan.guide={v:1,modesTip:1}`（只一次）。`window.__v481 = {summary, cardDataURL, cardRect, saveCard, modeProgress, guide}`。 |
 | **平衡测量（只量未改数值）** | `v481/balance/REPORT.md`：内置 `?demo=1` bot Boss Rush 32 局 **0 通关**（最多 3/5 关）；AIM 对照 bot（注入输入、非内置）32 局 **4 通关，全部简单难度（4/8）**，用时 144.48 / 178.48 / 189.02 / 209.12 s（中位 183.75、均值 180.28）→ S×2 / A×2；普通 0/16、困难 0/8。结论：**维持** S≤180 s / A≤300 s / B≤450 s 与时间奖励 `max(0, 1200−4×round(T))`；无尽深潜倍率 21/21 一致、w=120 快进无异常；周常 105 周无禁配、48 种组合。**v48.1 未改任何平衡数值**，真人校准仍待玩家试玩反馈。 |
 | **工程 / 开源收口** | 仓库新增 `tools/qa/qa-daily2.mjs`（12 组 112 条）、`tools/qa/qa-modes.mjs`（12 组 122 条）、`tools/qa/README.md`；`package.json`（`private`、MIT、`build`/`check`/`test`/`qa` 四个零依赖脚本）；`CONTRIBUTING.md`（142 行）；文档「104 周」→ **105 个 ISO 周**修正（6 文件 7 行，词缀最少 16→17 次）；`docs/ENGINEERING_zh.md` 增 §6.4「仓库内 QA（tools/qa）」。`npm run qa` → `pass=112` + `pass=122`。 |
-| **兼容性** | **零玩法改动**：`src/js/00–56` 仅 3 个 host 文件 7 行接线（08 / 52 / 56）；成就 11、设置 19 行、`OPT.keys` 9 动作、军械库 11 件 295 不变；`V48_MODS` / 深潜 / 阈值 / 公式不变；普通 Heat 0 对 v46.0.0 基线逐字节 ===。新增 localStorage 键仅 `tincan.guide`（旧版忽略、无副作用）。模块 59 → **61**（新增 `57-v481-gamepad.js`、`58-v481-share.js`；`57-v48-themes.js` → `59-v48-themes.js` 占位；`58-main-loop.js` → `60-main-loop.js`）。PWA 缓存名将在发布时改为 `tincan-v48.1.0`（当前仓库根 `manifest.json` / `sw.js` 仍为 v48.0.0）。回退见 [docs/ROLLBACK_v48.1.0.md](docs/ROLLBACK_v48.1.0.md)。 |
+| **兼容性** | **零玩法改动**：`src/js/00–56` 仅 3 个 host 文件 7 行接线（08 / 52 / 56）；成就 11、设置 19 行、`OPT.keys` 9 动作、军械库 11 件 295 不变；`V48_MODS` / 深潜 / 阈值 / 公式不变；普通 Heat 0 对 v46.0.0 基线逐字节 ===。新增 localStorage 键仅 `tincan.guide`（旧版忽略、无副作用）。模块 59 → **61**（新增 `57-v481-gamepad.js`、`58-v481-share.js`；`57-v48-themes.js` → `59-v48-themes.js` 占位；`58-main-loop.js` → `60-main-loop.js`）。PWA 缓存名 `tincan-v48.1.0`（根 `manifest.json` / `sw.js` 已在发布提交更新；`package.json.version` 48.1.0）。回退见 [docs/ROLLBACK_v48.1.0.md](docs/ROLLBACK_v48.1.0.md)。 |
 
-完整说明见 [docs/RELEASE_NOTES_v48.1.0.md](docs/RELEASE_NOTES_v48.1.0.md) 与 [docs/CHANGELOG_v48.1.0.md](docs/CHANGELOG_v48.1.0.md)；已知限制见 [docs/KNOWN_LIMITATIONS_v48.1.0.md](docs/KNOWN_LIMITATIONS_v48.1.0.md)；性能见 [docs/perf/PERF_SUMMARY_v48.1.0.md](docs/perf/PERF_SUMMARY_v48.1.0.md)（v48.1.0 采样待回填，基线为 v48.0.0）。
+完整说明见 [docs/RELEASE_NOTES_v48.1.0.md](docs/RELEASE_NOTES_v48.1.0.md) 与 [docs/CHANGELOG_v48.1.0.md](docs/CHANGELOG_v48.1.0.md)；已知限制见 [docs/KNOWN_LIMITATIONS_v48.1.0.md](docs/KNOWN_LIMITATIONS_v48.1.0.md)；性能见 [docs/perf/PERF_SUMMARY_v48.1.0.md](docs/perf/PERF_SUMMARY_v48.1.0.md)（v48.1.0 两轮：234.37 / 235.53 fps，与 v48.0.0 持平）。
 
 ## v48.0.0 更新内容（历史；在 v47.2.0 基础上）
 
@@ -160,8 +160,8 @@ v47.0.0 完整说明见 [docs/RELEASE_NOTES_v47.0.0.md](docs/RELEASE_NOTES_v47.0
 ## 仓库结构
 
 ```text
-index.html                        当前 v48.1.0 发布候选入口（中/英；发布时另存 index.v48.1.0.html）
-index.v48.1.0.html                v48.1.0 正式入口副本（发布时生成）
+index.html                        当前 v48.1.0 入口（中/英；同内容副本 index.v48.1.0.html）
+index.v48.1.0.html                v48.1.0 正式入口副本（1,128,095 字节 / 4D47D53E…44EE）
 index.v48.0.0.html                上一版入口（保留回退）
 index.v47.2.0.html                更早版本入口（保留回退）
 index.v47.1.0.html                更早版本入口（保留回退）
@@ -174,9 +174,9 @@ tools/build.test.mjs              构建快照/一致性自检（node --test，T
 tools/qa/                         仓库内 QA：qa-daily2.mjs（112 条）、qa-modes.mjs（122 条）、README.md
 package.json                      npm 元数据与脚本（private、MIT、零依赖：build / check / test / qa）
 CONTRIBUTING.md                   贡献指南（结构 / 构建 / 测试 / QA / bump 清单 / 许可 / AI 披露）
-manifest.json / sw.js / icons/    PWA 清单、Service Worker（候选仓库仍为 v48.0.0；发布时更新为 v48.1.0 / 缓存 tincan-v48.1.0）、图标
+manifest.json / sw.js / icons/    PWA 清单、Service Worker（v48.1.0：name「TINCAN 铁罐 v48.1.0」、缓存 tincan-v48.1.0、CORE 含 ./index.v48.1.0.html）、图标
 vendor/                           本地 Three.js 与许可证
-dist/TINCAN-v48.1.0.zip           v48.1.0 发布包（发布时构建；字节数与 SHA-256 待回填）
+dist/TINCAN-v48.1.0.zip           v48.1.0 发布包（1,215,716 字节 / 5D177FB5…508C；17 条目）
 dist/TINCAN-v48.0.0.zip           上一版发布包（1,167,399 字节 / 8D9C3F30…5BE2E98D；回退用）
 dist/TINCAN-v47.2.0.zip           更早版本发布包（回退用）
 dist/TINCAN-v47.1.0.zip           更早版本发布包（回退用）
@@ -192,7 +192,7 @@ docs/                             发布文档、玩法说明、限制与回退�
   perf/PERF_SUMMARY_v47.1.0.md    v47.1.0 60s live 性能复测摘要
   perf/PERF_REPORT_v46.md         60s live 性能尖峰剖析与修复验证
   screenshots/                    中英界面截图
-  ITCH_PAGE.md                    itch.io 页面文案与发布记录（https://cest.itch.io/tincan；§21 为 v48.1.0 上线记录（发布进行中），§20 为 v48.0.0 上线记录）
+  ITCH_PAGE.md                    itch.io 页面文案与发布记录（https://cest.itch.io/tincan；§21 为 v48.1.0 上线记录（已上线），§20 为 v48.0.0 上线记录）
   ENGINEERING_zh.md               工程结构、构建校验、模块地图与开发约定（E 路线）
   project/                        发布记录、路线图、历史 QA/审阅
   qa/                             历史 QA 摘要（v44.1.0）
@@ -225,18 +225,18 @@ npm run qa                              # 仓库内 QA：qa-daily2（112 条）+
 
 ## 验证与哈希
 
-- **正式入口（v48.1.0，候选）** `index.html`（发布时另存 `index.v48.1.0.html`）：**1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`（**61 个 src 模块**，scriptBytes 1,126,533，18,238 行；`VER='v48.1.0'`、`<title>TINCAN · 铁罐 v48.1.0</title>`）。
-- **正式包**：`dist/TINCAN-v48.1.0.zip` **尚未构建**（发布时生成，字节数 / SHA-256 待回填，记录于 GitHub Release `v48.1.0` 与 `docs/project/RELEASE_RECORD_v48.1.0.md`）；当前已发布的 `dist/TINCAN-v48.0.0.zip`（1,167,399 字节 / `8D9C3F30…5BE2E98D`）与 `index.v48.0.0.html`（1,076,294 字节 / `5B3E3754…C9486`）保留可回退。
+- **正式入口（v48.1.0，已发布）** `index.html` = `index.v48.1.0.html`：**1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`（**61 个 src 模块**，scriptBytes 1,126,533，18,238 行；`VER='v48.1.0'`、`<title>TINCAN · 铁罐 v48.1.0</title>`）。
+- **正式包**：`dist/TINCAN-v48.1.0.zip`（1,215,716 字节 / `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`，17 条目 / 未压缩 3,220,266 B；GitHub Release `v48.1.0` 资产 digest 与本地一致）；itch HTML5 包 `tincan-html5-v48.1.0.zip`（1,143,697 字节 / `FB0F44796E8F1E1C2031927BFE178438597E4A4052415F639EC6C2448DEEDAD0`）；回退保留 `dist/TINCAN-v48.0.0.zip`（1,167,399 字节 / `8D9C3F30…5BE2E98D`）与 `index.v48.0.0.html`（1,076,294 字节 / `5B3E3754…C9486`），Pages `index.v48.0.0.html` 仍 200。发布后核验（Actions `53134158660` success、Pages `built@27e17d1`、线上 `index.html` 200 / 1,128,095 B / `4D47D53E…44EE`、线上冒烟 `ver=v48.1.0` 0 异常）见 [docs/project/RELEASE_RECORD_v48.1.0.md](docs/project/RELEASE_RECORD_v48.1.0.md)。
 - 自动化测试（v48.1.0，对最终候选 `1,128,095 B / 4D47D53E…44EE`，Lead r4 / r5 日志 `v481/logs-r4/`、`v481/logs-r5/`）：`node tools/build.mjs --check` **PASS**、`node --test tools/build.test.mjs` **5/5**；`v481/eng/verify-v481.mjs` **ALL PASS** —— qa_daily **89/89**、qa_i18n **132/132**、ci-smoke **13/13**；`qa_v48_daily2` **112/112**、`qa_v48_modes` **122/122**；既有回归 **486/486**（integration 64/64（含 1.3–1.5 普通 Heat 0 对 v46.0.0 基线逐字节 ===）、extra 26/26、pad 98/98、access 47/47、boss3 94/94、elite 58/58、armory2 99/99）；**新** `test-pad481` **112/112**、`test-ux481` **58/58**；`npm run qa` = `pass=112` + `pass=122`；**真实产品缺陷 0**（r4 的 2 项失败为测试副本对 `release/src/snapshot.json` 的过期身份断言，r5 重跑转绿）。测试适配仅改 harness 副本：qa_daily T7 允许新增绘制文本「成绩卡」、access S5 模块数 59→61、qa481ux G1 版本断言 → v48.1.0、qa481pad over 焦点 ids 追加 `card` 并新增 F3b（A 触发保存且不离开结算）、qa-merged / qa-run / qa-new 路径与版本锚点（记录见 [docs/CHANGELOG_v48.1.0.md](docs/CHANGELOG_v48.1.0.md)「测试适配」）。
 - 兼容性硬线：**v48.1.0 零玩法改动**（`src/js/00–56` 仅 3 个 host 文件 7 行接线：`08-input.js` 的 `v481PadTick` 钩子 / `clickOver` 抽取 / `v481CardClick`、`52-main-draw.js` 的 5 处绘制调用、`56-v48-modes.js` 的 1 行 footer）；普通 Heat 0 局（`S.kind==='normal'`、`S.mods=[]`）状态签名 === v46.0.0 基线；成就 11 条、设置 19 行、军械库 11 件 295、`OPT.keys` 9 动作不变；新增存档键仅 `tincan.guide`（旧版忽略不崩）；v48 的 `tincan.daily2 / tincan.weekly / tincan.rush / tincan.endless` 照旧。
-- 性能：**v48.1.0 已完成两轮 60 s live 采样（`v481/perf/raw/v48.1-release-r1.summary.json` 与 `v48.1-release-b-r1.summary.json`）：avgFps 234.37 / 235.53、p99.9 50.0 / 41.7 ms、max 166.7 / 170.7 ms、work mean 1.83 / 1.53 ms、heap max 29.39 / 28.77 MB、pageErrors 0 / 0 → 与基线持平、无可见回归**。对比基线 v48.0.0（60s live，2560×1600，Chrome 159.0.8154.113 headless，RTX 4060 Laptop D3D11，`demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43，round 1，profile 开）：avgFps **236.22**、p99.9 **37.4ms**、max **187.5ms**、frames **14,203**、wave 6、kills 35、长帧 3、longtasks 4、work mean 1.82ms、heap max 29.29MB、**pageErrors 0**（与 v47.2.0 基线持平）。v48.1 新增内容均位于菜单 / 结算 / 点击路径或对局外，静态审阅未见对局内新增每帧开销（待采样确认）；详见 [docs/perf/PERF_SUMMARY_v48.1.0.md](docs/perf/PERF_SUMMARY_v48.1.0.md) 与 [docs/perf/PERF_SUMMARY_v48.0.0.md](docs/perf/PERF_SUMMARY_v48.0.0.md)。
+- 性能：**v48.1.0 已完成两轮 60 s live 采样（`v481/perf/raw/v48.1-release-r1.summary.json` 与 `v48.1-release-b-r1.summary.json`）：avgFps 234.37 / 235.53、p99.9 50.0 / 41.7 ms、max 166.7 / 170.7 ms、work mean 1.83 / 1.53 ms、heap max 29.39 / 28.77 MB、pageErrors 0 / 0 → 与基线持平、无可见回归**。对比基线 v48.0.0（60s live，2560×1600，Chrome 159.0.8154.113 headless，RTX 4060 Laptop D3D11，`demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43，round 1，profile 开）：avgFps **236.22**、p99.9 **37.4ms**、max **187.5ms**、frames **14,203**、wave 6、kills 35、长帧 3、longtasks 4、work mean 1.82ms、heap max 29.29MB、**pageErrors 0**（与 v47.2.0 基线持平）。v48.1 新增内容均位于菜单 / 结算 / 点击路径或对局外，两轮 live 采样未见对局内回归（采样期均停在 play）；详见 [docs/perf/PERF_SUMMARY_v48.1.0.md](docs/perf/PERF_SUMMARY_v48.1.0.md) 与 [docs/perf/PERF_SUMMARY_v48.0.0.md](docs/perf/PERF_SUMMARY_v48.0.0.md)。
 - GitHub Actions 无头冒烟：`tools/ci-smoke.mjs`（校验 index.html 哈希/大小、标题含版本、无异常、进入 play、wave=1、GL 与 rAF）；`.github/workflows/smoke.yml` 在 push main 时运行。
 - **源码/构建一致性（E 路线）**：CI 在无头冒烟之前先跑 `node tools/build.mjs --check` 与 `node --test tools/build.test.mjs`（T1–T5：index.html 与 src 构建逐字节一致、构建确定性、manifest↔src/js 对应、snapshot 无漂移、拼装脚本语法），即 CI 现在同时校验 `src/` ↔ `index.html` 一致性；v48.1.0 重建产物 1,128,095 B / `4D47D53E…44EE`（**61 模块**，scriptBytes 1,126,533）。
 - CI 锚点常量随本版更新为 `EXPECTED_VERSION='v48.1.0'`、`EXPECTED_INDEX_SHA256=4D47D53E…44EE`、`EXPECTED_INDEX_BYTES=1128095`（`tools/ci-smoke.mjs` 在 `947ea3b` / `3b0dd52` 已更新）。
 
 ### 已知残余（如实披露）
 
-- **v48.1 范围边界**：**零玩法数值改动**；手柄不覆盖教程 / 引导遮罩、`keysPanel` 改键、挑战码 HTML 输入（仍需键盘 / 触屏）；左摇杆连发按 60 fps 帧步进计时（高刷 / 低帧率下首延迟略有偏差，D-pad 不受影响）；640×360 下底部焦点提示 pill 与结算 / 暂停底部文字可能轻微重叠（不挡操作）；焦点不随鼠标点击清除，`B` 在选卡 / 整备 / 结算无动作、`Back` 在这些屏仍是切视角；无实体手柄实测。成绩卡用系统字体（其它 OS 字形略有差异）、`<a download>` 被宿主拦截时降级为失败 toast「成绩卡生成失败，请截屏保存」、仅本机生成无网络、不做 Web Share / 剪贴板贴图、不改 `S.mode` / 分数 / 存档；摘要里的「今日最佳 / 本周最佳 / 本档最佳」取当前存档口径。`tincan.guide` 仅是一次性引导标记（清站点数据 / 换浏览器会再提示一次）；解锁进度的 `bestWave` 是稳健口径（history 最多 10 条 + 局内 + endless 各档取最大），不是独立的全历史最高波次统计。平衡未做人类校准（bot 数据见上、未改数值；AIM bot 非内置、对 seed 敏感，B/C 档无样本）。`tools/qa` 仍为本地验收（需 Windows + Chrome/Edge + Node ≥ 22，不进 CI；`qa-modes` 的 12.4–12.7 依赖仓库内 `index.v47.2.0.html`）；`package.json.version` 为元数据（仍 `48.0.0`）；**PWA 缓存名待发布时改为 `tincan-v48.1.0`**（候选仓库根 `manifest.json` / `sw.js` 仍为 v48.0.0）；性能采样**待回填**。完整清单见 [docs/KNOWN_LIMITATIONS_v48.1.0.md](docs/KNOWN_LIMITATIONS_v48.1.0.md)。
+- **v48.1 范围边界**：**零玩法数值改动**；手柄不覆盖教程 / 引导遮罩、`keysPanel` 改键、挑战码 HTML 输入（仍需键盘 / 触屏）；左摇杆连发按 60 fps 帧步进计时（高刷 / 低帧率下首延迟略有偏差，D-pad 不受影响）；640×360 下底部焦点提示 pill 与结算 / 暂停底部文字可能轻微重叠（不挡操作）；焦点不随鼠标点击清除，`B` 在选卡 / 整备 / 结算无动作、`Back` 在这些屏仍是切视角；无实体手柄实测。成绩卡用系统字体（其它 OS 字形略有差异）、`<a download>` 被宿主拦截时降级为失败 toast「成绩卡生成失败，请截屏保存」、仅本机生成无网络、不做 Web Share / 剪贴板贴图、不改 `S.mode` / 分数 / 存档；摘要里的「今日最佳 / 本周最佳 / 本档最佳」取当前存档口径。`tincan.guide` 仅是一次性引导标记（清站点数据 / 换浏览器会再提示一次）；解锁进度的 `bestWave` 是稳健口径（history 最多 10 条 + 局内 + endless 各档取最大），不是独立的全历史最高波次统计。平衡未做人类校准（bot 数据见上、未改数值；AIM bot 非内置、对 seed 敏感，B/C 档无样本）。`tools/qa` 仍为本地验收（需 Windows + Chrome/Edge + Node ≥ 22，不进 CI；`qa-modes` 的 12.4–12.7 依赖仓库内 `index.v47.2.0.html`）；`package.json.version` 已在发布提交同步为 `48.1.0`；PWA 已切到 `tincan-v48.1.0`（根 `manifest.json` / `sw.js` 随发布提交更新）；性能两轮采样已完成（与 v48.0.0 持平）。完整清单见 [docs/KNOWN_LIMITATIONS_v48.1.0.md](docs/KNOWN_LIMITATIONS_v48.1.0.md)。
 - **v48 范围边界**：挑战码只编码日期（20-bit 校验随手可误，**不是防作弊**），无周榜 / 无联网 / 纯本地；**v48 起每日带词缀**，同一日期的每日成绩 / 体验与 v47.x 不再逐位相同；回放局不写每日记录 / 连续 / 徽章 / 成就（`daily_done` 等）；周常与 Boss Rush 不发 `boss:20/30`、`wave:30/50`、`heat5:*` 徽章、不解锁 Heat（`no_boss_tide` 周无 BOSS，自然拿不到周常首通徽章与 BOSS 成就）；无尽不发 Heat 解锁与 `asc_*`，但 `boss:20/30`、`wave:30/50` 照发；无尽续玩沿用标准模式口径（`tincan.run` 不存 grid）与既有读档行为；周常词缀 `tight_draft` 的「换一批」限次只约束常规清波抽卡，不约束事件额外抽卡；手柄对模式面板 / 每日 tab 的不可达已在 **v48.1.0 解决**（输入挑战码浮层仍需键盘 / 触屏），`M` 固定快捷键不进按键重绑定；主题 6 霜港未做（`59-v48-themes.js` 占位，v49 计划）；多标签页读改写后写覆盖（同 v46 既有）；旧版 v47.2.0 读 v48 存档：未知键忽略不崩，`tincan.daily/.hist` 结构未变，新徽章 key 留在 `granted` 中被旧版忽略不重复发（回退见 [docs/ROLLBACK_v48.0.0.md](docs/ROLLBACK_v48.0.0.md)）。
 - **v48 验证说明**：既有 harness 的失败项全部为测试脚本过期假设 / 夹具（见上「自动化测试」括号内适配点），未为过测改动游戏行为；新 QA（`v48/v480/qa-new/daily2`、`qa-new/modes`）与既有回归均在最终候选上运行。性能仅单轮 60s 采样（wave 1–6，未覆盖第 10 波起 BOSS 战逐帧）；周常 / Boss Rush / 无尽 / 词缀专项性能与长局、移动端 / 低端机、2D 回退未复测；平衡（词缀组合、深潜曲线、Boss Rush 评级 / 时间奖励）为设计取值 + 自动机 / 形态验证，未经人类实战校准。英文 UI 经自动化 QA，整体仍未经英语母语审校。
 - 公开仓库内回归测试：`tools/build.test.mjs` + CI `ci-smoke`，v48.1.0 起另有两套仓库内 QA（`tools/qa/qa-daily2.mjs` 112 条、`tools/qa/qa-modes.mjs` 122 条，`npm run qa`，**本地验收、不进 CI**）；其余特性 / 双语 / 性能 harness 仍在本机工作区。
@@ -251,4 +251,4 @@ npm run qa                              # 仓库内 QA：qa-daily2（112 条）+
 
 ## English quick start
 
-See [README.en.md](README.en.md) for the full English README. **Play online**: <https://blueskyfpnd.github.io/TINCAN/> — switch language via **Settings → Language** (中文 / English). Download `dist/TINCAN-v48.0.0.zip` (the current published build) or, once v48.1.0 is released, `dist/TINCAN-v48.1.0.zip` (size / SHA-256 TBD at release), extract it and open `index.html`, or serve the repository over HTTP and open `index.html`. Controls: `WASD` move, hold left mouse to fire, `Shift`/right-click dash, `V` toggle view, `P`/`Esc` pause, `F` fullscreen, `C` scanlines — or rebind 9 actions in **Settings → Controls**; gamepad: left stick / D-pad move, right stick aim, RT / RB fire, A dash, Start pause, Back view. **New in v48.1.0 (experience polish, release candidate)**: full gamepad menu focus (title / mode panel / Achievements panel / card draft / refit / pause & settings / result screen / Workshop — D-pad or left stick moves, A confirms, B goes back), the **Score Card** chip on every result screen (saves a 1200×630 PNG locally, six result types, zh/en), unlock progress + a one-line mode summary at the bottom of the mode panel, a one-time first-run hint toast, and a balance measurement study (nothing rebalanced). **Modes (v48.0.0)**: click the **Mode** chip at the bottom-left of the title screen or press `M` — Daily Challenge (challenge code `TINCAN-YYYYMMDD-XXXX`, replays of the last 7 days), Weekly Challenge, Boss Rush, Endless; 11 modifiers in total. Current version: **v48.1.0** (2027-01-01, release candidate; the latest published release is v48.0.0). License: MIT.
+See [README.en.md](README.en.md) for the full English README. **Play online**: <https://blueskyfpnd.github.io/TINCAN/> — switch language via **Settings → Language** (中文 / English). Download `dist/TINCAN-v48.1.0.zip` (1,215,716 bytes, SHA-256 `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`; `dist/TINCAN-v48.0.0.zip` is kept for rollback), extract it and open `index.html`, or serve the repository over HTTP and open `index.html`. Controls: `WASD` move, hold left mouse to fire, `Shift`/right-click dash, `V` toggle view, `P`/`Esc` pause, `F` fullscreen, `C` scanlines — or rebind 9 actions in **Settings → Controls**; gamepad: left stick / D-pad move, right stick aim, RT / RB fire, A dash, Start pause, Back view. **New in v48.1.0 (experience polish, released 2027-01-01)**: full gamepad menu focus (title / mode panel / Achievements panel / card draft / refit / pause & settings / result screen / Workshop — D-pad or left stick moves, A confirms, B goes back), the **Score Card** chip on every result screen (saves a 1200×630 PNG locally, six result types, zh/en), unlock progress + a one-line mode summary at the bottom of the mode panel, a one-time first-run hint toast, and a balance measurement study (nothing rebalanced). **Modes (v48.0.0)**: click the **Mode** chip at the bottom-left of the title screen or press `M` — Daily Challenge (challenge code `TINCAN-YYYYMMDD-XXXX`, replays of the last 7 days), Weekly Challenge, Boss Rush, Endless; 11 modifiers in total. Current version: **v48.1.0** (2027-01-01, released). License: MIT.

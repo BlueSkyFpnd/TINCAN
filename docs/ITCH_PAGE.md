@@ -514,11 +514,11 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ---
 
-## 21. v48.1.0 上线记录（发布进行中）
+## 21. v48.1.0 上线记录（已上线 2027-01-01）
 
-> 状态：**发布候选（local-ready）——尚未上线**。本地 `main` 已含 v48.1.0 全部内容（最新提交 `3b0dd52`，未 push）；**用户确认「发布」后**由发布负责人执行 21.3 的步骤，并把本节所有「待回填」逐项写入（同时写 `docs/project/RELEASE_RECORD_v48.1.0.md`，发布后由发布负责人写）。
+> 状态：**已上线（2027-01-01 19:47–20:05 Asia/Shanghai）**。发布提交 `27e17d1`（`27e17d18798b34025449b295c8a84bae8c2e3a3b`）已 push；Actions 成功、Pages 已部署；Release `v48.1.0` 已创建（Latest）；itch 两包 / 描述 v7 / 安装说明 / 5 张新截图 / Devlog 1950436 已就位。本节的线上数据已回填，完整记录见 `docs/project/RELEASE_RECORD_v48.1.0.md`。
 > 版本 **v48.1.0** · 发布日 2027-01-01 · 候选入口 `index.html`（发布时另存 `index.v48.1.0.html`），**1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`（61 个 src 模块，scriptBytes 1,126,533，18,238 行；`<title>TINCAN · 铁罐 v48.1.0</title>`、`VER='v48.1.0'`）。
-> 提交链：`4932e83`（D0 编号让位）→ `b7f8efb`（pad 线）→ `69fba5b`（ux 线）→ `3b4cfcc` / `961c2a1` / `b7edfcb`（tools 线）→ `8af0f18`（merge pad）→ `9b61d4c`（merge ux）→ `a16dc62`（merge tools）→ `947ea3b`（bump v48.1.0 + ci-smoke 锚点）→ `3b0dd52`（结算「成绩卡」chip 纳入手柄焦点 + manifest / ci-smoke 刷新）→ **发布提交：待回填**。基线 v48.0.0（发布提交 `6a5d02e`，入口 `index.v48.0.0.html` 1,076,294 字节 / `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`）。
+> 提交链：`4932e83`（D0 编号让位）→ `b7f8efb`（pad 线）→ `69fba5b`（ux 线）→ `3b4cfcc` / `961c2a1` / `b7edfcb`（tools 线）→ `8af0f18`（merge pad）→ `9b61d4c`（merge ux）→ `a16dc62`（merge tools）→ `947ea3b`（bump v48.1.0 + ci-smoke 锚点）→ `3b0dd52`（结算「成绩卡」chip 纳入手柄焦点 + manifest / ci-smoke 刷新）→ **发布提交：`27e17d1`**（`27e17d18798b34025449b295c8a84bae8c2e3a3b`）。基线 v48.0.0（发布提交 `6a5d02e`，入口 `index.v48.0.0.html` 1,076,294 字节 / `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`）。
 
 ### 21.1 这一版写进页面描述的要点
 
@@ -527,25 +527,25 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 - **解锁进度、玩法一句话与首用引导**：模式面板底部新增两块文字（`v481DrawModesFooter`，`56-v48-modes.js` 1 行调用）——解锁进度只列未解锁项：`解锁进度 · 周常 0/1（完成一次每日） · Boss Rush 0/1（击败任意 BOSS） · 无尽 最佳 第 N/20 波`（全解锁显示「全部模式已解锁」）+ 玩法一句话 `每日=今日词缀+挑战码 · 周常=每周两词缀 · Boss Rush=5 连战评级 · 无尽=50 波后深潜`；640×360 / 844×390 / 2560×1600 不溢出。首用引导：首次进标题 ≥0.6 s 弹一次 toast「新内容：左下「模式」或按 M → 每日挑战 · 周常 · Boss Rush · 无尽」，写新存档键 `tincan.guide={v:1,modesTip:1}`（只一次）。测试钩子 `__v481.{summary, cardDataURL, cardRect, saveCard, modeProgress, guide}`、`__v46.{padNav, padFocusSet, padReset, padFocusState, clickOver}`。
 - **平衡测量（只量未改数值）**：内置 `?demo=1` bot Boss Rush 32 局 **0 通关**（最多 3/5 关）；AIM 对照 bot（注入输入、非内置）32 局 **4 通关，全部简单难度（4/8）**，用时 144.48 / 178.48 / 189.02 / 209.12 s（中位 183.75、均值 180.28）→ S×2 / A×2；普通 0/16、困难 0/8。结论：**维持** S≤180 s / A≤300 s / B≤450 s 与时间奖励 `max(0, 1200−4×round(T))` 现阈值；无尽深潜倍率 21/21 一致、w=120 无异常；周常 105 周无禁配、48 组合。**v48.1 未改任何平衡数值**，真人校准仍待玩家试玩反馈。
 - **工程 / 开源收口**：仓库新增 `tools/qa/qa-daily2.mjs`（12 组 112 条）、`tools/qa/qa-modes.mjs`（12 组 122 条）、`tools/qa/README.md`；`package.json`（`private`、MIT、`build`/`check`/`test`/`qa` 零依赖脚本）；`CONTRIBUTING.md`（142 行）；文档「104 周」→ **105 个 ISO 周**修正（6 文件 7 行，词缀最少 16→17 次）；`docs/ENGINEERING_zh.md` 增 §6.4「仓库内 QA（tools/qa）」。`npm run qa` = `pass=112` + `pass=122`。
-- **兼容性**：**零玩法改动**（`src/js/00–56` 仅 08 / 52 / 56 三个 host 文件 7 行接线）；成就 11、设置 19 行、`OPT.keys` 9 动作、军械库 11 件 295 不变；普通 Heat 0 对 v46.0.0 基线逐字节 ===；新增 localStorage 键仅 `tincan.guide`（v48.0.0 忽略、无副作用）；模块 59 → **61**（`57-v481-gamepad.js`、`58-v481-share.js`；`57-v48-themes.js` → `59-v48-themes.js` 占位；`58-main-loop.js` → `60-main-loop.js`）；PWA 缓存名发布时改为 `tincan-v48.1.0`（候选仓库根 `manifest.json` / `sw.js` 仍为 v48.0.0）。
+- **兼容性**：**零玩法改动**（`src/js/00–56` 仅 08 / 52 / 56 三个 host 文件 7 行接线）；成就 11、设置 19 行、`OPT.keys` 9 动作、军械库 11 件 295 不变；普通 Heat 0 对 v46.0.0 基线逐字节 ===；新增 localStorage 键仅 `tincan.guide`（v48.0.0 忽略、无副作用）；模块 59 → **61**（`57-v481-gamepad.js`、`58-v481-share.js`；`57-v48-themes.js` → `59-v48-themes.js` 占位；`58-main-loop.js` → `60-main-loop.js`）；PWA 缓存名 `tincan-v48.1.0`（发布提交已更新根 `manifest.json` / `sw.js`）。
 - **未做**：任何玩法数值 / 阈值 / 公式调整；新成就 / 设置行 / 按键动作 / 主题（`59-v48-themes.js` 仍占位，v49 主题 6「霜港」）；周榜 / 联网 / 云同步；手柄对教程 / 改键 / 挑战码输入的操作；成绩卡的 Web Share / 剪贴板贴图；真人平衡校准。**已知限制**：成绩卡系统字体、`<a download>` 被拦截时降级失败 toast；640×360 下底部焦点提示与结算 / 暂停底部文字可能轻微重叠（不挡操作）；平衡未人类校准。完整清单见 `docs/KNOWN_LIMITATIONS_v48.1.0.md`。
 
-### 21.2 发布物命名（待回填）
+### 21.2 发布物命名
 
 | 项 | 值 |
 |---|---|
-| 发布提交 | **待回填**（候选内容基线：`3b0dd52`；发布提交只动 PWA 清单 / `sw.js` / `index.v48.1.0.html` / 文档 / 打包，不改 `src/` 与 `index.html`） |
+| 发布提交 | **`27e17d1`**（`27e17d18798b34025449b295c8a84bae8c2e3a3b`，`Release TINCAN v48.1.0: full gamepad menu focus, shareable score cards, unlock progress and first-use guide, in-repo QA + CONTRIBUTING`，5 files changed，+18,279/−7；候选内容基线 `4a56df1`；只动 PWA 清单 / `sw.js` / `package.json` / `index.v48.1.0.html` / `dist/TINCAN-v48.1.0.zip`，不改 `src/` 与 `index.html`） |
 | 入口 `index.html` / `index.v48.1.0.html` | **1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`（61 个 src 模块，scriptBytes 1,126,533） |
-| `dist/TINCAN-v48.1.0.zip`（离线包 / Release 资产） | 字节数 **待回填**；SHA-256 **待回填**；条目数 / 未压缩字节 **待回填**；Release digest **待回填** |
-| `tincan-html5-v48.1.0.zip`（itch 页内试玩包） | 字节数 **待回填**；SHA-256 **待回填**；条目数 **待回填**；已勾「该文件将在浏览器中运行」**待回填** |
-| 页面描述 | v7：`v481/launch/ITCH_DESCRIPTION_v7.html`（字符数 / 行数 / 公开页匿名 curl 结果 **待回填**；要点见 21.1） |
-| 下载与安装说明 | v48.1.0（`v48.1.0 browser build loads in-page`、`TINCAN-v48.1.0.zip`、`index.v48.1.0.html`）**待回填** |
-| Devlog | URL / 标题 / 公开页 curl 结果 **待回填** |
-| 包清单 | `v481/publish/dist-manifest.json`、`v481/launch/itch-html5-build/build-manifest.json` **待回填** |
+| `dist/TINCAN-v48.1.0.zip`（离线包 / Release 资产） | **1,215,716 字节**；SHA-256 `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`；17 条目 / 未压缩 3,220,266 B；Release digest `sha256:5d177fb52216413e0273cd62bd8a8e9b6c67ca96874319ebb50e0338156b508c`（与本地一致） |
+| `tincan-html5-v48.1.0.zip`（itch 页内试玩包） | **1,143,697 字节**；SHA-256 `FB0F44796E8F1E1C2031927BFE178438597E4A4052415F639EC6C2448DEEDAD0`；11 条目 / 未压缩 3,071,081 B；已勾「该文件将在浏览器中运行」**是**（2027-01-01 11:49:00 UTC 上传 Success） |
+| 页面描述 | v7：`v481/launch/ITCH_DESCRIPTION_v7.html`（30,875 字符 / 31,244 B / 139 行；已保存；公开页匿名 curl 200：`TINCAN-v48.1.0.zip` ×3、`New in v48.1.0` ×1、`Gamepad everywhere` ×1、`Share card` ×2、`html_embed_widget` ×1、`Run game` ×3，旧包名 0 次；要点见 21.1） |
+| 下载与安装说明 | v48.1.0（`v48.1.0 browser build loads in-page`、`TINCAN-v48.1.0.zip`、`index.v48.1.0.html`）**已保存**；F5 后 `v48.1.0 browser build` 在、`v48.0.0 browser build` 0 次 |
+| Devlog | https://cest.itch.io/tincan/devlog/1950436/tincan-v4810-is-out-full-gamepad-menus-shareable-score-cards-and-unlock-progress （id 1950436，General Update，封面 `cover-1200x630.png`，Comments 开，Published；公开页 curl 200 / 30,916 B，含标题与 `Gamepad everywhere` / `Share card` / `Unlock progress` / `v48.1.0 is live`；`og:image` 为 itch 封面；项目公开页已链接） |
+| 包清单 | `v481/publish/dist-manifest.json`（builtAt 2027-01-01T11:47:11.700Z）、`v481/launch/itch-html5-build/build-manifest.json`（11:47:11.830Z）**已生成** |
 
 - 回退资产保留（不动）：v48.0.0 的 `index.v48.0.0.html`（1,076,294 字节 / `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`）、`dist/TINCAN-v48.0.0.zip`（1,167,399 字节 / `8D9C3F30A8014268CFB33D1098EA0F59C506B8A5FD13DAD51D8CCF2B5BE2E98D`）、Release `v48.0.0`；itch 上 v48.0.0 两包（`tincan-html5-v48.0.0.zip` 1,099,796 字节 / `CE0D4991A8962CC4071499A1DB9FF9D9A95B5AC4B610D99E819543433B70DA7E`；`TINCAN-v48.0.0.zip` 同上）在 v48.1.0 上传后按前例删除（只保留最新两包），旧版可从 GitHub Release / Pages 回退入口取得。回退步骤见 `docs/ROLLBACK_v48.1.0.md`。
 
-### 21.3 上线步骤（Lead / 用户执行；用户确认「发布」后）
+### 21.3 上线步骤（已执行，留档）
 
 1. **发布提交（只动非 `src/` 文件）**：根 `manifest.json` name → `TINCAN 铁罐 v48.1.0`（description 同步）；`sw.js` `CACHE='tincan-v48.1.0'`、`CORE` 含 `./index.v48.1.0.html`；`index.html` 复制为 `index.v48.1.0.html`；写 `docs/project/RELEASE_RECORD_v48.1.0.md`；构建 `dist/TINCAN-v48.1.0.zip`；`git add` + `git commit`（标题 `Release TINCAN v48.1.0: full gamepad menu focus, Score Card, unlock progress & first-run hint, repo QA` 之类）并 `git push origin main`。**推送前复核** `node tools/build.mjs --check`、`node --test tools/build.test.mjs` 仍 PASS（发布提交不改 `src/` 与 `index.html`，哈希应保持 `4D47D53E…44EE` / 1,128,095 B）。
 2. **等 Actions / Pages**：`smoke.yml`（`build --check` + `build.test` + `ci-smoke`，锚点已是 `v48.1.0` / `4D47D53E…44EE` / `1128095`）应为 success；Pages `built@<发布提交>`。
@@ -554,12 +554,12 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 5. **线上核验**：Pages `index.html` / `index.v48.1.0.html` 200 且为 1,128,095 B / `4D47D53E…44EE`；`index.v48.0.0.html` 仍 200；`manifest.json` name 为 v48.1.0；`sw.js` `CACHE='tincan-v48.1.0'`、`CORE` 含 `./index.v48.1.0.html`；Release 资产 digest 与本地一致；线上真机冒烟（`?auto=1&gl=1&wave=1&seed=43&lang=en` 等）零异常；itch 公开页 curl 含 `TINCAN-v48.1.0.zip` / `New in v48.1.0` 等、不含 v48.0.0 包名；itch 页内试玩点「Run game」可见 v48.1.0 特征（标题 / 结算屏「成绩卡」chip / 模式面板底部进度）。
 6. **回填**：把 21.2 / 21.4 的「待回填」逐项写入本文件与 `docs/project/RELEASE_RECORD_v48.1.0.md`，`docs: record v48.1.0 release` 提交推送（不改 `index.html` / `src/` / `dist/`）；如发布被用户取消，保持本节「发布进行中」并注明取消原因。
 
-### 21.4 线上核验（待回填）
+### 21.4 线上核验
 
-- **GitHub Actions**：run **待回填**（`smoke.yml`，headSha 待回填）→ 结果 **待回填**；Pages **待回填**。
-- **GitHub Pages 线上**：`index.html` **待回填**（期望 200 / 1,128,095 B / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`）；`index.v48.1.0.html` **待回填**；`index.v48.0.0.html` **待回填**（期望 200 / 1,076,294 B）；`manifest.json` name **待回填**；`sw.js` `CACHE` / `CORE` **待回填**；`dist/TINCAN-v48.1.0.zip` **待回填**；`docs/RELEASE_NOTES_v48.1.0.md` **待回填**。
-- **GitHub Release**：`v48.1.0`（Latest / 非 draft / 非 prerelease，target 发布提交 **待回填**）；资产 `TINCAN-v48.1.0.zip` 字节数 **待回填**、digest **待回填**；仓库描述 **待回填**。
-- **线上真机冒烟**：脚本 / URL / 结果（`mode=play`、`ver=v48.1.0`、`title`、`renderGL`、`sw`、`exceptions=[]`、`consoleErrors=[]`、截图）**待回填**。
-- **itch 编辑页**：上传结果、旧包删除、描述 v7 与安装说明保存、F5 核对 **待回填**。
-- **itch 页内试玩**：加载出的标题 / 结算屏「成绩卡」chip / 模式面板底部「解锁进度」与玩法一句话 **待回填**。
-- **文档回填**：本 §21 与 `docs/project/RELEASE_RECORD_v48.1.0.md` 的提交 **待回填**。
+- **GitHub Actions**：run `53134158660`（`smoke.yml`，headSha `27e17d18798b34025449b295c8a84bae8c2e3a3b`）→ **completed / success**；Pages **built@27e17d18798b34025449b295c8a84bae8c2e3a3b**。
+- **GitHub Pages 线上**（curl 走 Clash 代理）：`index.html` **200 / 1,128,095 B / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`**；`index.v48.1.0.html` **200 / 同字节同哈希**；`index.v48.0.0.html` **200 / 1,076,294 B / `5B3E3754CAD5988059832AA67EB2819730BCB89961C0873BCCB01BC0AD7C9486`**（回退入口仍可用）；`manifest.json` name **「TINCAN 铁罐 v48.1.0」**；`sw.js` **`CACHE='tincan-v48.1.0'`、`CORE` 含 `./index.v48.1.0.html`**；`dist/TINCAN-v48.1.0.zip` **200 / 1,215,716 B / `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`**；`docs/RELEASE_NOTES_v48.1.0.md` **200**；`package.json` 200 / `48.1.0`。
+- **GitHub Release**：`v48.1.0`（**Latest** / 非 draft / 非 prerelease，target **`27e17d18798b34025449b295c8a84bae8c2e3a3b`**，published 2027-01-01T11:53:00Z；说明 = `docs/RELEASE_NOTES_v48.1.0.md` 18,342 字符，回填前版本）；资产 `TINCAN-v48.1.0.zip` **1,215,716 字节**、digest **`sha256:5d177fb52216413e0273cd62bd8a8e9b6c67ca96874319ebb50e0338156b508c`**（与本地一致）；仓库描述 **已更新 v48.1.0**（full gamepad menus, 1200×630 shareable score cards, unlock progress; Daily Challenge 2.0, Weekly, Boss Rush, Endless）。
+- **线上真机冒烟**（`v481/shared/live-check-v481.mjs`，`https://blueskyfpnd.github.io/TINCAN/?auto=1&gl=1&wave=1&seed=43&lang=en`）：**`mode=play`、`wave=1`、`ver=v48.1.0`、`lang=en`、`title=TINCAN v48.1.0`、`renderGL=true`、`sw=true`、`exceptions=[]`、`consoleErrors=[]`**；截图 `v481/shared/live-v48.1-en.png`（821,479 B）。
+- **itch 编辑页**：`tincan-html5-v48.1.0.zip` 上传 Success（2027-01-01 11:49:00 UTC，已勾「该文件将在浏览器中运行」）；`TINCAN-v48.1.0.zip` 上传 Success（11:49:44 UTC，Executable，Win/Linux/macOS 三平台已勾、未勾 browser play）；旧 `tincan-html5-v48.0.0.zip`、`TINCAN-v48.0.0.zip` 已删除（弹窗勾确认后 Delete）；描述 v7 与安装说明已保存；截图追加 5 张（`ux-06-modes-unlocked.png` 38,223 B / `ux-07-modes-en.png` 42,853 B / `ux-01-over-daily-chip.png` 111,844 B / `over-normal-focus-reset.png` 93,201 B / `ux-card-daily.png` 843,820 B，均 < 3 MB），保存后 F5 为 15 张（原 10 张保留）；F5 核对：新描述 / 新包名 / 新安装说明 / 新 Devlog 均在，`tincan-html5-v48.0.0.zip` / `TINCAN-v48.0.0.zip` / `同一份 v48.0.0` / `v48.0.0 browser build` 均 0 次；公开页 curl 200 含 `TINCAN-v48.1.0.zip` / `New in v48.1.0` / `Gamepad everywhere` / `Share card` / `html_embed_widget` / `Run game`，顶部提示「新增5张图片」。
+- **itch 页内试玩**：公开页点「Run game」→ 加载出标题界面（TINCAN 铁罐、继续 · 第 65 波 / 开始战斗 / 每日挑战 / 改装车间 / 设置 / 成就 / 战绩 / HEAT 0 / 镜头档 / 选择起点）；iframe 即本次上传的 `tincan-html5-v48.1.0.zip`（其 `index.html` 与已校验的 1,128,095 B / `4D47D53E…44EE` 逐字节相同，同一入口在 Pages 真机冒烟读出 `ver=v48.1.0`）。**未在 itch iframe 内交互走到结算屏 / 模式面板**（以包字节 + Pages 同入口冒烟代替）。
+- **文档回填**：本 §21、`docs/project/RELEASE_RECORD_v48.1.0.md` 与各 v48.1.0 文档的发布数据经 `docs: record v48.1.0 release` 提交推送（不改 `index.html` / `src/` / `manifest.json` / `sw.js` / `dist/`）；线上 `index.html` 二次核对仍为 1,128,095 B / `4D47D53E…44EE`（见 `RELEASE_RECORD_v48.1.0.md` 文末补记）。

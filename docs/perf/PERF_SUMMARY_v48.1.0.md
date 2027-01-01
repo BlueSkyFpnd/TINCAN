@@ -1,6 +1,6 @@
 # TINCAN v48.1.0 性能复测摘要
 
-> 日期：2027-01-01 ｜ 版本：**v48.1.0（发布候选 / local-ready）** ｜ 被测：`C:\DSH Game\github-publish\index.html`（候选 **1,128,095 B**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`，61 模块）
+> 日期：2027-01-01 ｜ 版本：**v48.1.0（已发布 2027-01-01）** ｜ 被测：`C:\DSH Game\github-publish\index.html`（**1,128,095 B**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`，61 模块）
 > 状态：**两轮 60 s live 采样已完成**（r1 = `v48.1-release`，r2 = `v48.1-release-b`，紧接着背靠背两轮）。结论：**与 v48.0.0 持平、无可见回归**（见 §3）。
 > 工具（沿用）：`v46.1/perf/perf-spike.mjs`（60 s live，`demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43，2560×1600，Chrome 159.0.8154.113 headless，头显 GPU = NVIDIA GeForce RTX 4060 Laptop D3D11，24 核 / 32 GB，profile 开）
 > 记录：`v481/perf/raw/v48.1-release-r1.{raw,summary,cpuprofile}`（startedAt 2027-01-01T11:30:01Z，elapsed 67.73 s）与 `v481/perf/raw/v48.1-release-b-r1.{raw,summary,cpuprofile}`（startedAt 11:31:16Z，elapsed 67.70 s）。
@@ -52,4 +52,4 @@ v48.1 是「体验收口包」：`src/js/00–56` 仅 3 个 host 文件接线（
 
 - 命令：`node v46.1/perf/perf-spike.mjs --rounds=1 --sec=60 --warm=2 --seed=43 --width=2560 --height=1600 --profile=1 --tag=v48.1-release --out-dir="C:/DSH Game/v481/perf/raw" --index-override="C:/DSH Game/v481/release/index.html" --url-query="demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge"`（第二轮 tag 改 `v48.1-release-b`）。
 - 原始数据：`v481/perf/raw/v48.1-release-r1.{raw,summary,cpuprofile}`（raw 2,492,353 B；cpuprofile 698,825 B；summary 12,958 B）、`v48.1-release-b-r1.{raw,summary,cpuprofile}`（2,489,006 B / 656,553 B / 8,438 B）；被测候选 `C:\DSH Game\v481\release\index.html`（1,128,095 B / `4D47D53E…44EE`，与 `github-publish/index.html` 相同字节）。
-- 说明：本文件写于发布候选阶段；发布提交 / Release 资产 / Pages / itch 数据见 `docs/project/RELEASE_RECORD_v48.1.0.md` 与 `docs/ITCH_PAGE.md` §21。
+- 说明：本文件写于发布候选阶段，性能数据在发布后核对未变；发布提交 `27e17d1`、Release 资产 / Pages / itch 数据见 `docs/project/RELEASE_RECORD_v48.1.0.md` 与 `docs/ITCH_PAGE.md` §21。

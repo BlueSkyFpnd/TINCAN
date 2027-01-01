@@ -1,7 +1,7 @@
 # TINCAN 工程结构、构建与开发约定（E 路线 · 技术债）
 
-> 面向维护者与贡献者 · 适用：v47.0.0 的 E 路线（源码拆分）落地后，随 **v48.1.0** 更新（2027-01-01，**发布候选 / local-ready**；本地 `main` 最新提交 `3b0dd52`，未 push）。
-> 本文所有数字均来自对仓库文件的实测（2027-01-01，v48.1.0 候选）：`src/manifest.json` **61 个模块**（18,238 行 / 1,126,533 字节）、`node tools/build.mjs --check` 通过、`node --test tools/build.test.mjs` 5/5 通过；入口 `index.html` = **1,128,095 字节 / SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`**（`<title>TINCAN · 铁罐 v48.1.0</title>`、`VER='v48.1.0'`）。§1–§2 中「v47.0.0 时 56 模块 / 933,624 字节 / 935,186 字节」「v48.0.0 时 59 模块 / 1,076,294 字节」等表述为历史数字，当前值见 §4 与 §6.1。
+> 面向维护者与贡献者 · 适用：v47.0.0 的 E 路线（源码拆分）落地后，随 **v48.1.0** 更新（2027-01-01，**已发布 v48.1.0**；发布提交 `27e17d1`，`main` 已推送）。
+> 本文所有数字均来自对仓库文件的实测（2027-01-01，v48.1.0）：`src/manifest.json` **61 个模块**（18,238 行 / 1,126,533 字节）、`node tools/build.mjs --check` 通过、`node --test tools/build.test.mjs` 5/5 通过；入口 `index.html` = **1,128,095 字节 / SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`**（`<title>TINCAN · 铁罐 v48.1.0</title>`、`VER='v48.1.0'`）。§1–§2 中「v47.0.0 时 56 模块 / 933,624 字节 / 935,186 字节」「v48.0.0 时 59 模块 / 1,076,294 字节」等表述为历史数字，当前值见 §4 与 §6.1。
 
 ## 1. 概述：E 路线做了什么、为什么
 
@@ -369,7 +369,7 @@ E 本身是纯结构重构，行为回归由既有 QA 体系兜底。这些脚�
 | **新** `v481/ux/tests/test-ux481.mjs` | 成绩卡六态摘要 / PNG 1200×630 / chip 真实点击 / 模式面板底部进度三视口 / 首用引导 / EN / 红线（G1 版本断言 → v48.1.0） | **58 项**（`v481/logs-r4/qa481ux.log`） |
 | `v481/perf/raw/v48.1-release-r1.summary.json`、`v48.1-release-b-r1.summary.json` | 60s live 性能：两轮 avgFps **234.37 / 235.53**、p99.9 **50.0 / 41.7 ms**、work mean 1.83 / 1.53 ms、heap max 29.39 / 28.77 MB、pageErrors 0 / 0 → 与 v48.0.0（236.22 / 37.4 / 1.82 / 29.29 / 0）持平、无可见回归 | 2 轮（r1 + r-b） |
 
-- v48.1.0 汇总：`build --check` PASS、`build.test` 5/5、`verify-v481` ALL PASS（89 + 132 + 13）；`daily2` 112/112、`modes` 122/122；既有回归 **486/486**（integration 64 + extra 26 + pad 98 + access 47 + boss3 94 + elite 58 + armory2 99）；**新** pad481 **112/112**、ux481 **58/58**；`npm run qa` = `pass=112` + `pass=122`；**真实产品缺陷 0**（r4 的 2 项失败为测试副本对 `release/src/snapshot.json` 的过期身份断言，r5 重跑转绿；未为过测改游戏行为）。日志在 `v481/logs-r4/`、`v481/logs-r5/`；性能摘要 v48.1.0 为 `docs/perf/PERF_SUMMARY_v48.1.0.md`（**待回填**），基线为 `docs/perf/PERF_SUMMARY_v48.0.0.md`。
+- v48.1.0 汇总：`build --check` PASS、`build.test` 5/5、`verify-v481` ALL PASS（89 + 132 + 13）；`daily2` 112/112、`modes` 122/122；既有回归 **486/486**（integration 64 + extra 26 + pad 98 + access 47 + boss3 94 + elite 58 + armory2 99）；**新** pad481 **112/112**、ux481 **58/58**；`npm run qa` = `pass=112` + `pass=122`；**真实产品缺陷 0**（r4 的 2 项失败为测试副本对 `release/src/snapshot.json` 的过期身份断言，r5 重跑转绿；未为过测改游戏行为）。日志在 `v481/logs-r4/`、`v481/logs-r5/`；性能摘要 v48.1.0 为 `docs/perf/PERF_SUMMARY_v48.1.0.md`（两轮实数已写入），基线为 `docs/perf/PERF_SUMMARY_v48.0.0.md`。
 - 注意：QA 断言里写死了部分文案与版本号；改文案 / bump 版本时要同步更新对应 QA。旧 harness（`v48/v472` 及更早）对模块数 / 分享模板 / 版本断言已过期，以 `v481/qa-merged`、`v481/qa-new` 与 `v481/qa-run` 为准。
 
 ### 6.4 仓库内 QA（tools/qa）
@@ -410,4 +410,4 @@ npm run qa                       # 依次跑两条（= 上面两条命令）
 4. **不要把它当作重写引擎的许可**：E 的验收线是「产物逐字节一致、行为零变化」。任何玩法、数值、文案、渲染改造都应另立任务，按 `src/` 正常开发流程走并跑回归；不要借「已经模块化了」在 E 里夹带行为改动。
 5. **CI 只做「构建一致性 + 无头冒烟」**：T1–T5 与 `ci-smoke.mjs` 在 GitHub Actions 里跑；v48.1 起仓库内另有 `tools/qa/` 两套 QA（`npm run qa`，112 + 122 条），但仍是**本地验收**（需本机 Chrome/Edge + Node ≥ 22，未接入 CI）；功能 / 双语 / 手柄 / 性能 QA 的其余部分仍是仓库外本地脚本（路径写死本机），未进 CI。
 6. **`manifest.lines` / `manifest.bytes` 是展示字段**：构建和测试都不校验它们与磁盘文件一致（`snapshot.scriptInnerBytes` 由实时读取的模块字节算出）。改模块后请手动同步，避免模块地图漂移。
-7. **PWA 的 `manifest.json` / `sw.js` 不参与构建**：`src/template.html` 里保留了对 `vendor/three.min.js`、`manifest.json`、`icons/` 的引用；Service Worker 注册仍在 `60-main-loop.js`（原 `55-main-loop.js` → v48 `58-main-loop.js` → v48.1 `60-main-loop.js`，仅改名）。发布时 `index.vX.Y.Z.html` 副本与 `dist/` 打包仍需按发布流程重新生成；v48.1 候选仓库中根 `manifest.json` / `sw.js` 仍为 v48.0.0（发布时更新为 v48.1.0 / `tincan-v48.1.0`）。
+7. **PWA 的 `manifest.json` / `sw.js` 不参与构建**：`src/template.html` 里保留了对 `vendor/three.min.js`、`manifest.json`、`icons/` 的引用；Service Worker 注册仍在 `60-main-loop.js`（原 `55-main-loop.js` → v48 `58-main-loop.js` → v48.1 `60-main-loop.js`，仅改名）。发布时 `index.vX.Y.Z.html` 副本与 `dist/` 打包仍需按发布流程重新生成；v48.1 发布提交 `27e17d1` 已把根 `manifest.json` / `sw.js` 更新为 v48.1.0 / `tincan-v48.1.0`（候选阶段二者曾为 v48.0.0）。

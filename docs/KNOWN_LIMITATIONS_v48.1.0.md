@@ -1,6 +1,6 @@
 # KNOWN LIMITATIONS / 已知限制 v48.1.0
 
-> 版本：**v48.1.0 · 2027-01-01 · 发布候选（local-ready）**（本地 `main` 最新提交 `3b0dd52`，未 push；用户确认发布后由发布负责人回填发布提交与线上数据）。候选入口 `index.html`（发布时另存 `index.v48.1.0.html`）＝ **1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`，**61 个 src 模块**，scriptBytes 1,126,533（18,238 行）。
+> 版本：**v48.1.0 · 2027-01-01 · 已发布**（发布提交 `27e17d1`；Actions `53134158660` success、Pages `built@27e17d1`、Release `v48.1.0`）。入口 `index.html` = `index.v48.1.0.html` ＝ **1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`，**61 个 src 模块**，scriptBytes 1,126,533（18,238 行）。
 > 本文件只列 v48.1.0 的相对变化、范围外未做项与验证边界；v48.0.0 及更早的完整披露见 `docs/KNOWN_LIMITATIONS_v48.0.0.md`（并由其引用 `v47.2.0` / `v47.1.0` / `v47.0.0` / `v46.1.0` / `v46.0.0` / `v44.1.0`）。
 > v48.0.0 的边界**全部继承**：主题 6「霜港」仍为占位（`59-v48-themes.js`，v49 计划）、无周榜 / 联网 / 云同步 / 后端、挑战码只编码日期（不防作弊）、回放不写每日记录 / 连续 / 徽章、周常与 Boss Rush 不发 `boss:20/30` / `wave:30/50` / `heat5:*` 徽章、无尽不发 Heat 解锁与 `asc_*`、多标签页读改写后写覆盖、英文 UI 未经英语母语审校等。本版**未**新增成就、设置行、按键动作或玩法数值。
 
@@ -46,8 +46,8 @@
 ## 五、工程 / 开源收口
 
 - **`tools/qa` 仍为本地验收，不进 CI**：`npm run qa` 需本机 Windows + Chrome / Edge + Node ≥ 22（`tools/cdp-lite.mjs` 的浏览器探测为 Windows 路径，`CHROME` 可覆盖）；CI 仍只跑 `build --check` + `build.test` + `tools/ci-smoke.mjs`。`qa-modes` 的 12.4–12.7 依赖仓库内 `index.v47.2.0.html`，缺失时记 `SKIP` 不计 fail。
-- **`package.json.version` 为元数据**：仍为 `48.0.0`（构建 / 测试不读取；按 `CONTRIBUTING.md` 约定发版时与 `src/manifest.json` 同步为 `48.1.0`）。`private:true`，未发布到 npm。
-- **根 `manifest.json` / `sw.js`**：候选仓库中仍为 v48.0.0（`TINCAN 铁罐 v48.0.0`、`CACHE='tincan-v48.0.0'`）；发布时由发布方更新为 v48.1.0（`tincan-v48.1.0`、`CORE` 含 `./index.v48.1.0.html`），旧缓存在 activate 时清除。`index.v48.1.0.html` 副本与 `dist/TINCAN-v48.1.0.zip` 亦在发布时生成——**待回填**。
+- **`package.json.version` 为元数据**：发布提交已与 `src/manifest.json` 同步为 `48.1.0`（构建 / 测试不读取）。`private:true`，未发布到 npm。
+- **根 `manifest.json` / `sw.js`**：发布提交已更新为 v48.1.0（`TINCAN 铁罐 v48.1.0`、`CACHE='tincan-v48.1.0'`、`CORE` 含 `./index.v48.1.0.html`），旧缓存在 activate 时清除；`index.v48.1.0.html` 副本（1,128,095 B，与 `index.html` 等字节）与 `dist/TINCAN-v48.1.0.zip`（1,215,716 B / `5D177FB5…508C`）已随发布提交上线。
 - **`CONTRIBUTING.md` 的 AI 辅助披露**为中性表述（使用 AI 编程助手 / 自动化代理作辅助、维护者审核负责）；未虚构 README 引文。
 - **周数口径修正为 105 个 ISO 周**（2026 有 53 个 ISO 周、2027 有 52 个；2026-W01…2027-W52），词缀最少出现 17 次；仅改文档 6 文件 7 行 + `ENGINEERING_zh.md` §6.4，未改游戏抽样逻辑。
 
@@ -56,7 +56,7 @@
 - **性能复测（已完成两轮，见 `docs/perf/PERF_SUMMARY_v48.1.0.md`）**：60 s live 两轮（`v481/perf/raw/v48.1-release-r1.summary.json` 与 `v48.1-release-b-r1.summary.json`）：avgFps **234.37 / 235.53**（基线 v48.0.0 236.22；−0.8% / −0.3%）、frame dt p50/p95/p99 与基线相同（4.2/4.3/4.3 ms）、p99.9 **50.0 / 41.7 ms**（基线 37.4；由 14 / 7 个 50–70 ms 稀疏长帧驱动，两轮自身波动 14→7，属环境噪声）、max 166.7 / 170.7 ms、work mean 1.83 / 1.53 ms（基线 1.82）、heap max 29.39 / 28.77 MB、pageErrors 0 / 0、loadMs 5,026 / 4,725。结论：**与 v48.0.0 持平、无可见回归**；仍仅 2 轮采样，未覆盖 wave 10+ BOSS、长局、移动端 / 低端机、2D 回退与新模式专项。
 - **v48.1 新增每帧开销（静态审阅；两轮采样未见对局内回归）**：`v481PadTick()` 仅 `PAD.connected` 且处于菜单上下文时工作（`v481PadCtx()` 在对局内先返回 `''` 并 `return false`）；`v481DrawPadFocus()` 仅在焦点开启时绘制一次焦点环 + 底部 pill；`v481GuideTick()` 只在 `title` 每帧读一次 `tincan.guide` 短串（`JSON.parse`）；`v481DrawOverCardBtn()` 仅在 `over` 屏；成绩卡 PNG 仅在点击时生成一次（1200×630 离屏 canvas）；`v481DrawModesFooter()` 仅模式面板打开时。无新增全屏闪 / 频闪，无新外部资源。
 - **验证口径**：最终候选 `1,128,095 B / 4D47D53E…44EE` 上 `build --check` PASS、`build.test` 5/5、`verify-v481` ALL PASS（qa_daily 89/89、qa_i18n 132/132、ci-smoke 13/13）；integration 64/64、extra 26/26、daily2 112/112、modes 122/122、pad 98/98、access 47/47、boss3 94/94、elite 58/58、armory2 99/99、**新** pad481 112/112、**新** ux481 58/58；日志在 `v481/logs-r4/`、`v481/logs-r5/`。既有 harness 适配点均为测试副本的过期假设 / 身份断言（见 `CHANGELOG_v48.1.0.md`「测试适配」），**未为过测改动游戏行为**。
-- **未覆盖**：无实体手柄；移动端 / 低端机 / 2D 回退下的手柄焦点与成绩卡渲染未单独实测；60 s live（待采样）按惯例只到 wave 1–6，不覆盖第 10 波起 BOSS 战逐帧；长局、周常 / Boss Rush / 无尽专项性能未复测。
+- **未覆盖**：无实体手柄；移动端 / 低端机 / 2D 回退下的手柄焦点与成绩卡渲染未单独实测；60 s live（两轮已采样，分别到 wave 7 / 6）按惯例不覆盖第 10 波起 BOSS 战逐帧；长局、周常 / Boss Rush / 无尽专项性能未复测。
 
 ## 七、继承边界（v48.0.0 全部继承，摘要）
 

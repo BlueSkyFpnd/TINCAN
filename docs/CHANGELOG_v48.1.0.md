@@ -1,7 +1,7 @@
 # TINCAN v48.1.0 CHANGELOG
 
-> 发布日期：2027-01-01 · 状态：**发布候选（local-ready）**（本地 `main` 最新提交 `3b0dd52`，未 push；发布提交哈希待回填）· 基线：v48.0.0（`5720e72`，发布提交 `6a5d02e`；保留 `index.v48.0.0.html` 与 `dist/TINCAN-v48.0.0.zip` 可回退）
-> 入口：`index.html`（候选，发布时另存 `index.v48.1.0.html`）＝ **1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`
+> 发布日期：2027-01-01 · 状态：**已发布**（发布提交 `27e17d1`，`main` 已推送；Actions `53134158660` success；Pages `built@27e17d1`）· 基线：v48.0.0（`5720e72`，发布提交 `6a5d02e`；保留 `index.v48.0.0.html` 与 `dist/TINCAN-v48.0.0.zip` 可回退）
+> 入口：`index.html` = `index.v48.1.0.html` = **1,128,095 字节**，SHA-256 `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`
 > 构建：**61 个 src 模块**，scriptBytes 1,126,533（18,238 行）；`<title>TINCAN · 铁罐 v48.1.0</title>`、`VER='v48.1.0'`
 
 ## 提交摘要
@@ -22,7 +22,7 @@
 | 收尾 | `3b0dd52` | `v48.1.0: include share-card chip in gamepad over-screen focus (57 module) + anchors`：`over` 焦点追加 `card`（成绩卡 chip，A 触发保存）；manifest / ci-smoke 锚点刷新 |
 
 - 最终快照 `src/snapshot.json`：`version=v48.1.0`、`bytes=1128095`、`sha256=4D47D53E…44EE`、`scriptInnerBytes=1126533`、`modules=61`。
-- 发布提交哈希、Release 资产 digest、dist / itch 包字节数与 SHA、线上核验**待回填**（发布时记录于 GitHub Release `v48.1.0` 与 `docs/project/RELEASE_RECORD_v48.1.0.md`，由发布负责人写入）。
+- 发布提交 `27e17d1`（`27e17d18798b34025449b295c8a84bae8c2e3a3b`）；Release `v48.1.0` 资产 `TINCAN-v48.1.0.zip` 1,215,716 B / digest `sha256:5d177fb52216413e0273cd62bd8a8e9b6c67ca96874319ebb50e0338156b508c`；dist 包 1,215,716 B / `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`（17 条目 / 未压缩 3,220,266 B）；itch HTML5 包 1,143,697 B / `FB0F44796E8F1E1C2031927BFE178438597E4A4052415F639EC6C2448DEEDAD0`（11 条目 / 未压缩 3,071,081 B）；线上核验（Pages：`index.html` = `index.v48.1.0.html` 200 / 1,128,095 B / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`；`index.v48.0.0.html` 仍 200；线上冒烟 `ver=v48.1.0` 0 异常）见 `docs/project/RELEASE_RECORD_v48.1.0.md`。
 
 ## Added
 
@@ -76,7 +76,7 @@
 - **`src/js/56-v48-modes.js`**（693 → 694 行）：`v48DrawModal()` 在 5 行 rows 循环之后、`uiBtn(L.close…)` 之前追加 1 行 `if(typeof v481DrawModesFooter === 'function') v481DrawModesFooter(L);`；未改 5 行 rows 的文案 / 坐标 / 点击。
 - **模块编号**（`4932e83`）：`src/js/57-v48-themes.js` → `59-v48-themes.js`（占位 1 行 / 127 B 不变）、`src/js/58-main-loop.js` → `60-main-loop.js`（111 行 / 4,193 B，仅改名）；新增 `57-v481-gamepad.js`、`58-v481-share.js`；`src/manifest.json` 同步（61 模块，序号 00…60 连续）。
 - **版本 bump**（`947ea3b`）：`src/template.html` `<title>`、`src/js/00-core.js` `VER`、`src/manifest.json` `version` → `v48.1.0`；`tools/ci-smoke.mjs` `EXPECTED_VERSION='v48.1.0'`、`EXPECTED_INDEX_SHA256=4D47D53E…44EE`、`EXPECTED_INDEX_BYTES=1128095`。
-- **文档**：新增本版 `RELEASE_NOTES / CHANGELOG / KNOWN_LIMITATIONS / ROLLBACK / perf/PERF_SUMMARY_v48.1.0.md`；`README.md` / `README.en.md` 当前版本 → v48.1.0、模块数 59 → 61、加 v48.1 亮点与 docs 链接；`GAMEPLAY_zh.md` 追加 v48.1 章节并改掉「手柄不能操作菜单 / 面板」旧表述；`ENGINEERING_zh.md` 模块地图 59 → 61、新符号 / 钩子清单、QA 数字与命令更新；`ITCH_PAGE.md` 追加 §21 v48.1.0 上线记录（发布进行中，占位「待回填」）。
+- **文档**：新增本版 `RELEASE_NOTES / CHANGELOG / KNOWN_LIMITATIONS / ROLLBACK / perf/PERF_SUMMARY_v48.1.0.md`；`README.md` / `README.en.md` 当前版本 → v48.1.0、模块数 59 → 61、加 v48.1 亮点与 docs 链接；`GAMEPLAY_zh.md` 追加 v48.1 章节并改掉「手柄不能操作菜单 / 面板」旧表述；`ENGINEERING_zh.md` 模块地图 59 → 61、新符号 / 钩子清单、QA 数字与命令更新；`ITCH_PAGE.md` 追加 §21 v48.1.0 上线记录（发布后已回填）；另新增 `docs/project/RELEASE_RECORD_v48.1.0.md` 发布记录。
 
 ## Fixed
 
@@ -91,7 +91,7 @@
 - **新增 localStorage 键**：仅 `tincan.guide = {v:1, modesTip:1}`；`tincan.run / opt / ach / meta / asc / daily / daily.hist / daily2 / weekly / rush / endless / history / lang` 结构均未变。
 - **v48.0.0 读 v48.1.0 存档**：`tincan.guide` 被忽略（无副作用）；成就 / 记录 / 设置照常读取；v48.1 的手柄焦点、成绩卡、模式面板底部进度在 v48.0.0 中不存在（自然消失）。
 - **i18n**：`EN_V481P`（1 条）+ `EN_V481`（47 条）并入共享词典，`tr()` 整串查表；EN 下无汉字残留（qa_i18n 132/132、qa481ux EN 用例）。
-- **PWA**：缓存名将在发布时改为 `tincan-v48.1.0`（`CORE` 含 `./index.v48.1.0.html`），旧缓存 `tincan-v48.0.0` 在 activate 时清除；候选仓库中根 `manifest.json` / `sw.js` 仍为 v48.0.0，发布前不改。
+- **PWA**：缓存名随发布提交 `27e17d1` 改为 `tincan-v48.1.0`（`CORE` 含 `./index.v48.1.0.html`），旧缓存 `tincan-v48.0.0` 在 activate 时清除；根 `manifest.json`（name `TINCAN 铁罐 v48.1.0`）/ `sw.js` 已更新为 v48.1.0。
 - **手柄旧行为保留**：对局内移动 / 瞄准 / 开火 / 冲刺 / Start 暂停 / Back 视角仍走旧代码；标题默认焦点 `wave` 复刻「D-pad 左右改起点、A 开始」；`test-pad` 98/98 零适配。
 
 ## 测试适配（只改 harness 副本，不为过测改游戏行为）
