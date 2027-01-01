@@ -232,6 +232,7 @@ function pollGamepad(){
     if(E.start || E.back){ keysPanel = false; keysCapture = null; SFX.ui(); }
     return;
   }
+  if(typeof v481PadTick === 'function' && v481PadTick()) return;   // v48.1：菜单焦点导航接管（play 内返回 false → 走下面旧逻辑）
   if(tutorialStep < 0 && !v46Panel){
     if(E.start){                        // 与 keydown 的 KeyP/Escape 分支同语义
       if(!paused) S.jumpSel = S.wave;
@@ -315,6 +316,27 @@ addEventListener('blur', ()=>{
 });
 addEventListener('contextmenu', e=>e.preventDefault());
 
+/* v48.1：结算屏点击分派（pointerdown 与手柄焦点 A 共用；S.mode!=='over' 安全返回） */
+function clickOver(p){
+  if(S.mode!=='over') return;
+  if(S.isDaily){
+    const OL = v46OverDailyLayout();     // v46.1：每日结算三按钮（重开今日挑战 / 复制成绩 / 返回标题）
+    if(S.dailyReplay){                   // v48：回放局结算（重试本日回放 / 复制成绩 / 返回标题）
+      if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true, { date:S.dailyDate }); return; }
+      if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }
+      if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
+      return;
+    }
+    if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true); return; }
+    if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }               // 仅复制文案：不改 mode / 波次 / 分数
+    if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
+    return;
+  }
+  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派
+  if(inRect(p, overBtn(0))){ retryWave(true); return; }
+  if(inRect(p, overBtn(1))){ S.mode='title'; return; }
+}
+
 cv.addEventListener('pointerdown', e=>{
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   if(PORTRAIT) return;
@@ -331,25 +353,7 @@ cv.addEventListener('pointerdown', e=>{
   if(S.mode==='title'){ clickTitle(p); return; }
   if(S.mode==='garage'){ clickGarage(p); return; }
   if(S.mode==='between'){ clickBetween(p); return; }
-  if(S.mode==='over'){
-    if(S.isDaily){
-      const OL = v46OverDailyLayout();     // v46.1：每日结算三按钮（重开今日挑战 / 复制成绩 / 返回标题）
-      if(S.dailyReplay){                   // v48：回放局结算（重试本日回放 / 复制成绩 / 返回标题）
-        if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true, { date:S.dailyDate }); return; }
-        if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }
-        if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
-        return;
-      }
-      if(inRect(p, OL.reset)){ SFX.pick(); startGame(1, true); return; }
-      if(inRect(p, OL.copy)){ SFX.ui(); v46CopyResult(); return; }               // 仅复制文案：不改 mode / 波次 / 分数
-      if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
-      return;
-    }
-    if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派
-    if(inRect(p, overBtn(0))){ retryWave(true); return; }
-    if(inRect(p, overBtn(1))){ S.mode='title'; return; }
-    return;
-  }
+  if(S.mode==='over'){ clickOver(p); return; }
   if(S.mode==='cards'){ clickCard(p); return; }
   if(inRect(p, pauseBtnRect())){ paused=true; S.jumpSel=S.wave; mouse.down=false; SFX.pick(); return; }
   {

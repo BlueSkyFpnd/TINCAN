@@ -14,8 +14,8 @@ function draw(){
   ctx.setTransform.apply(ctx, uiTf());
 
   if(PORTRAIT){ drawRotateHint(); return; }
-  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(v48Modal) v48DrawModal(); if(paused) drawPause(); if(v46Toasts.length) drawV46Toasts(); overlay(); return; }   // v47：标题界面也绘制 toast（Heat 解锁 / 军械库购买）；v48：模式面板/挑战码浮层画在 v46Panel 之上
-  if(S.mode==='garage'){ drawGarage(); if(paused) drawPause(); overlay(); return; }
+  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(v48Modal) v48DrawModal(); if(paused) drawPause(); if(v46Toasts.length) drawV46Toasts(); if(typeof v481DrawPadFocus==='function') v481DrawPadFocus(); overlay(); return; }   // v47：标题界面也绘制 toast（Heat 解锁 / 军械库购买）；v48：模式面板/挑战码浮层画在 v46Panel 之上
+  if(S.mode==='garage'){ drawGarage(); if(paused) drawPause(); if(typeof v481DrawPadFocus==='function') v481DrawPadFocus(); overlay(); return; }
 
   if(GLMODE){
     glRenderWorld();
@@ -144,6 +144,7 @@ function draw(){
 
   if(S.mode==='play' && !paused && tutorialStep < 0) drawReticle();
   drawV46Toasts();                 // v46：成就解锁轻提示（画在结算/遮罩之上、最顶层 UI）
+  if(typeof v481DrawPadFocus==='function') v481DrawPadFocus();
   overlay();
 }
 
