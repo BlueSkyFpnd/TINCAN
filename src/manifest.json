@@ -1,9 +1,9 @@
 {
   "name": "TINCAN · 铁罐",
-  "version": "v48.1.0",
+  "version": "v49.0.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1126736,
+  "scriptBytes": 1161653,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -50,14 +50,14 @@
     {
       "file": "js/07-fx-entities-gear.js",
       "title": "特效状态、实体、装备数据",
-      "lines": 205,
-      "bytes": 11661
+      "lines": 206,
+      "bytes": 11744
     },
     {
       "file": "js/08-input.js",
       "title": "输入（键盘/鼠标/触屏）",
       "lines": 416,
-      "bytes": 20261
+      "bytes": 20306
     },
     {
       "file": "js/09-particles.js",
@@ -110,20 +110,20 @@
     {
       "file": "js/17-upgrade-cards.js",
       "title": "升级卡数据与抽取",
-      "lines": 173,
-      "bytes": 8302
+      "lines": 174,
+      "bytes": 8428
     },
     {
       "file": "js/18-run-start.js",
       "title": "开局 / 重来（startGame/reset）",
-      "lines": 129,
-      "bytes": 7363
+      "lines": 130,
+      "bytes": 7430
     },
     {
       "file": "js/19-run-save.js",
       "title": "断点续玩存档 tincan.run",
-      "lines": 126,
-      "bytes": 7032
+      "lines": 130,
+      "bytes": 7431
     },
     {
       "file": "js/20-main-update.js",
@@ -170,8 +170,8 @@
     {
       "file": "js/27-card-draft.js",
       "title": "升级卡选择界面",
-      "lines": 79,
-      "bytes": 4219
+      "lines": 80,
+      "bytes": 4383
     },
     {
       "file": "js/28-between-refit.js",
@@ -195,7 +195,7 @@
       "file": "js/31-v46-progress.js",
       "title": "v46 每日挑战/成就/战绩与面板",
       "lines": 478,
-      "bytes": 24915
+      "bytes": 24960
     },
     {
       "file": "js/32-v47-events.js",
@@ -219,7 +219,7 @@
       "file": "js/35-gameover.js",
       "title": "结束（game over 界面）",
       "lines": 56,
-      "bytes": 3912
+      "bytes": 3957
     },
     {
       "file": "js/36-pause-settings.js",
@@ -338,26 +338,26 @@
     {
       "file": "js/55-v48-daily2.js",
       "title": "v48 每日挑战 2.0：挑战码、回放、每日词缀、连续/周目标、每日 tab",
-      "lines": 723,
-      "bytes": 37900
+      "lines": 785,
+      "bytes": 42121
     },
     {
       "file": "js/56-v48-modes.js",
       "title": "v48 模式与词缀：V48_MODS、周常、Boss Rush、无尽、模式面板",
-      "lines": 694,
-      "bytes": 36534
+      "lines": 725,
+      "bytes": 39222
     },
     {
       "file": "js/57-v481-gamepad.js",
       "title": "v48.1 手柄菜单焦点：标题/模式面板/面板/选卡/整备/暂停设置/结算/车间 焦点导航与激活",
       "lines": 437,
-      "bytes": 19763
+      "bytes": 19854
     },
     {
       "file": "js/58-v481-share.js",
       "title": "v48.1 成绩分享卡（PNG）、解锁进度提示、首用引导与模式说明",
-      "lines": 656,
-      "bytes": 31130
+      "lines": 673,
+      "bytes": 32246
     },
     {
       "file": "js/59-v48-themes.js",
@@ -368,14 +368,14 @@
     {
       "file": "js/60-v49-evolve.js",
       "title": "v49 进化/合成占位（c 线：60-v49-evolve.js）",
-      "lines": 1,
-      "bytes": 99
+      "lines": 146,
+      "bytes": 8132
     },
     {
       "file": "js/61-v49-custom.js",
       "title": "v49 自定义挑战码占位（a 线：61-v49-custom.js）",
-      "lines": 1,
-      "bytes": 104
+      "lines": 421,
+      "bytes": 17898
     },
     {
       "file": "js/62-main-loop.js",
