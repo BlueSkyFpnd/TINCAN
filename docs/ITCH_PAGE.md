@@ -665,3 +665,24 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 - **线上真机冒烟**（`v491/shared/live-check-v491.mjs`，`https://blueskyfpnd.github.io/TINCAN/?auto=1&gl=1&wave=1&seed=43&lang=en`）：`mode=play`、`wave=1`、`score=0`、`ver=v49.1.0`、`lang=en`、`title="TINCAN v49.1.0"`、`docLang=en`、`renderGL=true`、`isDaily=false`、`heat=0`、`sw=true`、`tilt=33`、`yaw=0`、`__v491=true`；`exceptions=[]`、`consoleErrors=[]`；截图 `v491/shared/live-v49.1-en.png` 821,437 B。随后线上直接 `OPT.tilt=180; applyTilt(180); refreshView()`（俯仰 180° 看板底面）：返回 `COS_T=-1`、`SIN_T=0`、`renderGL=true`、`tilt=180`、`ver=v49.1.0`、`newExceptions=[]`、`newConsoleErrors=[]`；截图 `v491/shared/live-v49.1-tilt180.png` 801,321 B（Lead 已目检：GL 底面俯视正常，HUD 正常）。
 - **itch 编辑页 / 公开页 / 页内试玩**：编辑页（5827200）上传 `tincan-html5-v49.1.0.zip` Success `2027-01-01 15:11:35 UTC`（页面显示 Today at 11:11 PM），已勾「该文件将在浏览器中运行」；`TINCAN-v49.1.0.zip` Success（Today at 11:12 PM，约 15:12 UTC），Executable，Windows / Linux / Mac OS X 已勾，Android 未勾，browser play 未勾；旧 `tincan-html5-v48.1.0.zip` / `TINCAN-v48.1.0.zip` 已删除，F5 与公开页核对旧包名 0 次；描述 v8 与安装说明已保存并 F5 核对生效；公开页 curl 200 / 70,551 B（核对项见 23.2）；页内点 **Run game** → 加载 TINCAN 标题界面（继续 · 第 65 波 / 开始战斗 / 每日挑战 / 改装车间 / 设置 / 成就 / 战绩 / 镜头按钮 / HEAT 0 等），唯一勾选「该文件将在浏览器中运行」的包为 `tincan-html5-v49.1.0.zip`（确认页内即 v49.1.0 新包；**未在 iframe 内读取 VER 文本**，记录为「页内加载标题界面可见；浏览器播放包唯一且为 v49.1.0」）。
 - **文档回填**：本节与各 v49.1.0 文档的发布数据经本次回填提交 **`docs: record v49.1.0 release`** 写入并推送（只动文档与 README）；回填提交 **`dcaaf3f`**（`dcaaf3fd902a4417824dee27ae74e828a0d25b2b`）已推送（`decef21..dcaaf3f`）；其 Actions `smoke` run **53158727470** success、`pages build and deployment` run **53158726236** success、Pages `built@dcaaf3f`（updated_at 2027-01-01T15:28:35Z）；回填后线上 `index.html` / `index.v49.1.0.html` 仍为 200 / 1,180,252 B / `09CC96E8…9C8674`（二次核对不变）。
+
+## 24. v49.1.1 起仅 GitHub：itch 同步暂停（itch 侧无动作）
+
+> 状态：**自 v49.1.1 起 itch.io 同步暂停**——**v49.1.0 是 itch 上最后一个同步版本**；v49.1.1（2027-01-02，体验补丁「视角止血」：R3 相机语义 + 附带修复）**只发 GitHub**（GitHub Release / GitHub Pages / 文档），**不更新 itch**。本节只记录暂停决定与口径，**没有 itch 上线动作、也没有 itch 侧待回填**；v49.1.1 的 GitHub 发布类字段（发布提交 / Actions / Pages / Release `v49.1.1` / 线上冒烟 / dist zip 等）见 `docs/RELEASE_NOTES_v49.1.1.md`、`docs/project/RELEASE_RECORD_v49.1.1.md` 与 `README.md`。
+
+### 24.1 用户决定（2027-01-02）
+
+- 用户原话：「**itch.io 的同步版本更新就到这里吧…之后一段时间的版本我们同步到 GitHub 上就行了。itch.io 的话，等我再说明。**」
+- 结论：**itch.io 的同步版本更新到 v49.1.0 为止**（v49.1.0 是 itch 上最后一个同步版本）；**自 v49.1.1 起后续版本只发 GitHub**；**itch.io 何时恢复同步、恢复后从哪个版本开始，待用户另行说明**（在用户另行说明前，任何后续版本都不更新 itch）。
+
+### 24.2 v49.1.1 的 itch 处理（一律不动作）
+
+- 不上传 / 不新建 / 不删除任何 itch 文件；**不更新页面描述**（保持 v8：`v491/launch/ITCH_DESCRIPTION_v8.html`，35,700 字符 / 36,230 B / 156 行）；**不更新下载与安装说明**；**不发 Devlog**（最新仍为 `1951468`）；**不追加 / 不删除截图**（保持 18 张 + 封面）；不改 itch 编辑页（5827200）的任何字段。
+- itch 现状保持 v49.1.0：页内 Run game 加载 `tincan-html5-v49.1.0.zip`（1,220,935 B / `B608E3C5…5A7D`，11 条目）；离线包 `TINCAN-v49.1.0.zip`（1,317,599 B / `18FEA621…1007`，17 条目）；Devlog `1951468`（Published）；公开页 <https://cest.itch.io/tincan> 。详见 §23（**§23 及以前保持原文不动**）。
+- **itch 上的版本将落后于 GitHub Pages**（itch 为 v49.1.0；GitHub Pages 在 v49.1.1 发布后为 v49.1.1）——这是用户决定后的预期状态，itch 页面的描述 / 安装说明不再声明新版本号，不会添加「已停止同步」之类的 itch 侧改动（除非用户另行说明）。
+
+### 24.3 回退 / 恢复口径
+
+- **回退 v49.1.1（GitHub）时 itch 无需任何动作**：itch 停留 v49.1.0；`docs/ROLLBACK_v49.1.1.md` 的 §2 已注明「不触碰 itch」。
+- **若将来用户说明恢复 itch 同步**：由发布负责人按届时最新版本重新打包 `tincan-html5-<ver>.zip`（浏览器播放包）与 `TINCAN-<ver>.zip`（Executable）、上传（勾「将在浏览器中运行」）、删除旧的 v49.1.0 两包、更新页面描述 / 安装说明 / Devlog / 截图，并把记录追加为新的一节；具体以用户届时的说明为准。
+- 更早的 itch 上线记录：§23（v49.1.0，最后一个同步版本，已上线）、§22（v49.0.0 未单独发布，候选时点原文）、§21（v48.1.0 已上线）……均不改写。
