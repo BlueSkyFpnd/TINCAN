@@ -116,6 +116,7 @@ function v491CamMove(u){
   v491Drag.x = +u.x || 0; v491Drag.y = +u.y || 0;
   camT.yaw = v491NormYaw(camT.yaw + dx * 0.38);
   camT.tilt = clamp(camT.tilt + dy * 0.22, 0, 55);
+  if(dy) v491DirtyView = true;          // 倾斜变了：阻尼收尾后统一 refreshView() 一次（墙贴图/离屏缓冲不陈旧）
   camDampActive = true;
   v491HudT = 1.2;
   return true;
@@ -148,6 +149,7 @@ function v491Wheel(e){
   if(!steps) return true;
   if(!camDampActive) v491CamSync();
   camT.zoom = clamp(Math.round((camT.zoom + steps * 0.1) * 10) / 10, 1.0, 2.0);
+  v491DirtyView = true;                  // 缩放变了：收尾后统一 refreshView() 一次
   camDampActive = true;
   return true;
 }
@@ -188,6 +190,7 @@ function v491CamTick(dt){
       camDampActive = true;
       if(spin && dt > 0) camT.yaw = v491NormYaw(camT.yaw + spin * 110 * dt);
       if(td && dt > 0) camT.tilt = clamp(camT.tilt + td * 42 * dt, 0, 55);
+      if(td) v491DirtyView = true;       // 倾斜变了：收尾后统一 refreshView() 一次
       v491HudT = Math.max(v491HudT, 0.6);
     }
   }

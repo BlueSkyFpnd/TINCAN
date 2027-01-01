@@ -3,7 +3,7 @@
   "version": "v49.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1175734,
+  "scriptBytes": 1176064,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -380,8 +380,8 @@
     {
       "file": "js/62-v491-freelook.js",
       "title": "v49.1 自由视角：360° 环绕 / 中键拖动 / 滚轮缩放 / Q·E·R·T / 双击复位 / HUD",
-      "lines": 239,
-      "bytes": 11549
+      "lines": 242,
+      "bytes": 11879
     },
     {
       "file": "js/63-main-loop.js",
