@@ -1,6 +1,6 @@
 # TINCAN v49.2.0 CHANGELOG
 
-> 发布日期：2027-01-02 · 状态：**发布候选（local-ready，仅 GitHub）** —— 候选入口 `index.html` 已为 v49.2.0 内容（`<title>TINCAN · 铁罐 v49.2.0</title>`、`VER='v49.2.0'`）；**发布提交 / Actions / Pages / GitHub Release `v49.2.0` / 线上冒烟 / `dist/TINCAN-v49.2.0.zip` 字节与 SHA / 回填提交均待回填**（Lead 发布后回填）；全套回归 r1 **16 步 / 18 套件 / 1,421 条全过（`allOk=true`）**；性能 60 s 单轮 avgFps 235.5（与基线持平、无明显回归）。基线：上一正式版 **v49.1.1**（发布提交 `54d1e53`；文档回填 `5f2b0fa`、补记 `65e73b6`）；v49.0.0 内容包（进化/合成 + 自定义挑战码 UGC）候选从未单独发布，已包含在 v49.1.0 起各版中。
+> 发布日期：2027-01-02 · 状态：**已发布（2027-01-02，GitHub 上线；itch 未动）** —— 发布提交 **`4d5a3abe7e556ed6c319f69c846ebc61e83c7c8f`**（`4d5a3ab`，5 files changed +19,471/−7：`manifest.json` / `sw.js` / `package.json` / `index.v49.2.0.html` / `dist/TINCAN-v49.2.0.zip`；push `65e73b6..4d5a3ab main -> main`）；`index.html` = `index.v49.2.0.html` = **1,199,241 字节** / `9B163F80…D8BB`，64 模块 / scriptBytes 1,197,679 / 19,430 行；`dist/TINCAN-v49.2.0.zip` 1,355,170 B / `89B3EFE8…FA65`（17 条目 / 3,606,872 B）；Actions `smoke` `53175213124` / Pages `53175211707` success、`built@4d5a3ab`；GitHub Release `v49.2.0` Latest（published 2027-01-01T17:45:37Z，body 18,070 字符）；回填提交 `docs: record v49.2.0 release`（待 Lead commit；哈希待补记）。全套回归 r1 **16 步 / 18 套件 / 1,421 条全过（`allOk=true`）**；性能 60 s 单轮 avgFps 235.5（与基线持平、无明显回归）。基线：上一正式版 **v49.1.1**（发布提交 `54d1e53`；文档回填 `5f2b0fa`、补记 `65e73b6`）；v49.0.0 内容包（进化/合成 + 自定义挑战码 UGC）候选从未单独发布，已包含在 v49.1.0 起各版中。
 > **itch.io 仍暂停同步**（用户规则）：v49.2.0 **只发 GitHub**（GitHub Release / Pages / 文档）；**itch 停留 v49.1.0**（v49.1.1 与 v49.2.0 均未动 itch），itch 页面 / 描述 / 安装说明 / Devlog / 截图 / 包一律不动。见 [docs/ITCH_PAGE.md](ITCH_PAGE.md) §25（与 §24）。
 > 候选入口 `index.html`：**1,199,241 字节**，SHA-256 `9B163F80C7643DB2FBF838FE81283FC943C1721FB63CB2039CC27F55251FD8BB`；**64 个 src 模块**，scriptBytes **1,197,679**（**19,430 行**）；`src/snapshot.json`：`version=v49.2.0`、`bytes=1199241`、`sha256=9B163F80…D8BB`、`scriptInnerBytes=1197679`、`modules=64`
 > 类型：**体验补丁「2.5D 打磨」**——档位 1 GL 定向补齐（A：看板 / 环境；B：FX camera-facing billboard）+ C 随机流泄漏修复 + D 手柄相机绑定 + E 触屏右摇杆瞄准过 YAW 修正。**R3 相机语义（v49.1.1）不变**；不改玩法数值 / AI / 波次 / 卡牌 / 进化 / 自定义码 / 存档结构。
@@ -10,10 +10,10 @@
 | 分支 / 步骤 | 提交 | 说明 |
 |---|---|---|
 | 线上基线（发布前） | `65e73b6` | `docs: note v49.1.1 docs-backfill verification in release record`（v49.1.1 补记 = 发布前 `origin/main`）；线上 v49.1.1（发布提交 `54d1e53`、文档回填 `5f2b0fa`、补记 `65e73b6`）；itch 停留 v49.1.0 |
-| v49.2.0 候选实现（工作树） | **待回填** | A–E：`src/js/{00-core,02-config,06-art-tokens,08-input,12-player,22-draw-cache-tiles,34-qa-hooks,38-webgl-core,41-gl-scene-update,43-gl-colossus-art,47-gl-fx-pools,49-gl-fx-trail-pools,50-gl-fx-update,51-overlay2d,62-v491-freelook,63-main-loop}.js`、`src/manifest.json`、`src/snapshot.json`、`src/template.html`、`index.html`、`tools/ci-smoke.mjs`（锚点）；64 模块不变 |
-| 发布 | **待回填** | 预期只动根 `manifest.json` / `sw.js` / `package.json` / 新增 `index.v49.2.0.html` / 新增 `dist/TINCAN-v49.2.0.zip`（不改 `src/` 与 `index.html`；**不更新 itch**） |
-| 文档 | 本文等 6 份新文档 + README×2 / ENGINEERING / GAMEPLAY / ITCH §25 | `RELEASE_NOTES_v49.2.0.md`、`CHANGELOG_v49.2.0.md`、`KNOWN_LIMITATIONS_v49.2.0.md`、`ROLLBACK_v49.2.0.md`、`perf/PERF_SUMMARY_v49.2.0.md`、`project/RELEASE_RECORD_v49.2.0.md`（候选态，发布后回填） |
-| 回填提交 | **待回填** | Lead 发布后写入发布实数（只动文档与 README）；r1 / 性能结果已回填 |
+| v49.2.0 实现 | `b536aa6`（21 files changed **+337/−115**） | A–E：`src/js/{00-core,02-config,06-art-tokens,08-input,12-player,22-draw-cache-tiles,34-qa-hooks,38-webgl-core,41-gl-scene-update,43-gl-colossus-art,47-gl-fx-pools,49-gl-fx-trail-pools,50-gl-fx-update,51-overlay2d,62-v491-freelook,63-main-loop}.js`、`src/manifest.json`、`src/snapshot.json`、`src/template.html`、`index.html`、`tools/ci-smoke.mjs`（锚点）；64 模块不变 |
+| 发布 | **`4d5a3ab`**（`4d5a3abe7e556ed6c319f69c846ebc61e83c7c8f`） | `Release TINCAN v49.2.0: 2.5D polish (GL board/sky polish, billboards, RNG isolation, gamepad camera, touch aim yaw), PWA v49.2.0, GitHub-only (itch stays v49.1.0)`；**5 files changed +19,471/−7**：只动根 `manifest.json` / `sw.js` / `package.json` / 新增 `index.v49.2.0.html` / 新增 `dist/TINCAN-v49.2.0.zip`（不改 `src/` 与 `index.html`；**不更新 itch**）；push `65e73b6..4d5a3ab main -> main` |
+| 候选文档 | `39f5bd7`（11 files changed **+837/−67**） | 本文等 6 份新文档 + README×2 / ENGINEERING / GAMEPLAY / ITCH §25：`RELEASE_NOTES_v49.2.0.md`、`CHANGELOG_v49.2.0.md`、`KNOWN_LIMITATIONS_v49.2.0.md`、`ROLLBACK_v49.2.0.md`、`perf/PERF_SUMMARY_v49.2.0.md`、`project/RELEASE_RECORD_v49.2.0.md`（候选态 + r1 / 性能回填；发布实数由本次回填写入） |
+| 回填提交 | `docs: record v49.2.0 release`（待 Lead commit；哈希待补记） | 写入发布实数（只动文档与 README）；r1 / 性能结果已在上一步回填 |
 
 ## Added
 
@@ -56,10 +56,10 @@
 | `src/manifest.json` | 64 模块 | `version` → `v49.2.0`、`scriptBytes` 1,197,679 |
 | 合计 | 64 模块 / 19,319 行 / 1,187,529 B → **64 模块 / 19,430 行 / 1,197,679 B** | `index.html` 与 `src/snapshot.json` 由 `node tools/build.mjs` 重建：`version=v49.2.0`、`bytes=1199241`、`sha256=9B163F80…D8BB`、`scriptInnerBytes=1197679`、`modules=64` |
 | `tools/ci-smoke.mjs` | 锚点 | `EXPECTED_VERSION='v49.2.0'`、`EXPECTED_INDEX_SHA256=9B163F80C7643DB2FBF838FE81283FC943C1721FB63CB2039CC27F55251FD8BB`、`EXPECTED_INDEX_BYTES=1199241` |
-| 根 `manifest.json` / `sw.js` / `package.json` | 候选阶段仍 v49.1.1 | **由发布提交切换**（待回填）：`TINCAN 铁罐 v49.2.0` / `CACHE='tincan-v49.2.0'`、`CORE` 含 `./index.v49.2.0.html` / `package.json` `49.2.0`；新增 `index.v49.2.0.html`、`dist/TINCAN-v49.2.0.zip`；不改 `src/` 与 `index.html` |
+| 根 `manifest.json` / `sw.js` / `package.json` | v49.1.1 → **v49.2.0**（发布提交 `4d5a3ab`） | 已切为 `TINCAN 铁罐 v49.2.0`（1,406 B）/ `CACHE='tincan-v49.2.0'`、`CORE` 含 `./index.v49.2.0.html`（1,063 B）/ `package.json` `49.2.0`（448 B）；新增 `index.v49.2.0.html`、`dist/TINCAN-v49.2.0.zip`（1,355,170 B / `89B3EFE8…FA65`）；不改 `src/` 与 `index.html` |
 
 - **未改**：`36-pause-settings.js`（327 / 18,791，本版未动）、`48-gl-fx-casings.js`、`39`、其余模块；`OPT.keys` 9 动作、设置 19 行、成就 11、军械库 11 件 295、`V48_MODS` 11、`UPGS` 22、`V49_EVOS` 8；玩法数值 / AI / 波次 / 卡牌 / 进化 / 自定义码 / 存档结构；R3 相机语义（0–85° 可玩 + `X` 180° 展示、2D 同限）；2D 回退视觉。
-- **文档**：新 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/CHANGELOG_v49.2.0.md`、`docs/KNOWN_LIMITATIONS_v49.2.0.md`、`docs/ROLLBACK_v49.2.0.md`、`docs/perf/PERF_SUMMARY_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md`；`README.md` / `README.en.md` 切 v49.2.0 候选态（线上仍 v49.1.1、itch 停留 v49.1.0）；`docs/GAMEPLAY_zh.md` 追加 v49.2.0 小节；`docs/ENGINEERING_zh.md` 更新头注 / §4 统计 / 模块行 / 新增 §6.8；`docs/ITCH_PAGE.md` 文末追加 §25（§24 及以前不动）。v49.1.x / v49.1.0 旧文档未改内容。
+- **文档**：新 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/CHANGELOG_v49.2.0.md`、`docs/KNOWN_LIMITATIONS_v49.2.0.md`、`docs/ROLLBACK_v49.2.0.md`、`docs/perf/PERF_SUMMARY_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md`；`README.md` / `README.en.md` 切 v49.2.0（当时候选态，线上 v49.1.1、itch 停留 v49.1.0；发布后回填为已发布态）；`docs/GAMEPLAY_zh.md` 追加 v49.2.0 小节；`docs/ENGINEERING_zh.md` 更新头注 / §4 统计 / 模块行 / 新增 §6.8；`docs/ITCH_PAGE.md` 文末追加 §25（§24 及以前不动）。v49.1.x / v49.1.0 旧文档未改内容。
 
 ## Fixed
 
@@ -81,7 +81,7 @@
 - **R3 相机**：不变（可玩俯仰 0–85°、`X` 180° 展示、`OPT.tilt` 可玩带 0–85、旧档 `tilt>85` 夹 85°、2D 同限）。
 - **手柄**：不按 `LB` 时与 v49.1.1 完全一致（右摇杆瞄准、D-pad / 左摇杆移动、A 冲刺…）；`LB` 修饰只在按住时生效；`LB+B` 复位；展示中 Start / Back / B 退出（不弹暂停）。`padInfo()` 旧字段不变、新增字段为附加。
 - **触屏**：仅右半屏瞄准方向修正（过 YAW）；移动 / 冲刺 / 双指相机手势不变。
-- **PWA**：候选阶段根 `manifest.json` / `sw.js` / `package.json` 仍为 v49.1.1；发布提交切 `tincan-v49.2.0` / `index.v49.2.0.html`（**待回填**）。`index.v49.1.1.html` / `index.v49.1.0.html` / `index.v48.1.0.html` 回退入口保留。
+- **PWA**：发布提交 `4d5a3ab` 已把根 `manifest.json` / `sw.js` / `package.json` 切到 v49.2.0 / `tincan-v49.2.0` 并新增 `index.v49.2.0.html`（1,199,241 B / `9B163F80…D8BB`）。`index.v49.1.1.html` / `index.v49.1.0.html` / `index.v48.1.0.html` 回退入口保留。
 - **itch**：**不更新**（仍暂停；停留 v49.1.0）。
 
 ## 测试与文件清单
@@ -92,11 +92,11 @@
 | `node --test tools/build.test.mjs` | **5/5** |
 | `node tools/ci-smoke.mjs` | **13/13 PASS**（锚点已刷到 `v49.2.0` / `9B163F80…D8BB` / `1199241`） |
 | `v492/qa/v492-smoke.mjs`（新，15 条：A1 / B1 / B2 / C1 / C2 / C3 / C4 / D1–D5 / E1 / E2 / Z） | **15/15 PASS**（`v492/v492-smoke-r3.log`：`SUMMARY: pass=15 fail=0 total=15`） |
-| `v491/qa/freelook-smoke.mjs`（旧 68 条，v49.2.0 候选） | **68/68 PASS**（`v492/freelook-v492.log`：`pass=68 fail=0 total=68`） |
+| `v491/qa/freelook-smoke.mjs`（旧 68 条，v49.2.0） | **68/68 PASS**（`v492/freelook-v492.log`：`pass=68 fail=0 total=68`） |
 | 全套回归 r1（`v492/run-qa.mjs r1`，**16 步 / 18 套件**；`v492/run-qa-r1.log`、`v492/logs-r1/`） | **ALL PASS —— 16 步 / 18 套件 / 1,421 条全过，`allOk=true`**（verify-v491 ALL PASS：qa_daily **89/89**、qa_i18n **132/132**、ci-smoke **13/13**；freelook **68/68**；**v492 15/15**；pad **98/98**；access **47/47**；boss3 **94/94**；elite **58/58**；armory2 **99/99**；integration **64/64**〔1.3–1.5 Heat 0 逐字节 === v46.0.0 仍过〕；extra **26/26**；qa_v48_daily2 **112/112**；qa_v48_modes **122/122**；test-pad481 **112/112**；test-ux481 **58/58**；qa_v49_evolve **88/88**；qa_v49_custom **126/126**；合计 89+132+13+68+15+98+47+94+58+99+64+26+112+122+112+58+88+126 = 1,421）；r1 无失败、无代码改动 |
 | 性能（60 s live demo，1 轮，`v46.1/perf/perf-spike.mjs`，2560×1600 / qlt=2 / gl=1 / yaw=40 / demo=1 / wave=1 / art=rustforge；日志 `v492/perf/perf-a.log`、`v492/perf/raw/v49.2-final-a-r1.*`） | **avgFps 235.5**、dt **4.2 / 4.3 / 4.3 / 33.4 / 175.1 ms**、work mean **1.57**（p99 3.2 / max 176.1）、calls 均 **85.1**（p95 171 / max 200）、tris 均 **10,487.3**（max 25,190）、heap max **29.01 MB**、longtasks **3**、frames 14,151、pageErrors 0 / probeErrors 0、loadMs 4,990、wave 1–6；对比 v49.1.0 官方两轮 232.72 / 237.05、calls 82.9 / 73.5、tris 10,961 / 9,465、work mean 1.59 / 1.38 → **持平、无明显回归**（calls 均 +2.2 属同量级）；仅默认 tilt 33°、未采样 85° / 180° / 手柄相机（`docs/perf/PERF_SUMMARY_v49.2.0.md`） |
-| Actions / Pages / Release `v49.2.0` / 线上冒烟 / `dist/TINCAN-v49.2.0.zip` | **待回填**（Lead 发布后） |
-| 发布记录 `docs/project/RELEASE_RECORD_v49.2.0.md` | 已建（候选态） |
+| Actions / Pages / Release `v49.2.0` / 线上冒烟 / `dist/TINCAN-v49.2.0.zip` | **已填**：Actions `smoke` `53175213124` success / Pages `53175211707` success / `built@4d5a3ab`；Release `v49.2.0` Latest published 2027-01-01T17:45:37Z（body 18,070 字符，资产 digest `sha256:89b3efe8…fa65`）；线上冒烟 `ver=v49.2.0` / `title="TINCAN v49.2.0"` / `renderGL=true` / `sw=true` / `tiltMax=85` / 0 异常；zip 1,355,170 B / `89B3EFE8…FA65`（17 条目 / 3,606,872 B） |
+| 发布记录 `docs/project/RELEASE_RECORD_v49.2.0.md` | 已建并回填发布实数（2027-01-02） |
 
 ### 测试适配记录（已填）
 
@@ -109,4 +109,4 @@
 - ~~60 s perf 采样数字~~ —— 已采样 1 轮（`v49.2-final-a-r1`：avgFps 235.5、calls 均 85.1、tris 均 10,487.3、pageErrors 0；见 `docs/perf/PERF_SUMMARY_v49.2.0.md`）；未采样 85° / 180° 展示与手柄相机操作；截图字节以文件实测为准。
 - 任何既有数值 / 阈值 / 公式调整；真人平衡校准；主题 6「霜港」；独立「进化图鉴 / 说明屏」；自定义挑战排行榜 / 云同步 / 反作弊。
 - itch 同步（**仍暂停**；itch 停留 v49.1.0，待用户另行说明）；itch 描述 / 安装说明 / Devlog / 截图不更新。
-- 发布本身（Release / Pages / 文档回填）—— 待 Lead 发布后回填（待回填）。
+- ~~发布本身（Release / Pages / 文档回填）~~ —— 已于 2027-01-02 完成（发布提交 `4d5a3ab`；GitHub Pages / GitHub Release `v49.2.0` 上线；**itch 未动**）；回填提交 `docs: record v49.2.0 release` 待 Lead commit（哈希待补记）。

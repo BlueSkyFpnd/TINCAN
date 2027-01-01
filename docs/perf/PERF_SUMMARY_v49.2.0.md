@@ -1,7 +1,7 @@
 # TINCAN v49.2.0 性能摘要（PERF SUMMARY）
 
-> 日期：2027-01-02 ｜ 版本：**v49.2.0（发布候选 local-ready，仅 GitHub；尚未发布）** ｜ 候选被测：`v491/release/index.html`（= `github-publish/index.html` 候选，**1,199,241 B**，SHA-256 `9B163F80C7643DB2FBF838FE81283FC943C1721FB63CB2039CC27F55251FD8BB`，64 模块 / scriptBytes 1,197,679 / 19,430 行）
-> **状态：已采样 —— 1 轮 60 s**（日志 `v492/perf/perf-a.log`、原始 `v492/perf/raw/v49.2-final-a-r1.{raw,summary}.json` + `.cpuprofile`）；结论：与 v49.1.0 官方两轮基线持平、无明显回归。发布类字段（发布提交 / 入口副本 / zip / Release / Actions / Pages / 线上冒烟等）仍待 Lead 发布后回填。
+> 日期：2027-01-02 ｜ 版本：**v49.2.0（已发布 2027-01-02，GitHub 上线；发布提交 `4d5a3ab`；仅 GitHub，itch 未动）** ｜ 被测入口：`v491/release/index.html`（= 已发布 `github-publish/index.html`，**1,199,241 B**，SHA-256 `9B163F80C7643DB2FBF838FE81283FC943C1721FB63CB2039CC27F55251FD8BB`，64 模块 / scriptBytes 1,197,679 / 19,430 行）
+> **状态：已采样 —— 1 轮 60 s**（日志 `v492/perf/perf-a.log`、原始 `v492/perf/raw/v49.2-final-a-r1.{raw,summary}.json` + `.cpuprofile`）；结论：与 v49.1.0 官方两轮基线持平、无明显回归。发布类字段已回填（发布提交 `4d5a3ab`；`dist/TINCAN-v49.2.0.zip` 1,355,170 B / `89B3EFE8…FA65`；GitHub Release `v49.2.0` Latest published 2027-01-01T17:45:37Z；详见 `docs/project/RELEASE_RECORD_v49.2.0.md`）。
 > 说明：v49.2.0 只「补齐 / 打磨」GL 观感并修复视觉随机流，不改玩法逻辑、AI、波次、卡牌与 2D 回退视觉；性能关注点为 A 新增的 5 个 Mesh（4 `boardRim` + 1 `underMesh`）、3 张程序化贴图（512² `underMat` / 256² `baseMat` tile）与 `scene.fog` 对帧时 / draw call / tris 的影响，以及 C 让相机收尾 / `refreshView` / `rebuildFilters` / `buildFloorCells` 不再消耗 `grnd()` 后视觉侧开销的变化。
 
 ## 1. 采样配置
@@ -12,7 +12,7 @@
 | 视口 / 画质 | 2560×1600@1 / `qlt=2` / `gl=1` |
 | URL 参数 | `?demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`（与 v49.1.0 官方两轮同构型）；seed 43；warm 2 s |
 | 硬件 / 浏览器 | Chrome/159.0.8154.113；ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)；视口 2560×1600@1（与 v49.1.0 官方两轮同坐标） |
-| 被测入口 | `v491/release/index.html`（= v49.2.0 候选，1,199,241 B / `9B163F80…D8BB`） |
+| 被测入口 | `v491/release/index.html`（= v49.2.0 发布内容，与线上 `index.html` 同字节：1,199,241 B / `9B163F80…D8BB`） |
 | 日志 / 原始数据 | `v492/perf/perf-a.log`；`v492/perf/raw/v49.2-final-a-r1.{raw,summary}.json` + `v49.2-final-a-r1.cpuprofile` |
 | 运行状态 | loadMs **4,990**；elapsed **67.74 s**；finalState：mode play、wave **6**、kills 32、score 695、simT 62.41、title「TINCAN · 铁罐 v49.2.0」、perfOpt 2、art A、gl hdrEnabled true / programs 34 / geometries 77 / textures 38；wavesSeen 1–6；modeMs play 54,958.5 / cards 122.2 / between 4,948.8 |
 
@@ -53,7 +53,7 @@
 
 ```powershell
 # 工具：v46.1/perf/perf-spike.mjs（1 轮 60 s；视口 2560×1600@1 / qlt=2 / gl=1 / yaw=40 / art=rustforge / demo=1 / wave=1 / seed=43 / warm=2s）
-# 本轮实际命令行与日志见 v492/perf/perf-a.log；被测入口 v491/release/index.html（= v49.2.0 候选，1,199,241 B / 9B163F80…D8BB）
+# 本轮实际命令行与日志见 v492/perf/perf-a.log；被测入口 v491/release/index.html（= v49.2.0 发布内容，1,199,241 B / 9B163F80…D8BB）
 ```
 
 - 原始数据：`v492/perf/raw/v49.2-final-a-r1.raw.json`、`v49.2-final-a-r1.summary.json`、`v49.2-final-a-r1.cpuprofile`；运行日志 `v492/perf/perf-a.log`。

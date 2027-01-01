@@ -689,18 +689,18 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ## 25. v49.2.0 仍仅 GitHub（itch 停留 v49.1.0，无动作）
 
-> 状态：**v49.2.0（体验补丁「2.5D 打磨」，2027-01-02）为发布候选 local-ready，仅 GitHub，尚未发布**；按用户规则（2027-01-02：「itch.io 的同步版本更新就到这里吧…之后一段时间的版本我们同步到 GitHub 上就行了。itch.io 的话，等我再说明。」），**v49.2.0 只发 GitHub（GitHub Release / GitHub Pages / 文档），itch 仍暂停同步、无任何动作**——**itch 停留 v49.1.0**（v49.1.1 与 v49.2.0 均未动 itch）。v49.2.0 的发布类字段（发布提交 / Actions / Pages / GitHub Release `v49.2.0` / 线上冒烟 / `index.v49.2.0.html` / `dist/TINCAN-v49.2.0.zip` 字节与 SHA / 回填提交）**待回填**，见 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md` 与 `README.md`。**§24 及以前保持原文不动。**
+> 状态：**v49.2.0（体验补丁「2.5D 打磨」，2027-01-02）已发布 GitHub（发布提交 `4d5a3ab`；GitHub Pages / GitHub Release `v49.2.0` 已上线），且只发 GitHub**；按用户规则（2027-01-02：「itch.io 的同步版本更新就到这里吧…之后一段时间的版本我们同步到 GitHub 上就行了。itch.io 的话，等我再说明。」），**v49.2.0 只发 GitHub（GitHub Release / GitHub Pages / 文档），itch 仍暂停同步、无任何动作**——**itch 停留 v49.1.0**（v49.1.1 与 v49.2.0 均未动 itch）。v49.2.0 发布实数（发布提交 `4d5a3ab` / Actions `53175213124`、`53175211707` / Pages `built@4d5a3ab` / GitHub Release `v49.2.0` Latest published 2027-01-01T17:45:37Z / 线上冒烟 `ver=v49.2.0` 0 异常 / `index.v49.2.0.html` = 1,199,241 B / `dist/TINCAN-v49.2.0.zip` 1,355,170 B / `89B3EFE8…FA65` / 回填提交 `docs: record v49.2.0 release` 待 Lead commit）已回填到 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md` 与 `README.md`。**§24 及以前保持原文不动。**
 
 ### 25.1 口径（继承 §24 用户决定）
 
 - 用户 2027-01-02 决定（原文见 §24.1）：**itch.io 的同步版本更新到 v49.1.0 为止**，v49.1.0 是 itch 上最后一个同步版本；**自 v49.1.1 起后续版本只发 GitHub**；itch.io 何时恢复同步、恢复后从哪个版本开始，**待用户另行说明**。
 - 在用户另行说明前，**v49.2.0 不更新 itch**：不上传 / 不新建 / 不删除任何 itch 文件；**不更新页面描述**（保持 v8：`v491/launch/ITCH_DESCRIPTION_v8.html`，35,700 字符 / 36,230 B / 156 行）；不更新下载与安装说明；不发 Devlog（最新仍为 `1951468`）；不追加 / 不删除截图（保持 18 张 + 封面）；不改 itch 编辑页（5827200）的任何字段。
-- v49.2.0 的 GitHub 发布类字段待 Lead 发布后回填到 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/CHANGELOG_v49.2.0.md`、`docs/KNOWN_LIMITATIONS_v49.2.0.md`、`docs/ROLLBACK_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md`、`docs/perf/PERF_SUMMARY_v49.2.0.md` 与 `README.md` / `README.en.md`；**itch 侧没有任何待回填**。
+- v49.2.0 的 GitHub 发布类字段已回填到 `docs/RELEASE_NOTES_v49.2.0.md`、`docs/CHANGELOG_v49.2.0.md`、`docs/KNOWN_LIMITATIONS_v49.2.0.md`、`docs/ROLLBACK_v49.2.0.md`、`docs/project/RELEASE_RECORD_v49.2.0.md`、`docs/perf/PERF_SUMMARY_v49.2.0.md` 与 `README.md` / `README.en.md`；**itch 侧无任何遗留占位**。
 
 ### 25.2 itch 现状（保持 v49.1.0，未动）
 
 - 页内 Run game 加载 `tincan-html5-v49.1.0.zip`（1,220,935 B / `B608E3C5725DE626211126227B995AA063337965C9E6812396C3DC5728875A7D`，11 条目）；离线包 `TINCAN-v49.1.0.zip`（1,317,599 B / `18FEA621EE2FAD4E11372FCF216F7944D3B961B75D0040387CA9BEC2BB591007`，17 条目）；页面描述 v8；Devlog `1951468`（Published）；18 张截图 + 封面；公开页 <https://cest.itch.io/tincan> 。详见 §23（**§23 及以前保持原文不动**）。
-- **itch 上的版本落后于 GitHub Pages 是预期状态**（itch 为 v49.1.0；GitHub Pages 在 v49.2.0 发布后为 v49.2.0，当前仍为 v49.1.1）——用户决定后 itch 页面的描述 / 安装说明不再声明新版本号，也不添加「已停止同步」之类的 itch 侧改动（除非用户另行说明）。
+- **itch 上的版本落后于 GitHub Pages 是预期状态**（itch 为 v49.1.0；GitHub Pages 现为 v49.2.0，2027-01-02 上线）——用户决定后 itch 页面的描述 / 安装说明不再声明新版本号，也不添加「已停止同步」之类的 itch 侧改动（除非用户另行说明）。
 - **v49.2.0 明确没有 itch 包 / itch 包名 / itch 上传动作**；也不存在 `tincan-html5-v49.2.0.zip`。
 
 ### 25.3 回退 / 恢复口径
