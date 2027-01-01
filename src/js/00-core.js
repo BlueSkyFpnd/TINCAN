@@ -9,4 +9,4 @@ let ctx = cv.getContext('2d', { alpha:true });
 const T = 30;                       // 瓦片边长（逻辑单位）
 const GH_MIN = 14, GH_MAX = 21;     // 纵向行数允许范围
 let W = 960, H = 540, GW = 32, GH = 18;   // 世界尺寸随屏幕比例变化
-const VER = 'v48.0.0';
+const VER = 'v48.1.0';

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="TINCAN"/>
-<title>TINCAN · 铁罐 v48.0.0</title>
+<title>TINCAN · 铁罐 v48.1.0</title>
 <style>
   html,body{margin:0;height:100%;background:#08070c;overflow:hidden;touch-action:none;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -40,7 +40,7 @@ let ctx = cv.getContext('2d', { alpha:true });
 const T = 30;                       // 瓦片边长（逻辑单位）
 const GH_MIN = 14, GH_MAX = 21;     // 纵向行数允许范围
 let W = 960, H = 540, GW = 32, GH = 18;   // 世界尺寸随屏幕比例变化
-const VER = 'v48.0.0';
+const VER = 'v48.1.0';
 /* ===== i18n (v46 线路 B): 运行时语言切换 + 内联英文词典 ===== */
 function i18nBootLang(){
   const q = (function(){ try{ return new URLSearchParams(location.search).get('lang'); }catch(e){ return null; } })();

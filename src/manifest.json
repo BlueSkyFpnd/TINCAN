@@ -1,9 +1,9 @@
 {
   "name": "TINCAN · 铁罐",
-  "version": "v48.0.0",
+  "version": "v48.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1075045,
+  "scriptBytes": 1126079,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -56,8 +56,8 @@
     {
       "file": "js/08-input.js",
       "title": "输入（键盘/鼠标/触屏）",
-      "lines": 411,
-      "bytes": 19837
+      "lines": 416,
+      "bytes": 20261
     },
     {
       "file": "js/09-particles.js",
@@ -320,8 +320,8 @@
     {
       "file": "js/52-main-draw.js",
       "title": "主绘制 draw()",
-      "lines": 203,
-      "bytes": 8079
+      "lines": 206,
+      "bytes": 8435
     },
     {
       "file": "js/53-theme-weather.js",
@@ -344,20 +344,20 @@
     {
       "file": "js/56-v48-modes.js",
       "title": "v48 模式与词缀：V48_MODS、周常、Boss Rush、无尽、模式面板",
-      "lines": 693,
-      "bytes": 36406
+      "lines": 694,
+      "bytes": 36534
     },
     {
       "file": "js/57-v481-gamepad.js",
       "title": "v48.1 手柄菜单焦点：标题/模式面板/面板/选卡/整备/暂停设置/结算/车间 焦点导航与激活",
-      "lines": 1,
-      "bytes": 205
+      "lines": 428,
+      "bytes": 19309
     },
     {
       "file": "js/58-v481-share.js",
       "title": "v48.1 成绩分享卡（PNG）、解锁进度提示、首用引导与模式说明",
-      "lines": 1,
-      "bytes": 108
+      "lines": 656,
+      "bytes": 31130
     },
     {
       "file": "js/59-v48-themes.js",
