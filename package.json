@@ -1,7 +1,7 @@
 {
   "name": "tincan",
   "private": true,
-  "version": "48.1.0",
+  "version": "49.1.0",
   "description": "TINCAN · 铁罐 — single-file HTML5 arena shooter; src/ modules build to index.html, zero-dependency QA under tools/qa/",
   "license": "MIT",
   "scripts": {
