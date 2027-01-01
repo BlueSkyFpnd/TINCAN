@@ -367,13 +367,13 @@
     },
     {
       "file": "js/60-v49-evolve.js",
-      "title": "v49 进化/合成占位（c 线：60-v49-evolve.js）",
+      "title": "v49 进化/合成：V49_EVOS 8 条配方 / v49EvoCheck / Header / __v49Evo",
       "lines": 146,
       "bytes": 8132
     },
     {
       "file": "js/61-v49-custom.js",
-      "title": "v49 自定义挑战码占位（a 线：61-v49-custom.js）",
+      "title": "v49 自定义挑战码 UGC：TINCAN-C 码制 / 本周精选 / 本码最佳 / __v49Custom",
       "lines": 421,
       "bytes": 17898
     },
