@@ -563,3 +563,52 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 - **itch 编辑页**：`tincan-html5-v48.1.0.zip` 上传 Success（2027-01-01 11:49:00 UTC，已勾「该文件将在浏览器中运行」）；`TINCAN-v48.1.0.zip` 上传 Success（11:49:44 UTC，Executable，Win/Linux/macOS 三平台已勾、未勾 browser play）；旧 `tincan-html5-v48.0.0.zip`、`TINCAN-v48.0.0.zip` 已删除（弹窗勾确认后 Delete）；描述 v7 与安装说明已保存；截图追加 5 张（`ux-06-modes-unlocked.png` 38,223 B / `ux-07-modes-en.png` 42,853 B / `ux-01-over-daily-chip.png` 111,844 B / `over-normal-focus-reset.png` 93,201 B / `ux-card-daily.png` 843,820 B，均 < 3 MB），保存后 F5 为 15 张（原 10 张保留）；F5 核对：新描述 / 新包名 / 新安装说明 / 新 Devlog 均在，`tincan-html5-v48.0.0.zip` / `TINCAN-v48.0.0.zip` / `同一份 v48.0.0` / `v48.0.0 browser build` 均 0 次；公开页 curl 200 含 `TINCAN-v48.1.0.zip` / `New in v48.1.0` / `Gamepad everywhere` / `Share card` / `html_embed_widget` / `Run game`，顶部提示「新增5张图片」。
 - **itch 页内试玩**：公开页点「Run game」→ 加载出标题界面（TINCAN 铁罐、继续 · 第 65 波 / 开始战斗 / 每日挑战 / 改装车间 / 设置 / 成就 / 战绩 / HEAT 0 / 镜头档 / 选择起点）；iframe 即本次上传的 `tincan-html5-v48.1.0.zip`（其 `index.html` 与已校验的 1,128,095 B / `4D47D53E…44EE` 逐字节相同，同一入口在 Pages 真机冒烟读出 `ver=v48.1.0`）。**未在 itch iframe 内交互走到结算屏 / 模式面板**（以包字节 + Pages 同入口冒烟代替）。
 - **文档回填**：本 §21、`docs/project/RELEASE_RECORD_v48.1.0.md` 与各 v48.1.0 文档的发布数据经 `docs: record v48.1.0 release` 提交推送（不改 `index.html` / `src/` / `manifest.json` / `sw.js` / `dist/`）；线上 `index.html` 二次核对仍为 1,128,095 B / `4D47D53E…44EE`（见 `RELEASE_RECORD_v48.1.0.md` 文末补记）。
+
+---
+
+## 22. v49.0.0 上线记录（发布进行中）
+
+> 状态：**发布候选（local-ready），尚未上线**。本地 `main` 已含 v49.0.0 全部候选内容，候选内容基线 `f160f03`（未 push）；**用户尚未说「发布」**——Release `v49.0.0`、GitHub Pages、itch 两包 / 描述 v8 / 安装说明 / Devlog 一律**待回填**。发布方收到明确「发布」后按 §22.3 执行，并把本节的「待回填」逐项写入。
+> 版本 **v49.0.0** · 发布日 2027-01-01 · 类型：内容/玩法包（a 自定义挑战码 UGC + c 进化/合成）。候选入口 `index.html`（发布时另存 `index.v49.0.0.html`），**1,163,215 字节**，SHA-256 `92A6286107874791B3D6A44FB4B3096B766FF437AA56E44334216C4B9A5B3605`（**63 个 src 模块**，scriptBytes 1,161,653，18,923 行；`<title>TINCAN · 铁罐 v49.0.0</title>`、`VER='v49.0.0'`；指纹以 HEAD `f160f03` 为准，若 QA 修复导致变化由发布方收尾同步）。
+> 提交链：`f051594`（v48.1.0 收尾）→ `fadf2b5`（v49 D0：`60-v49-evolve` / `61-v49-custom` 占位，`60-main-loop` → `62-main-loop`）→ `a5a0303` + `19b0e0f`（evolve 线）→ `9c73dd3`（custom 线）→ `b3f6d04`（merge evolve）→ `a97e0d2`（merge custom）→ `1dbb11e`（浮层副标题同步 custom）→ `f160f03`（bump v49.0.0 + ci-smoke 锚点）→ **发布提交：待回填**。基线 v48.1.0（发布提交 `27e17d1`，入口 `index.v48.1.0.html` 1,128,095 字节 / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`，61 模块）。
+
+### 22.1 这一版写进页面描述的要点（页面描述 v7 → v8）
+
+- **进化/合成（Evolution / Fusion）**（`src/js/60-v49-evolve.js`，147 行 / 8,132 B）：22 条升级线中取 16 条组成 **8 条进化配方**——两条源线都达到配方等级时，**选卡（`clickCard`）后自动判定**并触发：一次性把效果写进 `P` / `S` → `clampStats()` → 两条源线**满级封存**（不再进抽卡池、从 pins 移除）→ 记录 `S.evos` → toast「进化！{名}」→ 金色 ring（不写 `flashA`）；每局每条只一次、幂等；自然对局一次选卡至多 1 条。8 条：弹幕风暴 `barrage`（束流 Lv4 + 穿甲弹 Lv3 → 弹丸 +2 · 穿透 +2 · 散射再减半 · 弹速 +15%）、相位壁垒 `phasewall`（相位护盾 Lv3 + 相位校准 Lv2 → 无敌 +1.2 s · 暴击 +10% · 每波回复 +1）、钢铁堡垒 `fortress`（附加装甲 Lv4 + 战地维修 Lv3 → 生命上限 +3 并回满 · 每波回复 +1 · 无敌 +0.6 s）、磁轨炮 `railgun`（长管炮 Lv5 + 磁轨加速 Lv2 → 弹速 ×1.25 · 穿透 +2 · 伤害 +2）、弹射风暴 `ricostorm`（跳弹 Lv4 + 弹射强化 Lv2 → 反弹 +3 · 弹射强化生效 · 弹丸 +1）、掠食者 `apex`（掠夺 Lv3 + 以战养战 Lv2 → 每 2 次击杀回复 1 生命 · 冲击波 +1 · 备用坦克 +1）、霰射核心 `scattercore`（双联装 Lv5 + 枪口爆破 Lv3 → 弹丸 +2 · 枪口爆破 +1 · 射击间隔 ×0.90 · 散射 ×0.75）、冰霜核心 `cryocore`（减速弹 Lv1 + 冲击波 Lv3 → 冲击波 +2 · 伤害 +1 · 暴击 +10% · 减速弹生效）。选卡屏标题下新增「**已进化 ✦ {名} · {名}**」一行；EN `Barrage Storm / Phase Bulwark / Iron Citadel / Railgun / Ricochet Storm / Apex Predator / Scatter Core / Cryo Core`；**不改** 22 张卡定义与既有数值，未触发时普通 Heat 0 与 v48.1.0 逐位一致。`S.evos` 随 `tincan.run` 存档 / 恢复并清洗（旧档缺省 `[]`）。
+- **自定义挑战码 UGC（Custom Challenge Codes）**（`src/js/61-v49-custom.js`，421 行 / 17,898 B）：新码制 **`TINCAN-C-<seed7>-<meta3>-<chk4>`**（25 字符；Crockford Base32；seed 32-bit 非 0；meta 15 bit = 难度 2 bit + 词缀位图 11 bit；chk4 = `FNV-1a32('TINCAN-CUSTOM|'+payload)` 低 20 bit；手抄容忍：小写 / 空格 / 省横线 / 省 `TINCAN` 前缀 / `O→0`、`I·L→1`）。编码**种子 + 1–3 条词缀 + 难度（简单 / 普通 / 困难）**，**同码同局**（同种子、同词缀、同难度、同地图与生成队列）；固定 Heat 0、第 1 波；**不写 `tincan.run` / `tincan.history`、不动 `tincan.best`、不发徽章 / Heat 解锁 / 成就**，退出恢复难度与随机流。模式面板「输入挑战码…」浮层加高（h 186→340）：保留输入框 / 确认 / 取消 / 内联错误，新增 **本周精选 3 档**（`精选 1 · 简单 · 1 词缀` / `精选 2 · 普通 · 2 词缀` / `精选 3 · 困难 · 3 词缀`，每周一随 ISO 周轮换，纯函数确定性、离线可用）与 **随机挑战**（随机种子、1–3 词缀、当前难度）。**本码最佳**：唯一新存档键 **`tincan.custom = {v:1, best:{[code]:{score,wave,ts}}, recent:[≤8]}`**（best ≤32 码、score 大者优、同分 wave 大者优；只在 custom 结算写入一次）。结算屏：`GAME OVER` + 分数 + tag「自定义 · {code} · {难度} · 词缀 {names} · 本码最佳 {best}」+ 三按钮「再战本码 / 复制成绩 / 返回标题」+ hint「同一挑战码同一局 · 把码发给朋友比分数」；分享文本 `v49cShareText()`；成绩卡 `mode='custom'`（modeTag「自定义挑战」/ EN `Custom Challenge`，lines 含挑战码、本码最佳、到达波次、击杀、难度·词缀；PNG 仍 1200×630，文件名 `tincan-custom-<日期>-<分数>.png`）；手柄结算焦点 `reset / copy / home / card`（默认 `reset`）。
+- **入口与文案**：模式面板仍 5 行，「输入挑战码…」行副标题改为「**每日回放 · 自定义挑战 · 本周精选**」（EN `Daily replays · Custom challenges · Weekly picks`）；`V48D_TXT.codeSub` 同步为「每日码回放最近 7 天 · 自定义码 TINCAN-C-XXXXXXX-XXX-XXXX」（EN 对应）；`V48D_TXT.codeHint` 同步；输入 `TINCAN-YYYYMMDD-XXXX` 仍走每日 / 回放，输入 `TINCAN-C-…` 走自定义。文案 `V49C_TXT` / `EN_V49C` + `EN_V49E`（18 条）整串并入 `EN`；EN 下无汉字。
+- **兼容性**：既有数值零改动（22 卡 / 词缀 11 / 深潜 / Boss Rush 阈值 / 时间奖励 / 周常 105 周逻辑 / `OPT.keys` 9 / 设置 19 / 成就 11 / 军械库 11 件 295 均不变）；新增 localStorage 键仅 `tincan.custom`；`tincan.run` 增可选 `S.evos`（`v:2` 不变）；旧版忽略新键与新字段；无新全屏闪白、无新外部资源、不联网；模块 61 → **63**（新增 `60-v49-evolve.js` / `61-v49-custom.js`，原 `60-main-loop.js` → `62-main-loop.js`）；PWA 缓存名发布时 `tincan-v48.1.0` → **`tincan-v49.0.0`**（候选仓库根 `manifest.json` / `sw.js` / `package.json` 仍为 v48.1.0，发布提交切换）。
+- **未做 / 已知限制（写入页面描述的边界）**：进化只在选卡路径触发（开局保底 / 起步补发不触发）；源线满级封存后不可再抽；含军械库卡的配方受持有门控；无独立「进化图鉴 / 说明屏」；平衡为设计值未真人校准；自定义码只编码 seed + 词缀 + 难度（不是防伪 / 防作弊），无昵称 / 无后端 / 无排行榜，好友互发靠复制文本 / 成绩卡；本周精选按本地日期 ISO 周轮换；自定义局不写续玩档（刷新重开）、不写战绩 / 不发成就徽章；挑战码浮层仍是 HTML DOM、手柄不覆盖输入与精选行点击；浮层高度 340，极小视口（高度约 <364）可能溢出（以合并后 r1 实测为准）；`qa_v49_*` 不在 CI；v48.1 / v48 既有边界继承。完整清单见 `docs/KNOWN_LIMITATIONS_v49.0.0.md`。
+
+### 22.2 发布物命名（全部待回填，由发布方在「发布」后写入）
+
+| 项 | 值 |
+|---|---|
+| 发布提交 | **待回填**（候选内容基线 `f160f03`；只动根 `manifest.json`（name → `TINCAN 铁罐 v49.0.0`）/ `sw.js`（`CACHE='tincan-v49.0.0'`、`CORE` 含 `./index.v49.0.0.html`）/ `package.json.version`（`49.0.0`）/ `index.v49.0.0.html` / `dist/TINCAN-v49.0.0.zip` / `docs/project/RELEASE_RECORD_v49.0.0.md`，不改 `src/` 与 `index.html`） |
+| 入口 `index.html` / `index.v49.0.0.html` | 候选 **1,163,215 字节**，SHA-256 `92A6286107874791B3D6A44FB4B3096B766FF437AA56E44334216C4B9A5B3605`（63 模块，scriptBytes 1,161,653）；副本字节 / 哈希**待回填** |
+| `dist/TINCAN-v49.0.0.zip`（离线包 / Release 资产） | **待回填**（字节数 / SHA-256 / 条目数 / 未压缩字节 / Release digest） |
+| `tincan-html5-v49.0.0.zip`（itch 页内试玩包） | **待回填**（字节数 / SHA-256 / 条目数 / 未压缩字节 / 上传时间 / 已勾「该文件将在浏览器中运行」） |
+| 页面描述 | v8：**待回填**（`v49/launch/ITCH_DESCRIPTION_v8.html` 字符数 / 字节数 / 行数；公开页 curl 核对 `TINCAN-v49.0.0.zip`、`New in v49.0.0`、旧包名 0 次） |
+| 下载与安装说明 | v49.0.0：**待回填**（`TINCAN-v49.0.0.zip`、`index.v49.0.0.html`） |
+| Devlog | **待回填**（标题 / id / URL / 封面 / 公开页 curl 结果） |
+| 包清单 | **待回填**（`v49/publish/dist-manifest.json`、`v49/launch/itch-html5-build/build-manifest.json` builtAt） |
+
+- 回退资产保留（不动）：v48.1.0 的 `index.v48.1.0.html`（1,128,095 字节 / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`）、`dist/TINCAN-v48.1.0.zip`（1,215,716 字节 / `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`）、itch `tincan-html5-v48.1.0.zip`（1,143,697 字节 / `FB0F44796E8F1E1C2031927BFE178438597E4A4052415F639EC6C2448DEEDAD0`）、GitHub Release `v48.1.0`；itch 上更早包按前例只保留最新两包（以实际执行为准）；完整回退步骤见 `docs/ROLLBACK_v49.0.0.md`。
+
+### 22.3 上线步骤（Lead / 用户执行；当前未执行）
+
+1. **确认**：用户明确说「发布」后才开始；在此之前保持「发布候选（local-ready）」，不 push、不建 Release、不动 itch。
+2. **发布提交（只动非 `src/` 文件）**：根 `manifest.json` name → `TINCAN 铁罐 v49.0.0`（description 同步）；`sw.js` `CACHE='tincan-v49.0.0'`、`CORE` 含 `./index.v49.0.0.html`；`package.json.version` → `49.0.0`；`index.html` 复制为 `index.v49.0.0.html`；写 `docs/project/RELEASE_RECORD_v49.0.0.md`；构建 `dist/TINCAN-v49.0.0.zip`（沿用 v48.1.0 打包口径，17 条目）；`git add` + `git commit`（标题 `Release TINCAN v49.0.0: evolutions & custom challenge codes …` 之类）并 `git push origin main`。**推送前复核** `node tools/build.mjs --check`、`node --test tools/build.test.mjs` 仍 PASS（发布提交不改 `src/` 与 `index.html`，哈希应保持 `92A62861…3605` / 1,163,215 B）。
+3. **等 Actions / Pages**：`smoke.yml`（`build --check` + `build.test` + `ci-smoke`，锚点已是 `v49.0.0` / `92A62861…3605` / `1163215`）应为 success；Pages `built@<发布提交>`。
+4. **GitHub Release**：`gh release create v49.0.0 dist/TINCAN-v49.0.0.zip --title "TINCAN v49.0.0" --notes-file docs/RELEASE_NOTES_v49.0.0.md`（Latest，非 draft / 非 prerelease）；记录资产字节数与 digest（`sha256:…`）。
+5. **itch**：打包 `tincan-html5-v49.0.0.zip`（`index.html` 即候选 + `vendor/three.min.js` + `manifest.json` + `icons/` 等，沿用 v48.1.0 打包口径）；编辑页上传 HTML5 包（勾「该文件将在浏览器中运行」）与 `TINCAN-v49.0.0.zip`（Executable，Win/Linux/macOS）；按前例删除上一版两包（以实际为准）；粘贴页面描述 v8（按 22.1 要点改写 `New in v49.0.0` 段：进化/合成、自定义挑战码、本周精选、本码最佳、成绩卡 custom、浮层 / 结算 / 手柄）；更新下载与安装说明；发 Devlog（General Update，封面 `cover-1200x630.png`）；刷新 itch 截图（可选：选卡屏「已进化」行、自定义挑战浮层、custom 结算屏、成绩卡 custom）。
+6. **线上核验 + 回填**：按 22.4 逐项核验，把 22.2 / 22.4 的「待回填」写入本文件、`docs/project/RELEASE_RECORD_v49.0.0.md`、`docs/RELEASE_NOTES_v49.0.0.md`、`docs/CHANGELOG_v49.0.0.md`、`docs/ROLLBACK_v49.0.0.md`、`docs/perf/PERF_SUMMARY_v49.0.0.md`、`README.md` / `README.en.md` 的 v49 段，`docs: record v49.0.0 release` 提交推送（不改 `index.html` / `src/` / `dist/`）。
+
+### 22.4 线上核验（全部待回填）
+
+- **GitHub Actions**：run id / 状态 / headSha —— **待回填**；Pages built@ —— **待回填**。
+- **GitHub Pages 线上**：`index.html` / `index.v49.0.0.html` 的 HTTP 状态 / 字节 / SHA-256（期望 200 / 1,163,215 B / `92A6286107874791B3D6A44FB4B3096B766FF437AA56E44334216C4B9A5B3605`）；`index.v48.1.0.html` 仍 200（回退入口）；`manifest.json` name「TINCAN 铁罐 v49.0.0」；`sw.js` `CACHE='tincan-v49.0.0'`、`CORE` 含 `./index.v49.0.0.html`；`dist/TINCAN-v49.0.0.zip` 200 / 字节 / SHA；`docs/RELEASE_NOTES_v49.0.0.md` 200；`package.json` 200 / `49.0.0` —— **待回填**。
+- **GitHub Release**：`v49.0.0`（Latest / 非 draft / 非 prerelease / target 发布提交 / published 时间 / 说明字符数）；资产 `TINCAN-v49.0.0.zip` 字节数与 digest —— **待回填**。
+- **线上真机冒烟**（`?auto=1&gl=1&wave=1&seed=43&lang=en` 等）：`mode=play`、`wave=1`、`ver=v49.0.0`、`lang=en`、`title=TINCAN v49.0.0`、`renderGL=true`、`sw=true`、`exceptions=[]`、`consoleErrors=[]`；截图路径与字节 —— **待回填**。
+- **itch 编辑页 / 公开页 / 页内试玩**：两包上传结果与时间、旧包删除、描述 v8 与安装说明保存后的 F5 核对、公开页 curl（含 `TINCAN-v49.0.0.zip` / `New in v49.0.0` 等）、页内试玩可见 v49 特征（标题 `v49.0.0` / 选卡屏「已进化」行 / 浮层「本周精选」与「随机挑战」/ custom 结算与成绩卡）—— **待回填**。
+- **文档回填**：本节与各 v49.0.0 文档的发布数据经 `docs: record v49.0.0 release` 提交推送后，线上 `index.html` 二次核对字节与哈希不变 —— **待回填**。
