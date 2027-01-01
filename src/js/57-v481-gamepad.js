@@ -146,10 +146,10 @@ function v481FocusList(ctx){
       mkCard();
       return out;
     }
-    if(S.kind === 'weekly' || S.kind === 'bossrush' || S.kind === 'endless'){
+    if(S.kind === 'weekly' || S.kind === 'bossrush' || S.kind === 'endless' || S.kind === 'custom'){
       const OL = v48mOverLayout();
       mk('reset', OL.reset); mk('copy', OL.copy);
-      if(S.kind === 'weekly') mk('home', OL.home);           // 连战/无尽未绘制 home
+      if(S.kind === 'weekly' || S.kind === 'custom') mk('home', OL.home);           // 连战/无尽未绘制 home；v49：custom 三按钮与 weekly 同几何
       mkCard();
       return out;
     }

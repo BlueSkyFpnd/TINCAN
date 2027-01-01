@@ -158,6 +158,7 @@ function v481RunSummary(){
   else if(kind === 'weekly') mode = 'weekly';
   else if(kind === 'bossrush') mode = 'bossrush';
   else if(kind === 'endless') mode = 'endless';
+  else if(kind === 'custom') mode = 'custom';   // v49：自定义挑战
 
   let dateStr = '';
   try{ dateStr = (typeof v46DateStr === 'function') ? String(v46DateStr()) : ''; }catch(e){ dateStr = ''; }
@@ -259,6 +260,22 @@ function v481RunSummary(){
     lines.push(v481Fmt(V481_TXT.lnKills, { kills: kills }));
     lines.push(v481Fmt(V481_TXT.lnEndlessBest, { bw: bw, bs: bs }));
     lines.push(v481Fmt(V481_TXT.lnDiffHeat, { diff: diffName, heat: heat }));
+  } else if(mode === 'custom'){                 // v49：自定义挑战成绩卡摘要
+    const code = String(s.customCode || '');
+    const cdRaw = (typeof s.customDiff === 'number') ? s.customDiff : diffIdx;
+    const cd = Math.max(0, Math.min(2, cdRaw | 0));
+    const diffN = v481DiffName(cd);
+    let mods = '';
+    try{ if(typeof v49cModsLabel === 'function') mods = v49cModsLabel(s.mods || []); }catch(e){ mods = ''; }
+    let best = 0;
+    try{ const b = (typeof v49cBest === 'function') ? v49cBest(code) : null; best = b ? (b.score | 0) : 0; }catch(e){ best = 0; }
+    modeTag = V49C_TXT.modeTag; title = 'GAME OVER';
+    subtitle = v481Fmt(V49C_TXT.subCard, { diff: diffN, mods: mods || '—' });
+    lines.push(v481Fmt(V49C_TXT.lnCode, { code: code || '—' }));
+    lines.push(v481Fmt(V481_TXT.lnWave, { wave: wave }));
+    lines.push(v481Fmt(V49C_TXT.lnCustomBest, { best: best }));
+    lines.push(v481Fmt(V481_TXT.lnKills, { kills: kills }));
+    lines.push(v481Fmt(V49C_TXT.lnDiffMods, { diff: diffN, mods: mods || '—' }));
   } else {
     mode = 'normal';
     let best = 0;
