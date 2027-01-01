@@ -1,14 +1,14 @@
 # TINCAN v49.1.0 发布说明
 
-> 发布日期：2027-01-01 · 类型：**体验补丁「自由视角」（纯视觉选项）**，叠加全部 v49.0.0 内容（8 条进化/合成 + 自定义挑战码 UGC）
-> 状态：**发布候选（local-ready）** —— 本地 `main` 已含 v49.1.0 全部候选内容（HEAD `404ef76`，未 push）；**用户确认「发布」后**由发布方执行 Release / Pages / itch 并回填本文件所有「待回填」项。
+> 发布日期：2027-01-01 · 类型：**体验补丁「自由视角」：yaw + 俯仰双轴 360°（纯视觉选项）**，叠加全部 v49.0.0 内容（8 条进化/合成 + 自定义挑战码 UGC）
+> 状态：**发布候选（local-ready）** —— 本地 `main` 已含 v49.1.0 全部候选内容（HEAD `92331ac6811dab9d10b9e247690b4fc5c9f9f0bd`，未 push，ahead 16）；**用户确认「发布」后**由发布方执行 Release / Pages / itch 并回填本文件所有发布类「待回填」项。
 > 在线试玩：https://blueskyfpnd.github.io/TINCAN/ · 仓库：https://github.com/BlueSkyFpnd/TINCAN · itch：https://cest.itch.io/tincan
 > 基线：线上仍为 **v48.1.0**（发布提交 `27e17d1`；入口 `index.v48.1.0.html` 1,128,095 字节 / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`）。**v49.0.0 内容/玩法包候选（进化/合成 + 自定义挑战码 UGC）从未单独发布**，其全部内容包含在本 v49.1.0 中；v49.0.0 候选（`f160f03`，1,163,215 B / 63 模块）的指纹只对应那个时点，不再等于当前 HEAD。
-> 本版**候选**入口 `index.html` ＝ **1,177,626 字节**，SHA-256 `DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5`，**64 个 src 模块**，scriptBytes 1,176,064（19,186 行）；`<title>TINCAN · 铁罐 v49.1.0</title>`、`VER='v49.1.0'`。候选指纹以当前 HEAD `404ef76` 为准；若 Lead 回归后改动，由发布方收尾统一回填。
+> 本版**候选**入口 `index.html` ＝ **1,180,252 字节**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，**64 个 src 模块**，scriptBytes **1,178,690**（**19,202 行**）；`<title>TINCAN · 铁罐 v49.1.0</title>`、`VER='v49.1.0'`。候选指纹以当前 HEAD `92331ac` 为准。
 
 ## 这一版带来什么
 
-v49.1.0 是继 v49.0.0 内容包之后的**体验补丁「自由视角」**：把镜头从「俯视 ↔ 等距」两档切换扩展为**键鼠 360° 自由相机**——对局内**鼠标中键拖动**旋转/俯仰、**滚轮**缩放、**Q / E / R / T** 键盘旋转与俯仰、**双击中键**复位、设置里「视角旋转」放开到 **−180°..+180° 全 360°**，底部居中 HUD 短暂显示当前视角参数，首次进真实对局弹一次操作提示。全部逻辑在新模块 `src/js/62-v491-freelook.js`（242 行 / 11,879 B），host 只做最小接线（02 / 08 / 36 / 52 / 58 / 63）。**纯视觉选项**：不改玩法、随机流、分数、成就、续玩档；`OPT.keys` 9 动作、设置 19 行、成就 11、军械库 11 件 295、`V48_MODS` 11 条、`UPGS` 22 条、`V49_EVOS` 8 条全部未改。
+v49.1.0 是继 v49.0.0 内容包之后的**体验补丁「自由视角」**：把镜头从「俯视 ↔ 等距」两档切换扩展为**双轴 360° 自由相机**——**水平 yaw 360° 环绕** + **俯仰 tilt 360° 环绕**（0° 正俯视 → 90° 贴地平线 → 90°–270° 翻到看板底面，180° 正底视 → 270° 另一侧地平线 → 360° 回正俯视）。键鼠：对局内**鼠标中键拖动**旋转/俯仰、**滚轮**缩放、**Q / E / R / T** 键盘旋转与俯仰、**双击中键**复位、设置里「视角旋转」**−180°..+180°** 与「视角倾斜」**0–360°** 两条 360° 滑条、底部居中 HUD 短暂显示当前视角参数、首次进真实对局弹一次操作提示（文案说明「超过 90° 翻到看板底面」）。全部相机逻辑在新模块 `src/js/62-v491-freelook.js`（243 行 / 12,311 B）；俯仰 360° 另触及 `02 / 08 / 36 / 63` 的归一与滑条、GL 轨道相机 / 底面光照 / 地板 `DoubleSide` / 水面反射关闭（`38 / 41 / 45 / 46`）与 2D 带符号投影 / 绝对半径 / 反序排序 / 墙贴图高度（`03 / 07 / 21 / 23 / 24 / 29 / 51 / 52`；提交 `45e3cc4`，19 files +207/−175）。**纯视觉选项**：不改玩法、随机流、分数、成就、续玩档；`OPT.keys` 9 动作、设置 19 行、成就 11、军械库 11 件 295、`V48_MODS` 11 条、`UPGS` 22 条、`V49_EVOS` 8 条全部未改。
 
 本版同时**首次交付 v49.0.0 内容/玩法包**（候选从未单独发布）：
 
@@ -17,94 +17,102 @@ v49.1.0 是继 v49.0.0 内容包之后的**体验补丁「自由视角」**：�
 
 | 项 | v48.1.0（线上） | v49.0.0 候选（未发布） | v49.1.0（发布候选） |
 |---|---|---|---|
-| 入口字节数 | 1,128,095 | 1,163,215 | **1,177,626** |
+| 入口字节数 | 1,128,095 | 1,163,215 | **1,180,252** |
 | src 模块数 | 61 | 63 | **64**（新增 `62-v491-freelook.js`，原 `62-main-loop.js` → `63-main-loop.js`） |
-| scriptBytes / 行数 | 1,126,533 / 18,238 | 1,161,653 / 18,923 | **1,176,064 / 19,186** |
+| scriptBytes / 行数 | 1,126,533 / 18,238 | 1,161,653 / 18,923 | **1,178,690 / 19,202** |
 | 版本串 | `v48.1.0` | `v49.0.0` | **`v49.1.0`** |
-| 视角旋转范围 | ±60°（`applyYaw` clamp） | ±60° | **−180°..+180° 全 360°**（任意角归一，最短角差插值） |
-| 视角倾斜 / 缩放 | 0–55° / 1.0–2.0× | 0–55° / 1.0–2.0× | 0–55° / 1.0–2.0×（拖动与滚轮改为阻尼平滑） |
+| 视角旋转（yaw） | ±60°（`applyYaw` clamp） | ±60° | **−180°..+180° 全 360°**（任意角归一，最短角差插值） |
+| 视角倾斜 / 俯仰（tilt） | 0–55°（`applyTilt` clamp） | 0–55° | **0–360° 环绕**（0° 正俯视 → 90° 贴地平线 → 90°–270° 看板底面/背面，180° 正底视 → 360° 回正） |
+| 缩放 | 1.0–2.0× | 1.0–2.0× | 1.0–2.0×（滚轮 ±0.1×/格，阻尼平滑） |
 | 成就 / 设置行 / 可重绑定动作 | 11 / 19 / 9 | 11 / 19 / 9 | 11 / 19 / 9（不变） |
 | 军械库 | 11 件 / 295 徽章 | 11 件 / 295 徽章 | 11 件 / 295 徽章（不变） |
 | 22 张升级卡 `max` / `f()` | 原样 | 零改动 | 零改动 |
-| 该版新增 localStorage 键 | `tincan.guide` | `tincan.custom` | **无新键**（仅 `tincan.guide` 对象内新增 `camTip` 字段；`tincan.opt` 的 `yaw / tilt / zoom` 为原字段） |
+| 该版新增 localStorage 键 | `tincan.guide` | `tincan.custom` | **无新键**（仅 `tincan.guide` 对象内新增 `camTip` 字段；`tincan.opt` 的 `yaw / tilt / zoom` 为原字段，`OPT.tilt` 现存归一值 0..360） |
 
-本版**未做**：任何既有玩法数值 / 阈值 / 公式调整；新成就、新设置行、新按键动作、新主题（`59-v48-themes.js` 仍为占位）；手柄相机绑定（右摇杆瞄准、Back/Select 切视角照旧）；负倾斜 / 画面翻转；缩放超出 1.0–2.0×；独立「进化图鉴 / 说明屏」；自定义挑战的排行榜 / 云端 / 昵称 / 防伪签名；真人平衡校准；发布本身（当前为候选，等用户说「发布」）。
+本版**未做**：任何既有玩法数值 / 阈值 / 公式调整；新成就、新设置行、新按键动作、新主题（`59-v48-themes.js` 仍为占位）；手柄相机绑定（右摇杆瞄准、Back/Select 切视角照旧）；缩放超出 1.0–2.0×；把底面视角做成常规作战视角；物理精确的 2D 底面遮挡 / 背面剔除；独立「进化图鉴 / 说明屏」；自定义挑战的排行榜 / 云端 / 昵称 / 防伪签名；真人平衡校准；发布本身（当前为候选，等用户说「发布」）。
 
-## 自由视角（v49.1 新增）
+## 自由视角（v49.1 新增）：双轴 360°
 
 ### 1. 操作方式
 
 | 输入 | 生效范围 | 行为与参数 |
 |---|---|---|
-| **鼠标中键拖动** | 仅对局进行中（`S.mode==='play'`、未暂停、不在新手教程 / 教学浮层内） | 水平拖动 → yaw 旋转，`yaw += dx_UI × 0.38°/px`，**无角度上限**（归一到 −180..+180）；垂直拖动 → 俯仰，`tilt += dy_UI × 0.22°/px`，clamp **0..55°**；拖动期间光标 `grabbing`，松开进入阻尼收尾。选卡 / 整备 / 标题 / 结算界面中键无效（不触发任何 UI） |
-| **双击中键** | 仅对局进行中 | 两次中键按下间隔 **< 360 ms** = 视角复位：`yaw 0° / tilt 33° / zoom 1.4×`（阻尼过渡，伴随 `SFX.ui()`）；HUD 显示约 1.4 s |
-| **滚轮** | 对局 / 选卡 / 整备（未暂停、非教程、非挑战码输入浮层） | 缩放平滑 **±0.1×/格**，clamp **1.0–2.0×**；**向上滚 = 放大**；累积阈值 **90**（`deltaMode` 行模式 ×32、页模式 ×240；触控板小步累积到 90 才跳一格；反向滚动先清累积）；`preventDefault()` 阻止页面滚动。整备 / 标题 / 结算界面无效 |
+| **鼠标中键拖动** | 仅对局进行中（`S.mode==='play'`、未暂停、不在新手教程 / 教学浮层内） | 水平拖动 → yaw 旋转，`yaw += dx_UI × 0.38°/px`，**无角度上限**（归一到 −180..+180）；垂直拖动 → 俯仰，`tilt += dy_UI × 0.22°/px`，**不封顶**，归一到 **[0,360) 环绕**（向下拖增大：更斜 → 90° → 底面 → 270° → 360=0）。拖动期间光标 `grabbing`，松开进入阻尼收尾。选卡 / 整备 / 标题 / 结算界面中键无效（不触发任何 UI） |
+| **双击中键** | 仅对局进行中 | 两次中键按下间隔 **< 360 ms** = 视角复位：`yaw 0° / tilt 33° / zoom 1.4×`（阻尼过渡，伴随 `SFX.ui()`）；HUD 显示约 1.4 s。**先设 yaw 90° / tilt 135°（底面视角）再双击，同样复位到 0 / 33 / 1.4**（冒烟 E） |
+| **滚轮** | 对局 / 选卡 / 整备（未暂停、非教程、非挑战码输入浮层） | 缩放平滑 **±0.1×/格**，clamp **1.0–2.0×**；**向上滚 = 放大**；累积阈值 **90**（`deltaMode` 行模式 ×32、页模式 ×240；触控板小步累积到 90 才跳一格；反向滚动先清累积）；`preventDefault()` 阻止页面滚动。标题 / 结算界面无效 |
 | **`Q` / `E`** | 对局内按住（未暂停、非教程、非拖动中） | yaw 连续旋转 **±110°/s**（Q 逆、E 顺） |
-| **`R` / `T`** | 同上 | `R` 更俯视（tilt −42°/s）、`T` 更斜更立体（tilt +42°/s）；tilt 仍 clamp 0..55°。**固定键**：仅当该键未被 `OPT.keys` 9 个动作占用时生效——玩家把动作绑到 Q/E/R/T 时相机键自动让位（`v491KeyBusy`） |
+| **`R` / `T`** | 同上 | `R` 更俯视（tilt −42°/s）、`T` 更斜更立体（tilt +42°/s），**360° 环绕不封顶**（按住 T 可越过 90° 进底面，按住 R 可回到 < 90°；冒烟 M4）。**固定键**：仅当该键未被 `OPT.keys` 9 个动作占用时生效——玩家把动作绑到 Q/E/R/T 时相机键自动让位（`v491KeyBusy`） |
 | **设置 → 视角旋转** | 暂停 / 设置面板（滑条行） | 滑条范围 **−180°..+180°（全 360°）**，`optVal` 归一 `(yaw+180)/360`，拖动映射 `t*360−180`；箭头每次 **±6°**，`clamp −180..180`；拖动走 `v491CamSetTarget('yaw', …)` 阻尼平滑，收尾后统一 `refreshView()` 一次 |
-| **设置 → 视角倾斜** | 暂停 / 设置面板（滑条行） | 范围 0–55° 不变；拖动改走 `v491CamSetTarget('tilt', t*55)` 阻尼平滑（带回退旧代码路径），箭头每次 ±3° 不变 |
+| **设置 → 视角倾斜** | 暂停 / 设置面板（滑条行） | 滑条范围 **0–360°**：`optVal('tilt') = tilt/360`（点 50% → 180°、25% → 90°）；拖动映射 `t*360` → `v491CamSetTarget('tilt', …)` 阻尼平滑，收尾 `refreshView()` + `saveOpt()`；箭头每次 **±3° 环绕**（2−3→359；358+3→1） |
+| **触屏双指** | 上方手势区 | 两指同向水平滑 / 转动 → yaw（放开到 360°，归一到 −180..+180）；两指上下拖 → `g.tilt0 + (midY−midY0)×0.12` 归一 [0,360) 环绕；开合 → zoom 1.0–2.0× |
+| **`?tilt=度`** | 启动 URL 覆盖（调试 / 截图） | `camNormTilt(tq)` 归一到 [0,360) 后 `applyTilt`（`?yaw=` 同前归一 −180..+180） |
 | **保留不变** | — | `V`（俯视 ↔ 等距切换，即 `OPT.yaw` 0↔40）、`P`/`Esc`、`Space`/`Enter`、Back 切视角、手柄右摇杆瞄准 / Back 切视角；`V` 的往返行为由冒烟 K 组复核（`V` 仍 0↔40） |
 
-### 2. HUD 与首次提示
+### 2. 俯仰 360° 与翻面视角
 
-- **HUD**（`v491DrawCamHud()`，由 `52-main-draw.js` 在 `drawV46Toasts()` 之后、`v481DrawPadFocus` 之前调用）：底部居中两行 pill，`h=46`、`w=min(W−24, 470)`、`y=H−h−10`；第一行 `视角 {y}° · 倾斜 {t}° · 缩放 {z}×`（EN `Orbit {y}° · Tilt {t}° · Zoom {z}×`，y/t 取整、z 两位小数），第二行操作提示 `中键拖动 旋转/俯仰 · 滚轮 缩放 · Q/E 旋转 · R/T 俯仰 · 双击中键 复位`（EN `Middle-drag orbit/tilt · Wheel zoom · Q/E rotate · R/T tilt · Double-click middle reset`）。仅 `v491HudT > 0 && S.mode==='play' && !paused && tutorialStep<0` 时绘制；拖动 / 按键 / 滚轮 / 滑条后显示约 **1.2 s**，复位 **1.4 s**，最后 0.35 s 淡出（`alpha = clamp(hudT/0.35, 0, 1)`）。与左上 toast、顶部提示条不重叠。
-- **首次提示**（`v491Guide()`，每帧在 `v491CamTick` 内调用）：首次进入**真实对局**（`S.mode==='play'`、`S.t > 0.9 s`、非暂停、非教程 / 教学浮层）时 toast 一次 `新：中键拖动可 360° 自由旋转视角 · 滚轮缩放 · Q/E 旋转 · R/T 俯仰 · 双击中键复位`（EN `New: middle-drag to orbit the camera 360° · wheel zoom · Q/E rotate · R/T tilt · double-click middle reset`），并写 `tincan.guide.camTip=1`（合并写入，保留 `modesTip` 等已有字段；`58-v481-share.js` 的 `v481GuideTick` 写 `tincan.guide` 时同步改为合并对象）。`?auto=1` / `?demo=1` / `?perf=1` 启动、demo 演示、教学关均不弹；每浏览器只弹一次。
+- **角度语义**：`tilt` 归一到 **[0,360)** 环绕。**0°=正俯视**；0→90° 越来越斜（投影纵向压缩 `cos`，高度沿屏幕向上 `sin`）；**90°=贴地平线**（侧面剪影：地面压成一条线、墙体 / 坦克立在一条水平线上，GL 与 2D 都呈地平线视图）；**90°–180°–270°：镜头绕到看板底面 / 背面**（**180°=正底视**，地图上下镜像、高度仍朝上；>180° 后高度朝屏幕下方生长）；**270°=另一侧地平线**；270→360° 回到正俯视。跨 0/360 无缝、跨 90/270 连续。HUD 倾斜显示取整到 0..359（`Math.round(tilt) % 360`）。
+- **接近地平线**：`applyTilt` 把 `cos` 夹到 **±0.05**（±2.9° 内近似投影，避免 `tan` 无穷 / 地面零厚度）；90° / 270° 时地图为一条细线是几何必然（冒烟 M6 对 2D 与 GL 各 19 个俯仰角逐一渲染无异常）。
+- **GL（默认 WebGL）——真·轨道相机**：`cam.position = (cx + sinY·sinT·D, cosT·D, cz + cosY·sinT·D)`（D = 1800），`cam.up = (−cosT·sinY, sinT, −cosT·cosY)` 随俯仰连续变化（过 0° / 180° 极点无 lookAt 退化、无翻滚；`41-gl-scene-update.js`）。**从底面看（`COS_T < 0`）时**：地板材质 `side: THREE.DoubleSide`（`38-webgl-core.js`）、底衬 baseMesh 保持单面（不遮底面）；主光 / 补光 / 轮廓光自下而上、半球光天 / 地色对调且强度 ×1.35（`46-gl-hdr-pipeline.js` 的 `uf = COS_T<0 ? −1 : 1`）；水面反射在 `COS_T < 0` 时关闭（`strength = 0`，省一遍镜像渲染，`45-gl-bloom-water.js`）；墙盒（`BoxGeometry`）本身有底面与侧面、坦克盒同理可见；投影坐标仍走 GL 相机矩阵，2D 叠加层（血条等）正确跟随。**底面视角是真实的 3D 底视**——单面贴花 / 阴影 / 水面等平面在底面不绘制。
+- **2D 回退**：所有 2D 绘制共用带符号的 `COS_T`（`cos < 0` 时纵深镜像，`ctx.scale(1, COS_T)` 4 处保留带符号）与 `TAN_T`（`sin < 0` 时高度朝屏幕下方）；新增全局 `COS_TA = |COS_T|` 专供椭圆半径 / `drawImage` 高度等不可为负处（`03 / 07 / 21 / 23 / 24 / 29 / 51 / 52`）；`dl.sort` 在 `COS_T < 0` 时反向（近大远小画家顺序反转，`52-main-draw.js`）；`buildWallFaceSprites` 贴图高度取 `|lift|`（`21-pseudo3d-draw.js`）。**2D 的底面区是风格化的**：地面镜像 + 高度方向翻转的 2.5D 呈现（坦克 / 墙体仍按原精灵画法，只是投影翻面），无异常、可玩、好认；不是物理精确的底面遮挡 / 背面剔除。
+- **无新外部资源、无新全屏闪白**；玩法 / 碰撞 / 随机流 / 分数 / 成就 / 存档键不变。
+
+### 3. HUD 与首次提示
+
+- **HUD**（`v491DrawCamHud()`，由 `52-main-draw.js` 在 `drawV46Toasts()` 之后、`v481DrawPadFocus` 之前调用）：底部居中两行 pill，`h=46`、`w=min(W−24, 470)`、`y=H−h−10`；第一行 `视角 {y}° · 倾斜 {t}° · 缩放 {z}×`（EN `Orbit {y}° · Tilt {t}° · Zoom {z}×`；y 取整、**t 显示 0..359 取整**、z 两位小数），第二行操作提示 `中键拖动 旋转/俯仰 · 滚轮 缩放 · Q/E 旋转 · R/T 俯仰 · 双击中键 复位`（EN `Middle-drag orbit/tilt · Wheel zoom · Q/E rotate · R/T tilt · Double-click middle reset`，本轮不变）。仅 `v491HudT > 0 && S.mode==='play' && !paused && tutorialStep<0` 时绘制；拖动 / 按键 / 滚轮 / 滑条后显示约 **1.2 s**，复位 **1.4 s**，最后 0.35 s 淡出（`alpha = clamp(hudT/0.35, 0, 1)`）。与左上 toast、顶部提示条不重叠。冒烟 M5 核对底面视角下 HUD 显示「倾斜 135°」。
+- **首次提示**（`v491Guide()`，文案于 `92331ac` 更新）：首次进入**真实对局**（`S.mode==='play'`、`S.t > 0.9 s`、非暂停、非教程 / 教学浮层）时 toast 一次 **「新：中键拖动可 360° 旋转与俯仰（超过 90° 翻到看板底面）· 滚轮缩放 · Q/E 旋转 · R/T 俯仰 · 双击中键复位」**（EN `New: middle-drag for 360° orbit and 360° tilt (past 90° flips to the underside) · wheel zoom · Q/E rotate · R/T tilt · double-click middle reset`），并写 `tincan.guide.camTip=1`（合并写入，保留 `modesTip` 等已有字段；`58-v481-share.js` 的 `v481GuideTick` 写 `tincan.guide` 时同步为合并对象）。`?auto=1` / `?demo=1` / `?perf=1` 启动、demo 演示、教学关均不弹；每浏览器只弹一次（冒烟 J 核对含「中键拖动」「翻到看板底面」）。
 - **EN**：`V491_TXT` 中文源 + `EN_V491`（3 条整串 + 3 个标签词）`Object.assign(EN, EN_V491)`；EN 下 HUD / 提示无汉字（冒烟 K 组核对）。
 
-### 3. 平滑阻尼、收尾重建与修复
+### 4. 平滑阻尼、收尾重建与修复
 
 - **共用通道**：中键拖动 / 滚轮 / Q·E·R·T / 设置滑条 / 复位 / 触屏双指手势共用 `camT` 目标 + `camDampActive` 阻尼通道；`frame()`（`63-main-loop.js`）中 **`v491CamTick(dt)` 先于 `updateCamDamping(dt)`** 调用——tick 只改目标、做键位与首用提示、在阻尼结束后统一 `refreshView()`；`updateCamDamping` 负责指数平滑与收尾 `saveOpt()`（yaw `k=18`、tilt `k=14`、zoom `k=16`）。
-- **dirty → 收尾一次重建**（`404ef76`）：`v491DirtyView` 在 `v491CamMove`（仅 dy≠0，即倾斜变化）、`v491Wheel`（缩放变化）、`v491CamTick`（R/T 俯仰变化）、`v491CamSetTarget` / `v491CamReset`（滑条 / 复位）时置位；`v491CamTick` 每帧在 **`v491DirtyView && !camDampActive`** 时调用 `refreshView()` 一次并清标记。效果：拖动 / 滚轮 / 按键**过程中不再每个 pointermove 整表重建**，阻尼收尾后统一重建并落盘一次；墙面贴图 / 离屏缓冲不陈旧（冒烟 D2b「拖动中 dirty=true 不重建」、D3b「收尾后 dirty 清、refreshView 已执行」、L2「真实拖动后收尾 dirty 清、damp=false、tilt 在 0..55」）。
-- **`updateCamDamping` 取整停住修复**（`08-input.js`）：旧代码阻尼期间每帧把 yaw / tilt / zoom 做两位或三位小数取整，高帧率 / 小步长下会停在距目标 0.01°（zoom 0.001×）处、settle 永不触发（触屏旧路径的潜在问题顺带修复）。现改为：阻尼期间**直接应用原值**（不取整）；近目标吸附（`|Δyaw| < 0.03°`、`|Δtilt| < 0.03°`、`|Δzoom| < 0.003` 直接取目标）；yaw 按**最短角差**插值（178° → −178° 走 4° 近路，不绕 356°）；settle 阈值放宽为 0.03 / 0.03 / 0.003 并统一吸附到目标、`saveOpt()`。阻尼期间 `OPT.yaw / tilt / zoom` 为浮点数（原先每帧两位小数），settle 时精确吸附到目标并落盘。
+- **tilt 最短角差**：`updateCamDamping` 对 tilt 也按最短角差插值（复用 `camYawDelta` / `camNormTilt`）：**350° → 10° 经 0/360 走 20° 近路，不绕 180°**（冒烟 M2）；`camNormTilt(d)` 归一到 [0,360)：−30°→330°（M1）、390°→30°（M1b）。近目标吸附（yaw < 0.03°、tilt < 0.03°、zoom < 0.003 直接取目标）、阻尼期间直接应用原值（浮点数、不取整）、settle 阈值 0.03 / 0.03 / 0.003 并统一吸附到目标、`saveOpt()`；`tiltChanged` 时 `applyTilt` + `buildWallFaceSprites`。
+- **dirty → 收尾一次重建**（`404ef76`）：`v491DirtyView` 在 `v491CamMove`（仅 dy≠0，即倾斜变化）、`v491Wheel`（缩放变化）、`v491CamTick`（R/T 俯仰变化）、`v491CamSetTarget` / `v491CamReset` 时置位；`v491CamTick` 每帧在 **`v491DirtyView && !camDampActive`** 时调用 `refreshView()` 一次并清标记。效果：拖动 / 滚轮 / 按键**过程中不再每个 pointermove 整表重建**，阻尼收尾后统一重建并落盘一次。
+- **本轮修复**：① **俯仰 0–55° 硬夹 → 360° 环绕**（`applyTilt` 任意角归一到 [0,360)；`08-input.js` 的 `updateCamGesture` / `updateCamDamping`、`62` 的 `v491CamMove` / `v491CamTick` / `v491CamSetTarget`、`36` 的 `optVal / optSet / 拖条`、`63` 的 `?tilt=` 全部走归一，不再 clamp）；② **`cos < 0` 时椭圆半径 / `drawImage` 高度为负导致 `IndexSizeError`**（新增 `COS_TA = |COS_T|` 专供不可为负的参数）；③ **底面无光 / 被底衬遮挡**（`38` 地板 `DoubleSide`、`46` 底面光照翻转、`41` 轨道 `up` 向量连续、`45` 底面关反射）；④ `updateCamDamping` 取整停住修复（`7e6145c`，旧代码每帧两位小数取整，高帧率下停在距目标 0.01° 处、settle 永不触发）。
 
-### 4. 设置滑条与触屏
-
-- **设置 19 行不变**（`36-pause-settings.js`）：`optVal('yaw')` → `clamp(((OPT.yaw===undefined?0:OPT.yaw)+180)/360, 0, 1)`；`optSet('yaw', d)` → `clamp(yaw + d*6, −180, 180)`；滑条拖动行 `tilt` → `v491CamSetTarget('tilt', t*55)`、`yaw` → `v491CamSetTarget('yaw', t*360−180)`（均带回退旧代码）。效果：设置里「视角旋转」从旧 −60°..+60° 改为 **−180°..+180° 全 360°**，「视角倾斜」拖动改为阻尼平滑；拖动时不再每个 pointermove 整表重建，而是收尾后 `refreshView()` 一次。
-- **触屏双指手势**（`08-input.js`）：手势仍存在，yaw 也**放开到 360°**（原先 ±60°）——`camT.yaw = g.yaw0 + da*180/Math.PI + (midX−g.midX0)*0.16`，不再 clamp；tilt 仍 0..55°、zoom 仍 1.0–2.0×；yaw 在阻尼里按最短角差归一。
-
-## 兼容性、存档与红线
+### 5. 兼容性、存档与红线
 
 - **纯视觉**：不改变玩法、随机流、分数、成就、续玩档、每日 / 周常 / 连战 / 无尽 / 自定义记录；不新增全屏闪白（无新 `flashA`）；无新外部资源、不联网。
-- **存储**：唯一新增字段 `tincan.guide.camTip=1`（并入既有 `tincan.guide` 对象；`tincan.guide` 仍是同一键）；`tincan.opt` 的 `yaw / tilt / zoom` 仍为原有字段，未改键名、未改默认值（yaw 0 / tilt 33 / zoom 1.4）。
-- **旧存档**：旧 yaw 在 ±60° 内的存档继续有效（新 `applyYaw` 对 ±60° 内角度给出相同 `YAW` 弧度）；旧版 v48.1.0 若读到本版写入的超出 ±60° 的 yaw，会按旧 `applyYaw` 的 `Math.max(-60, Math.min(60, deg))` 夹回 ±60°，不崩。
-- **不改动项**：`OPT.keys` 9 动作、设置 19 行、成就 11、军械库 11 件 295、`V48_MODS` 11 条、`UPGS` 22 条、`V49_EVOS` 8 条、深潜 / Boss Rush 阈值 / 时间奖励公式、周常 105 周逻辑——全部不变。
-- **按键冲突**：相机固定键 Q/E/R/T 只在该键未被 `OPT.keys` 绑定时生效（`v491KeyBusy` 查 `OPT.keys`）；玩家把动作绑到相机键时，相机让位、不产生一键两用。
-- **模块编号**（`8948ee8`）：新增 `62-v491-freelook.js`（D0 先占位 1 行），原 `62-main-loop.js` → `63-main-loop.js`（仅改名），manifest 序号 00…63 连续、**64 模块**；`404ef76` 后 `62-v491-freelook.js` 242 行 / 11,879 B（任务简报中的「239 行」是 `404ef76` 之前的数，最终为 242 行）。
-- **PWA / 版本常量**：候选仓库的根 `manifest.json`（name `TINCAN 铁罐 v48.1.0`）、`sw.js`（`CACHE='tincan-v48.1.0'`）、`package.json.version`（`48.1.0`）**仍为 v48.1.0**；**发布提交**统一改为 `v49.1.0` / `tincan-v49.1.0` / `index.v49.1.0.html`（待回填）。`src/template.html`、`00-core.js`、`src/manifest.json`、`src/snapshot.json`、`tools/ci-smoke.mjs` 锚点已在 `c19410c` / `404ef76` 更新。
+- **存储**：唯一新增字段 `tincan.guide.camTip=1`（并入既有 `tincan.guide` 对象）；`tincan.opt` 的 `yaw / tilt / zoom` 仍为原有字段；**`OPT.tilt` 存归一值 0..360**，旧存档 0..55 原值继续有效（仍是 [0,360) 内的值）；默认值不变（yaw 0 / tilt 33 / zoom 1.4）。
+- **旧版回读**：v48.1.0 的 `applyTilt` 会把 `OPT.tilt` 夹回 0..55——本版写入的 >55° 的 tilt 在回退后显示为 55°（不崩）；旧 yaw ±60° 内继续有效（v48.1.0 `applyYaw` 对 ±60° 外夹回）。
+- **不改动项**：`OPT.keys` 9 动作、设置 19 行（行序不变）、成就 11、军械库 11 件 295、`V48_MODS` 11 条、`UPGS` 22 条、`V49_EVOS` 8 条、深潜 / Boss Rush 阈值 / 时间奖励公式、周常 105 周逻辑——全部不变；`V` 键 0↔40、Back 切视角、手柄行为保留；Q/E/R/T 仍让位给玩家绑定。
+- **模块编号**（`8948ee8`）：新增 `62-v491-freelook.js`（D0 先占位 1 行），原 `62-main-loop.js` → `63-main-loop.js`（仅改名），manifest 序号 00…63 连续、**64 模块**；`62-v491-freelook.js` 最终 **243 行 / 12,311 B**（`7e6145c` 239 行 / 11,549 B → `404ef76` 242 行 / 11,879 B → `45e3cc4` 243 行 / 12,311 B）。
+- **PWA / 版本常量**：候选仓库的根 `manifest.json`（name `TINCAN 铁罐 v48.1.0`）、`sw.js`（`CACHE='tincan-v48.1.0'`）、`package.json.version`（`48.1.0`）**仍为 v48.1.0**；**发布提交**统一改为 `v49.1.0` / `tincan-v49.1.0` / `index.v49.1.0.html`（待回填）。`src/template.html`、`00-core.js`、`src/manifest.json`、`src/snapshot.json`、`tools/ci-smoke.mjs` 锚点已在 `c19410c` / `404ef76` / `92331ac` 更新。
 
 ## 验证数据
 
 | 验证 | 结果 |
 |---|---|
-| `node tools/build.mjs --check`（候选 `404ef76`） | **PASS** |
+| `node tools/build.mjs --check`（候选 `92331ac`） | **PASS**（`index.html` == src 构建，bytes 1,180,252 / SHA `09CC96E8…9C8674` / modules 64） |
 | `node --test tools/build.test.mjs` | **5/5**（T1–T5） |
-| `node tools/ci-smoke.mjs`（锚点已更新为 `v49.1.0` / `DEA63297…44F5` / `1177626`） | **13/13** |
-| `v491/qa/freelook-smoke.mjs`（自由视角专项，真实 CDP） | **37/37 通过**（A–L 组，见「QA 覆盖要点」） |
-| 截图目检（`v491/qa/shots/`） | Lead 已目检 2D / GL 四个象限与拖动收尾图：世界旋转正确、墙体 / 贴图正常、HUD 不随之旋转 |
-| 全套既有回归（v49.1.0 harness：`verify-v491` = qa_daily / qa_i18n / ci-smoke + 15 步；14 套旧套件含 `qa_v49_evolve` 88、`qa_v49_custom` 126 等） | **（待回填）**（由 Lead 收尾回填每条数字与结果、适配说明） |
-| 性能两轮 60 s live（`v491/perf/raw/`） | **（待回填）**（v49.0.0 候选基线两轮 avgFps 235.73 / 235.65、p99.9 37.5 / 37.5 ms、work mean 1.68 / 1.63 ms、heap max 29.13 / 28.05 MB、pageErrors 0 / 0；v48.1.0 234.37 / 235.53；见 [docs/perf/PERF_SUMMARY_v49.1.0.md](perf/PERF_SUMMARY_v49.1.0.md)） |
+| `node tools/ci-smoke.mjs`（锚点已刷到新候选） | **13/13 PASS** |
+| `v491/qa/freelook-smoke.mjs`（自由视角专项，真实 CDP） | **49/49 通过**（A–M 组，见「QA 覆盖要点」；`v491/qa/freelook-smoke-results.json` 49 项全 `ok`） |
+| 截图目检（`v491/qa/shots/`） | `freelook-{2d,gl}-yaw{45,135,225,315}.png`、`freelook-{2d,gl}-drag-settle.png`、`freelook-{2d,gl}-tilt{90,135,180,225,270}.png`、`freelook-2d-tilt-underside.png`；Lead 已目检 2D / GL 四象限、拖动收尾与俯仰 90 / 135 / 180 / 225 / 270（地平线、底面）截图 |
+| **全套回归 r2**（`v491/logs-r2/`） | **ALL PASS：15 个运行步骤 / 17 个套件 / 1,387 条全部通过，产品缺陷 0**：`verify-v491` ALL PASS —— qa_daily **89/89**、qa_i18n **132/132**、ci-smoke **13/13**；freelook **49/49**；pad **98/98**；access **47/47**；boss3 **94/94**；elite **58/58**；armory2 **99/99**；integration **64/64**（1.3–1.5 普通 Heat 0 逐字节 === v46.0.0）；extra **26/26**；qa_v48_daily2 **112/112**；qa_v48_modes **122/122**；test-pad481 **112/112**；test-ux481 **58/58**；qa_v49_evolve **88/88**；qa_v49_custom **126/126** |
+| 性能 60 s live demo（默认 tilt 33，`?demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`；`v491/perf/raw/`；见 [docs/perf/PERF_SUMMARY_v49.1.0.md](perf/PERF_SUMMARY_v49.1.0.md)） | **与基线持平、无可见回归**。**官方两轮（环境空载，最终候选 1,180,252 B / `09CC96E8…9C8674`）**：`v49.1-final-e` avgFps **232.72**、dt p50/p95/p99/p99.9/max **4.2 / 4.3 / 8.3 / 37.5 / 183.3 ms**、work mean/p99/max **1.59 / 2.7 / 183.2 ms**、gap mean 2.7 ms、heap max **28.25 MB**（min 12.73）、longtasks **6**、**13,989** 帧、1–6 波、pageErrors 0；`v49.1-final-f` avgFps **237.05**、**4.2 / 4.3 / 4.3 / 25.0 / 179.1 ms**、work **1.38 / 2.3 / 179.7 ms**、gap mean 2.83 ms、heap max **29.87 MB**（min 13.02）、longtasks **2**、**14,244** 帧、1–6 波、pageErrors 0；loadMs 5,238 / 5,241。对比基线 v49.0.0 候选 235.73 / 235.65（p99.9 37.5 / 37.5、max 204.1 / 191.7、work mean 1.68 / 1.63、heap max 29.13 / 28.05）、v48.1.0 234.37 / 235.53 → **持平**（avgFps 232.72 / 237.05 落在 235.7±2；p99.9 37.5 / 25.0 不劣于基线；work mean 1.59 / 1.38 低于基线；heap max 28.25 / 29.87 同量级；pageErrors 0 / 0）。俯仰 360° 前对照（`v49.1-release` / `v49.1-release-b`，1,177,626 B / `DEA63297…`）：234.90 / 236.00 fps、p99.9 33.5 / 37.5 ms、work mean 1.42 / 1.41 ms、heap max 29.16 / 29.48 MB、pageErrors 0 / 0。环境争用备注：用户浏览器同时占用时曾 4 次读数受限（`v49.1-final` 156.07、`-b` 127.17、`-c` 128.63、`-d` 197.02；dt p50 4.2–8.3 ms 外部 rAF 限速；work mean 1.65–1.89），不进主表。性能只测默认俯仰 33°，未覆盖底面 / 翻面视角 |
 | GitHub Actions / Pages / GitHub Release / itch | **待回填** |
+
+**测试适配（r2）**：只改 v49 harness 副本，未为过测改游戏行为；产品缺陷 0。仅改版本锚（`v49.0.0` → `v49.1.0`，含转义正则）与 `test-access.mjs` S5 模块数 63 → 64（并改文案列出 `62-v491-freelook` / `63-main-loop`）；**俯仰 360° 改动没有导致任何旧断言失效，无需放宽或改功能断言**；被改的副本原文件备份在 `v491/qa-backup-v49.0.0/`。r1 曾因 Lead 未先建 `v491/release` 目录导致 7 步未启动（环境问题，非产品失败），r2 为完整有效一轮。
 
 ```powershell
 # 候选自检（仓库根 C:\DSH Game\github-publish）
-node tools/build.mjs --check          # CHECK PASS（index.html == src 构建结果）
+node tools/build.mjs --check          # CHECK PASS（index.html == src 构建结果；1,180,252 B / 09CC96E8…9C8674 / 64 模块）
 node --test tools/build.test.mjs      # T1–T5 5/5
-node tools/ci-smoke.mjs               # 13/13（锚点已为 v49.1.0 / DEA63297…44F5 / 1177626）
+node tools/ci-smoke.mjs               # 13/13（锚点已为 v49.1.0 / 09CC96E8…9C8674 / 1180252）
 # 自写冒烟（本地，需 Node ≥ 22 + 本机 Chrome/Edge；不在 CI）
 node "C:\DSH Game\v491\qa\freelook-smoke.mjs"
 ```
 
-### QA 覆盖要点（`v491/qa/freelook-smoke.mjs`，37/37）
+### QA 覆盖要点（`v491/qa/freelook-smoke.mjs`，49/49）
 
-- **A** `applyYaw` 任意角归一 / sin·cos；**A2** 最短角差（`v491YawDelta`）；**B** `setTarget` 阻尼平滑 → 收尾 90 / 50 / 1.8 落盘；**B3** `YAW` 同步；**C** 178 → −178 跨 ±180 最短路径（4° 而非 356°）；**D** 真实 CDP 中键拖动 200 / 80 客户端 px → yaw / tilt 按 UI px ×0.38° / ×0.22° 变化 → 不误触开火 / 冲刺 → 松开阻尼收尾落盘；**D2b** 拖动中 `dirty=true` 不重建；**D3b** 收尾后 `dirty` 清、`refreshView` 已执行；**E** 双击中键复位 0 / 33 / 1.4；**F** 滚轮 1.4 → 1.5 → 1.6 → 1.5；**G** E/Q 旋转与 T/R 俯仰、键位占用让位；**H** yaw 滑条 360°（`optVal` 0.5@0°、点 75% → 目标 90 阻尼收尾、tilt 50% → 27.5、箭头 ±6、边界 clamp ±180）；**I** HUD 中文文本 + 1.5 s 后消失；**J** 首次进对局 toast 一次并写 `tincan.guide.camTip=1`、二次不弹；**K** 红线 9 / 19 / 11 / 11 / 295 / 11 / 22、`V` 仍 0↔40、EN HUD 无汉字、0 异常；**L** 2D 与 GL 各 4 象限 yaw 45 / 135 / 225 / 315 渲染无异常 + **L2** 真实拖动后收尾 `dirty` 清、`damp=false`、tilt 在 0..55。结果文件 `v491/qa/freelook-smoke-results.json`（37 项全 `ok`）；截图 `v491/qa/shots/freelook-{2d,gl}-yaw{45,135,225,315}.png` 与 `freelook-{2d,gl}-drag-settle.png`。
+- **A** `applyYaw` 任意角归一 / sin·cos；**A2** 最短角差（`v491YawDelta`）；**B** `setTarget` 阻尼平滑 → 收尾 90 / 50 / 1.8 落盘；**B3** `YAW` 同步；**C** 178 → −178 跨 ±180 最短路径（4° 而非 356°）；**D** 真实 CDP 中键拖动 200 / 80 客户端 px → yaw / tilt 按 UI px ×0.38° / ×0.22° → 不误触开火 / 冲刺 → 松开阻尼收尾落盘；**D2b** 拖动中 `dirty=true` 不重建；**D3 / D3b** 收尾落盘 + `dirty` 清、`refreshView` 已执行；**E** **先设 yaw 90° / tilt 135°（底面视角）再双击中键 → 复位 0 / 33 / 1.4**；**F** 滚轮 1.4 → 1.5 → 1.6 → 1.5；**G** E/Q 旋转与 T/R 俯仰、键位占用让位；**H** yaw 滑条 360°（`optVal` 0.5@0°、点 75% → 目标 90 阻尼收尾、箭头 ±6、边界 clamp ±180）；**H3** tilt 滑条 50% → 180°、`optVal('tilt')=0.5`；**H3b** 25% → 90°；**H6** tilt 箭头 ±3° 环绕（2−3→359；358+3→1）；**H7** `applyTilt(180)`：`COS_T<0`、`SIN_T≈0`、`optVal=0.5`；**I** HUD 中文文本 + 1.5 s 后消失；**J** 首用提示一次并写 `tincan.guide.camTip=1`（含「中键拖动」「翻到看板底面」）、二次不弹；**K** 红线 9 / 19 / 11 / 11 / 295 / 11 / 22、`V` 仍 0↔40、EN HUD 无汉字、0 异常；**L** 2D / GL yaw 四象限（tilt 46）渲染无异常 + **L2** 真实拖动后收尾 `dirty` 清、`damp=false`、tilt ∈ [0,360)；**M1** `setTarget('tilt', −30°)` → 330°；**M1b** 390° → 30°；**M2** 350° → 10° 经 0/360 最短；**M3** 真实中键向下拖 380 客户端 px：tilt 越过 55° 直到 > 90° 进底面，`OPT.tilt = 33 + dy_UI×0.22`、`COS_T<0`、`SIN_T>0`、收尾干净；**M4** 按住 T 先 > 55° 再 > 90° 进底面，按住 R 回到 < 90°；**M5** HUD 显示「倾斜 135°」；**M6** 2D 与 GL 各 19 个俯仰角 `[0,30,55,70,89,90,91,110,135,160,180,200,225,250,270,289,300,330,359]`（yaw 30）渲染无异常；**M7** 全程 0 异常。结果文件 `v491/qa/freelook-smoke-results.json`（49 项全 `ok`）；截图见上表。
 
 ## 发布物
 
-- **候选入口** `index.html`：**1,177,626 字节**，SHA-256 `DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5`（单文件、离线、无新外部资源；`<title>TINCAN · 铁罐 v49.1.0</title>`，`VER='v49.1.0'`；64 个 src 模块，scriptBytes 1,176,064 / 19,186 行）。
-- **发布提交**：**待回填**（提交哈希 / 标题 / 变更文件；候选内容基线 `404ef76`；提交链见下）。发布提交只动根 `manifest.json` / `sw.js` / `package.json` / `index.v49.1.0.html` / `dist/TINCAN-v49.1.0.zip` / `docs/project/RELEASE_RECORD_v49.1.0.md`，不改 `src/` 与 `index.html`。
-- **提交链**（`github-publish`，本地 `main` 领先 `origin/main` 14 个提交；`origin/main` = `f051594`，线上 v48.1.0）：
+- **候选入口** `index.html`：**1,180,252 字节**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`（单文件、离线、无新外部资源；`<title>TINCAN · 铁罐 v49.1.0</title>`，`VER='v49.1.0'`；64 个 src 模块，scriptBytes 1,178,690 / 19,202 行）。
+- **发布提交**：**待回填**（提交哈希 / 标题 / 变更文件；候选内容基线 `92331ac`；提交链见下）。发布提交只动根 `manifest.json` / `sw.js` / `package.json` / `index.v49.1.0.html` / `dist/TINCAN-v49.1.0.zip` / `docs/project/RELEASE_RECORD_v49.1.0.md`，不改 `src/` 与 `index.html`。
+- **提交链**（`github-publish`，本地 `main` 领先 `origin/main` 16 个提交；`origin/main` = `f051594`，线上 v48.1.0）：
   - v49.0.0 内容包（未单独发布）：`fadf2b5`（v49 D0）→ `a5a0303` → `19b0e0f`（evolve 线）→ `9c73dd3`（custom 线）→ `b3f6d04`（merge evolve）→ `a97e0d2`（merge custom）→ `1dbb11e`（浮层副标题）→ `f160f03`（bump v49.0.0）→ `39848a8`（v49.0.0 文档）；
-  - v49.1.0 自由视角：`8948ee8`（D0 编号让位：新增 `62-v491-freelook.js` 占位，原 `62-main-loop.js` → `63-main-loop.js`，63→64 模块）→ `7e6145c`（自由视角实现，10 files，+554 / −36）→ `c19410c`（bump v49.1.0：template title、00-core `VER`、manifest `version`、ci-smoke 锚点）→ `404ef76`（拖动 / 滚轮 / 按键路径在倾斜或缩放变化时标记 dirty → 阻尼收尾后统一 `refreshView()` 一次；冒烟 37/37）→ **发布提交：待回填**。
+  - v49.1.0 自由视角：`8948ee8`（D0 编号让位：新增 `62-v491-freelook.js` 占位，原 `62-main-loop.js` → `63-main-loop.js`，63→64 模块）→ `7e6145c`（自由视角实现：yaw 360°、中键拖动、滚轮、Q/E/R/T、双击复位、HUD、首用提示、yaw 滑条 360°；10 files，+554 / −36）→ `c19410c`（bump v49.1.0：template title、00-core `VER`、manifest `version`、ci-smoke 锚点）→ `404ef76`（拖动 / 滚轮 / 按键路径标记 dirty → 阻尼收尾后统一 `refreshView()` 一次；冒烟 37/37）→ **`45e3cc4`（俯仰 360°：tilt 归一 [0,360) 环绕、看板底面转台视角；GL 轨道相机 + 底面光照 + 地板 DoubleSide；2D 带符号投影 + 绝对半径 + 反序排序 + 绝对墙贴图；设置 tilt 滑条 0..360；19 files，+207 / −175）** → **`92331ac`（俯仰 360° 首用提示文案更新 + ci-smoke 锚点 + 全部文档初稿；20 files，+789 / −132；freelook 冒烟 49/49）** → **发布提交：待回填**。
 - `index.v49.1.0.html`（入口副本）：**待回填**（字节数 / SHA-256，应与候选 `index.html` 等字节）。
 - `dist/TINCAN-v49.1.0.zip`（离线包 / Release 资产）：**待回填**（字节数 / SHA-256 / 条目数 / 未压缩字节 / Release digest）。
 - `tincan-html5-v49.1.0.zip`（itch 页内试玩包）：**待回填**（字节数 / SHA-256 / 条目数）。
@@ -112,44 +120,54 @@ node "C:\DSH Game\v491\qa\freelook-smoke.mjs"
 - PWA / 线上：`manifest.json` name `TINCAN 铁罐 v49.1.0`、`sw.js` `CACHE='tincan-v49.1.0'`、Actions run、Pages `built@<发布提交>`、线上真机冒烟（`ver=v49.1.0`、`renderGL`、`sw`、0 异常）：**待回填**。
 - 保留回退资产（不动）：`index.v48.1.0.html`（1,128,095 字节 / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`）、`dist/TINCAN-v48.1.0.zip`（1,215,716 字节 / `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`）、GitHub Release `v48.1.0`；更早版本资产不动。
 
-## 变更文件清单（行数 / 字节为 v49.1.0 候选实测；vs v49.0.0 候选）
+## 变更文件清单（行数 / 字节为 v49.1.0 候选 `92331ac` 实测；vs v49.0.0 候选）
 
 | 文件（`src/js/`） | v49.0.0 → v49.1.0 | 改动摘要 |
 |---|---|---|
-| `62-v491-freelook.js` | 新增（D0 占位 1 行 → **242 / 11,879**） | 全部自由视角逻辑：`V491_TXT` / `EN_V491`、`v491NormYaw` / `v491YawDelta` / `v491CamSync` / `v491KeyBusy` / `v491CamSetTarget` / `v491CamReset` / `v491CamDown` / `v491CamMove` / `v491CamUp` / `v491Wheel` / `v491Guide` / `v491CamTick` / `v491DrawCamHud` / `v491CamState`、`window.__v491 = {normYaw, yawDelta, camState, setTarget, reset, camDown, camMove, camUp, wheel, keyBusy, hud}` |
-| `63-main-loop.js`（原 `62-main-loop.js`） | 111 / 4,193 → **112 / 4,338** | 仅改名（D0）+ `frame()` 中在 `updateCamDamping(dt)` **之前**加 1 行 `v491CamTick(dt)` |
-| `02-config.js` | 388 / 18,018 → **391 / 18,168** | `applyYaw(deg)` 改为任意角归一 `let d=((+deg+180)%360+360)%360−180; if(d<=−180)d=180;`，移除旧 `±60°` clamp |
-| `08-input.js` | 416 / 20,306 → **432 / 21,961** | 新增 `camNormYaw` / `camYawDelta`；触屏双指 yaw 去掉 ±60 限制；`updateCamDamping` 最短角差插值 + 近目标吸附 + 去取整 + settle 阈值 0.03 / 0.03 / 0.003 与统一吸附 `saveOpt()`；`blur` 追加 `v491CamUp()`；`pointerdown` 右键冲刺分支后加中键分支 `e.button===1 → v491CamDown(p,e)`（其它界面中键忽略）；`pointermove` 非触屏分支加 `v491CamMove(u)`；`endPointer` 首行加 `v491CamUp()`；末尾新增 `cv.addEventListener('wheel', …{passive:false})` 调 `v491Wheel` 并 `preventDefault()` |
-| `36-pause-settings.js` | 327 / 18,211 → **327 / 18,565** | `optVal('yaw')` 归一 360°；`optSet('yaw',d)` `clamp(yaw + d*6, −180, 180)`；滑条拖动行 `tilt` / `yaw` 改走 `v491CamSetTarget`（带回退旧代码）；19 行总数不变 |
-| `52-main-draw.js` | 206 / 8,435 → **207 / 8,566** | `drawV46Toasts()` 之后 `v491DrawCamHud()`（在 `v481DrawPadFocus` 之前） |
+| `62-v491-freelook.js` | 新增（D0 占位 1 行 / 56 B → **243 / 12,311**） | 全部自由视角：`V491_TXT` / `EN_V491`（首用提示文案为俯仰 360° 版）、`v491NormYaw` / `v491NormTilt` / `v491YawDelta` / `v491CamSync` / `v491KeyBusy` / `v491CamSetTarget`（tilt 归一 [0,360)）/ `v491CamReset` / `v491CamDown` / `v491CamMove`（tilt += dy×0.22 不封顶、归一环绕）/ `v491CamUp` / `v491Wheel` / `v491Guide` / `v491CamTick`（R/T ±42°/s 环绕）/ `v491DrawCamHud`（t 显示 0..359）/ `v491CamState`、`window.__v491 = {normYaw, yawDelta, camState, setTarget, reset, camDown, camMove, camUp, wheel, keyBusy, hud}` |
+| `63-main-loop.js`（原 `62-main-loop.js`） | 111 / 4,193 → **112 / 4,357** | 改名（D0）+ `frame()` 在 `updateCamDamping(dt)` 之前 1 行 `v491CamTick(dt)` + `?tilt=度` 改 `camNormTilt` 归一 [0,360) |
+| `02-config.js` | 388 / 18,018 → **400 / 18,805** | `applyYaw(deg)` 任意角归一到 `(-180,180]`；**`applyTilt(deg)` 任意角归一到 [0,360)（`TILT_DEG`）+ `cos` 夹 ±0.05 + `COS_TA = |COS_T|` + `TAN_T = SIN_T / c`**（不再 clamp 0..55） |
+| `08-input.js` | 416 / 20,306 → **434 / 22,413** | 新增 `camNormYaw` / `camYawDelta` / **`camNormTilt`**；触屏 yaw 放开 360°、tilt 改 `camNormTilt(g.tilt0 + (midY−midY0)×0.12)`；`updateCamDamping` yaw 与 **tilt 都按最短角差**插值（yaw / tilt 用 `camYawDelta` 判近目标 < 0.03°、zoom < 0.003）、`camNormTilt` 归一、写回 `camNormTilt(nt)`、settle 时 `OPT.tilt = camNormTilt(camT.tilt)` + `applyTilt` + `buildWallFaceSprites`；`blur` / `endPointer` → `v491CamUp()`；`pointerdown` 中键分支 `e.button===1 → v491CamDown`；`pointermove` 非触屏 → `v491CamMove`；`wheel` 监听（`passive:false`）→ `v491Wheel` 并 `preventDefault()` |
+| `36-pause-settings.js` | 327 / 18,211 → **327 / 18,696** | `optVal('yaw')` = `(yaw+180)/360`、`optSet('yaw', d)` `clamp(yaw + d*6, −180, 180)`；**`optVal('tilt') = camNormTilt(tilt)/360`、`optSet('tilt', d)` 环绕步进 ±3°（`camNormTilt(round(tilt + d*3))`）、拖动 `t*360` → `v491CamSetTarget('tilt', …)`**（回退旧代码为 `Math.round(t*360)%360`）；行数/行序不变（19 行） |
+| `52-main-draw.js` | 206 / 8,435 → **207 / 8,682** | `drawV46Toasts()` 之后 `v491DrawCamHud()`；**`dl.sort` 在 `COS_T < 0` 时反向（近大远小画家顺序反转）**；`ctx.ellipse` 半径改 `COS_TA` |
+| `21-pseudo3d-draw.js` | 678 / 28,760 → **678 / 28,875** | 椭圆半径改 `COS_TA`（8 处）；**`buildWallFaceSprites` 贴图高度取 `|lift|`** |
+| `23-extrude3d.js` | 370 / 18,563 → **370 / 18,577** | 椭圆半径改 `COS_TA`（透视挤出） |
+| `24-draw-tank.js` | 647 / 25,278 → **647 / 25,281** | 椭圆半径改 `COS_TA`（3 处） |
+| `03-boss-variants.js` | 774 / 42,544 → **774 / 42,549** | 椭圆半径改 `COS_TA` |
+| `07-fx-entities-gear.js` | 206 / 11,744 → **206 / 11,745** | 半径改 `COS_TA` |
+| `29-garage.js` | 148 / 7,627 → **148 / 7,629** | 椭圆半径改 `COS_TA`（2 处） |
+| `51-overlay2d.js` | 260 / 15,003 → **260 / 15,015** | 椭圆半径 / `drawImage` 高度改 `COS_TA` |
+| `38-webgl-core.js` | 621 / 38,085 → **621 / 38,108** | 地板材质 `side: THREE.DoubleSide`（底视可见；底衬 baseMesh 保持单面） |
+| `41-gl-scene-update.js` | 270 / 17,094 → **273 / 17,366** | GL 相机改真·轨道相机：`cam.position = (cx+sinY·sinT·D, cosT·D, cz+cosY·sinT·D)`（D=1800）、`cam.up = (−cosT·sinY, sinT, −cosT·cosY)`（过 0°/180° 无退化、无翻滚） |
+| `45-gl-bloom-water.js` | 175 / 8,855 → **175 / 8,935** | `glRenderWaterReflection`：`strength = (COS_T < 0) ? 0.0 : …`（底面关水面反射，省一遍镜像渲染） |
+| `46-gl-hdr-pipeline.js` | 254 / 15,691 → **255 / 16,003** | `uf = (COS_T < 0) ? −1 : 1`：主光 / 补光 / 轮廓光自下而上、半球光天/地色对调且强度 ×1.35 |
 | `58-v481-share.js` | 673 / 32,246 → **673 / 32,343** | `v481GuideTick` 写 `tincan.guide` 时改为合并对象（保留 `camTip` 等已有字段） |
-| `00-core.js` | 12 / 637（字节不变） | `VER` → `'v49.1.0'` |
-| `src/template.html` | 字节不变 | `<title>TINCAN · 铁罐 v49.1.0</title>` |
-| `src/manifest.json` | 64 模块 | 新增 62 条目（标题「v49.1 自由视角：360° 环绕 / 中键拖动 / 滚轮缩放 / Q·E·R·T / 双击复位 / HUD」）；63 标题「主循环 frame()、启动与 Service Worker 注册（原 62 改名）」；`version` → `v49.1.0`；`scriptBytes` 1,176,064 |
-| 合计 | 63 模块 / 18,923 行 / 1,161,653 B → **64 模块 / 19,186 行 / 1,176,064 B** | `index.html` 与 `src/snapshot.json` 由 `node tools/build.mjs` 重建 |
-| `tools/ci-smoke.mjs` | 锚点 | `EXPECTED_VERSION='v49.1.0'`、`EXPECTED_INDEX_SHA256=DEA63297…44F5`、`EXPECTED_INDEX_BYTES=1177626` |
+| `00-core.js` / `src/template.html` | 字节不变 | `VER` → `'v49.1.0'`；`<title>TINCAN · 铁罐 v49.1.0</title>` |
+| `src/manifest.json` | 64 模块 | 新增 62 条目（「v49.1 自由视角：…」）、63 标题「主循环 frame()、启动与 Service Worker 注册（原 62 改名）」、`version` → `v49.1.0`、`scriptBytes` 1,178,690 |
+| 合计 | 63 模块 / 18,923 行 / 1,161,653 B → **64 模块 / 19,202 行 / 1,178,690 B** | `index.html` 与 `src/snapshot.json` 由 `node tools/build.mjs` 重建 |
+| `tools/ci-smoke.mjs` | 锚点 | `EXPECTED_VERSION='v49.1.0'`、`EXPECTED_INDEX_SHA256=09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`、`EXPECTED_INDEX_BYTES=1180252` |
 | 根 `manifest.json` / `sw.js` / `package.json` | 未动（仍 v48.1.0） | 发布提交才切换为 v49.1.0 / `tincan-v49.1.0` / `index.v49.1.0.html` |
 
-- **版本常量**（`c19410c` + `404ef76`）：`src/snapshot.json`：`version=v49.1.0`、`bytes=1177626`、`sha256=DEA63297…44F5`、`scriptInnerBytes=1176064`、`modules=64`。
-- **未改**：`src/js/00–61` 中除上表外的全部文件（含 `60-v49-evolve.js` / `61-v49-custom.js`）、`01-i18n.js`、`UPGS` 22 条、`V49_EVOS` 8 条、`V48_MODS` 11 条、`tools/*`（除 `ci-smoke.mjs` 锚点）、根 `manifest.json` / `sw.js` / `package.json`。
+- **版本常量**（`c19410c` → `92331ac`）：`src/snapshot.json`：`version=v49.1.0`、`bytes=1180252`、`sha256=09CC96E8…9C8674`、`scriptInnerBytes=1178690`、`modules=64`。
+- **未改**：`src/js/00–61` 中除上表外的全部文件（含 `60-v49-evolve.js` 147 行 / 8,132 B、`61-v49-custom.js` 421 行 / 17,898 B、`59-v48-themes.js` 占位）、`01-i18n.js`、`UPGS` 22 条、`V49_EVOS` 8 条、`V48_MODS` 11 条、`tools/*`（除 `ci-smoke.mjs` 锚点）、根 `manifest.json` / `sw.js` / `package.json`。
 
 ## 未发布期间的状态说明
 
 - 本文件写于**发布候选阶段**：`index.html` 已是 v49.1.0 内容（`VER='v49.1.0'`），但仓库根的 PWA 清单 / Service Worker / `package.json` 仍是 v48.1.0；`index.v49.1.0.html`、`dist/TINCAN-v49.1.0.zip`、Release `v49.1.0`、itch 两包 / 描述 v8 / Devlog 都还不存在；线上（GitHub Pages / Release / itch）仍是 v48.1.0。从仓库直接打开或部署 `index.html` 只会看到「内容 v49.1.0、PWA 缓存名 v48.1.0」的候选状态，属预期。
 - **v49.0.0 内容包在 v49.1.0 中**：v49.0.0 的 8 条进化与自定义挑战码代码 / 数据 / 存档键（`tincan.custom`、`S.evos`）与候选时点完全一致；v49.0.0 系列文档里已填写的验证 / 性能数字对 v49.0.0 候选时点仍为真实，但**发布记录以 v49.1.0 系列文档为准**。
-- **回退路径随时可用**：v48.1.0 的入口副本、发布包与 Release 都在原位（见 [ROLLBACK_v49.1.0.md](ROLLBACK_v49.1.0.md)）；v49 的存档字段（`tincan.custom`、`S.evos`、`tincan.guide.camTip`）被 v48.1.0 安全忽略。
-- **若用户取消发布**：保持候选状态即可——不 push、不建 Release、不更新 itch；`docs/ITCH_PAGE.md` §23 保持「发布进行中」；各文件的「待回填」保持原样不改写为发布数据。
+- **回退路径随时可用**：v48.1.0 的入口副本、发布包与 Release 都在原位（见 [ROLLBACK_v49.1.0.md](ROLLBACK_v49.1.0.md)）；v49 的存档字段（`tincan.custom`、`S.evos`、`tincan.guide.camTip`）被 v48.1.0 安全忽略（`OPT.tilt` 超出 0..55 的部分回退时被夹回 55°）。
+- **若用户取消发布**：保持候选状态即可——不 push、不建 Release、不更新 itch；`docs/ITCH_PAGE.md` §23 保持「发布进行中」；各文件的发布类「待回填」保持原样不改写为发布数据。
 
 ## 已知限制
 
-- **自由视角**：中键拖动只在「对局进行中」（`S.mode==='play'`、未暂停、不在新手教程 / 教学浮层内）生效，选卡 / 整备 / 标题 / 结算界面中键无效（不触发任何 UI）；滚轮缩放对局 / 选卡 / 整备生效，整备、标题、结算界面无效，触控板小步累积到 90 才跳 0.1×；键盘 Q/E/R/T 为固定键，仅当未被 `OPT.keys` 9 个动作绑定时生效，玩家把动作绑到 Q/E/R/T 时相机键自动让位；倾斜仍限定 0–55°（不提供负倾斜 / 翻转），缩放仍 1.0–2.0×，yaw 可 360° 无限环绕（−180..+180 归一）；触屏双指手势仍在、yaw 也放开到 360°（原先 ±60°）；首次进真实对局提示每浏览器只弹一次（`tincan.guide.camTip=1`），`?auto=1` / `?demo=1` / `?perf=1`、demo、教学关不弹；HUD 仅在拖动 / 按键 / 滚轮 / 复位后约 1.2–1.4 s 显示并淡出；纯视觉，不改玩法 / 随机流 / 分数 / 成就 / 续玩档；阻尼期间 `OPT.yaw / tilt / zoom` 为浮点数，settle 时精确吸附并落盘；性能只测了 60 s demo（wave 1–6）。
+- **自由视角（双轴 360°）**：中键拖动只在「对局进行中」（`S.mode==='play'`、未暂停、不在新手教程 / 教学浮层内）生效，选卡 / 整备 / 标题 / 结算界面中键无效（不触发任何 UI）；滚轮缩放对局 / 选卡 / 整备生效，标题 / 结算界面无效，触控板小步累积到 90 才跳 0.1×；键盘 Q/E/R/T 为固定键，仅当未被 `OPT.keys` 9 个动作绑定时生效；yaw 360° 无限环绕（−180..+180 归一），**tilt 0–360° 环绕**（0° 正俯视 → 90° 贴地平线 → 90°–270° 看板底面/背面，180° 正底视 → 270° 另一侧地平线 → 360° 回正）；**俯仰 > 90° 的底面视图是 v49.1 新增的「翻面」玩具视角，不是可玩的常规作战视角**（地面压扁 / 镜像，地图在 90° / 270° 收成一条线，接近地平线 ±2.9° 内 `cos` 夹 ±0.05 为近似投影）；**2D 底面为风格化近似**（地面镜像 + 高度方向翻转的 2.5D，无物理精确底面遮挡 / 背面剔除）；GL 底面是真实 3D 底视（单面贴花 / 阴影 / 水面等平面在底面不绘制、底面关水面反射）；缩放仍 1.0–2.0×；手柄未绑定相机操作；首次提示每浏览器一次（`tincan.guide.camTip=1`；`?auto=1` / `?demo=1` / `?perf=1`、demo、教学关不弹）；HUD 仅在拖动 / 按键 / 滚轮 / 复位后约 1.2–1.4 s 显示并淡出；纯视觉，不改玩法 / 随机流 / 分数 / 成就 / 续玩档；`OPT.tilt` 存归一值 0..360（旧存档 0..55 原值有效，v48.1.0 回读时夹回 0..55）；阻尼期间 `OPT.yaw / tilt / zoom` 为浮点数，settle 时精确吸附并落盘；性能只在默认俯仰 33° 下测了 60 s demo（wave 1–6），未覆盖底面 / 翻面视角。
 - **v49.0.0 内容（沿用）**：进化只在 `clickCard` 选卡路径触发（开局保底 / 起步补发不触发）、源线满级封存后不可再抽、含军械库卡的配方受持有门控、无独立「进化图鉴 / 说明屏」、8 条配方为设计值未真人校准；自定义挑战码只编码 seed + 词缀 + 难度（20-bit 校验，**不是防伪 / 防作弊**），无昵称、无后端、无排行榜、无云同步，本周精选按本地日期 ISO 周轮换，custom 局不写 `tincan.run` / `tincan.history` / 不发成就徽章 / 不解锁 Heat，`tincan.custom` best ≤32 码、recent ≤8，挑战码浮层仍是 HTML DOM、手柄不覆盖输入与精选行点击，浮层高度 340 在极小视口（高度约 <364）可能溢出，`qa_v49_evolve` / `qa_v49_custom` 不在 CI，需本机 Chrome/Edge + Node ≥ 22。
 - **继承**：v48.1.0 / v48.0.0 的全部边界（主题 6「霜港」未做、手柄不覆盖教程 / 改键 / 浮层、成绩卡系统字体与下载降级、`tools/qa` 本地验收、英文 UI 未经母语审校、性能采样仅 60 s 等）继续有效。
 - 完整清单见 [KNOWN_LIMITATIONS_v49.1.0.md](KNOWN_LIMITATIONS_v49.1.0.md)。
 
 ## 升级与回退
 
-- **玩家（在线）**：发布后刷新页面即可；PWA 首次刷新会在后台把 Service Worker 切到 `tincan-v49.1.0`，必要时再刷新一次。旧存档自动继承：`tincan.guide.camTip` 缺省视为未提示过（首次进对局会再提示一次），`tincan.opt` 的 yaw / tilt / zoom 原字段照读。
+- **玩家（在线）**：发布后刷新页面即可；PWA 首次刷新会在后台把 Service Worker 切到 `tincan-v49.1.0`，必要时再刷新一次。旧存档自动继承：`tincan.guide.camTip` 缺省视为未提示过（首次进对局会再提示一次），`tincan.opt` 的 yaw / tilt / zoom 原字段照读（旧 tilt 0..55 原值有效）。
 - **玩家（离线）**：发布后重新下载 `dist/TINCAN-v49.1.0.zip` 解压覆盖（或 Release `v49.1.0` 资产）；旧存档自动继承。
 - **回退到 v48.1.0**：用 `index.v48.1.0.html`（1,128,095 字节 / `4D47D53E…44EE`）、`dist/TINCAN-v48.1.0.zip`（1,215,716 字节 / `5D177FB5…508C`）或 GitHub Release `v48.1.0`；仓库 / Pages / itch 步骤与缓存注意点见 [ROLLBACK_v49.1.0.md](ROLLBACK_v49.1.0.md)。
-- 变更明细见 [CHANGELOG_v49.1.0.md](CHANGELOG_v49.1.0.md)；玩法说明见 [GAMEPLAY_zh.md](GAMEPLAY_zh.md) 末尾「v49.1.0 新增：自由视角」小节；工程说明见 [ENGINEERING_zh.md](ENGINEERING_zh.md) §6.6。
+- 变更明细见 [CHANGELOG_v49.1.0.md](CHANGELOG_v49.1.0.md)；玩法说明见 [GAMEPLAY_zh.md](GAMEPLAY_zh.md) 末尾「v49.1.0 新增：自由视角（双轴 360°）」小节；工程说明见 [ENGINEERING_zh.md](ENGINEERING_zh.md) §6.6。
