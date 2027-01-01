@@ -14,7 +14,7 @@
 | v49.1.1 候选文档 | **`e342fe5`** | `docs: v49.1.1 release candidate docs (R3 camera semantics + underside showcase + side fixes; r2 regression 1,406 checks pass; itch sync paused, stays v49.1.0)`（10 files，+812 / −71；只动文档与 README） |
 | **发布** | **`54d1e53`** | `Release TINCAN v49.1.1: perspective first-aid (R3 camera: playable tilt 0-85 deg, X 180-deg underside showcase), layout/aim/rust-band/GL-refresh fixes, PWA v49.1.1, GitHub-only (itch stays v49.1.0)`（`54d1e536746fa99c118b292ea941a5d7e3948c1a`）：**5 files changed +19,360 / −7**——`manifest.json` / `sw.js` / `package.json` / `index.v49.1.1.html`（新增）/ `dist/TINCAN-v49.1.1.zip`（新增）；不改 `src/` 与 `index.html`；**不更新 itch**；已 push `f490181..54d1e53 main -> main` |
 | 文档 | 本文等 5 份新文档 + README×2 / ENGINEERING / GAMEPLAY / ITCH §24 | `RELEASE_NOTES_v49.1.1.md`、`CHANGELOG_v49.1.1.md`、`KNOWN_LIMITATIONS_v49.1.1.md`、`ROLLBACK_v49.1.1.md`、`project/RELEASE_RECORD_v49.1.1.md`（发布后已回填）；v49.1.0 旧文档未改内容 |
-| 回填提交 | **本次回填提交 = `docs: record v49.1.1 release`**（待 Lead commit/push；提交哈希待补记；只动文档与 README）→ 补记提交（Lead 之后做） |
+| 回填提交 | **`5f2b0faf67ce7cbc0a5926fb672db4a1f1e921bd`**（`5f2b0fa`，`docs: record v49.1.1 release`，10 files +154/−151；只动文档与 README）；Actions smoke `53171184473` success / pages `53171181901` success，Pages `built@5f2b0fa`（updated_at 2027-01-01T17:12:14Z）；回填后线上二次核对不变（1,189,091 B / `74886648…F8EC4`）→ 补记提交（`docs: note v49.1.1 docs-backfill verification in release record`） |
 
 ## Added
 
