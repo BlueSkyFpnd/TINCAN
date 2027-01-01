@@ -3,7 +3,7 @@
   "version": "v49.0.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1161653,
+  "scriptBytes": 1161709,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -378,8 +378,14 @@
       "bytes": 17898
     },
     {
-      "file": "js/62-main-loop.js",
-      "title": "主循环 frame()、启动与 Service Worker 注册（原 60 改名）",
+      "file": "js/62-v491-freelook.js",
+      "title": "v49.1 自由视角占位（62-v491-freelook.js）",
+      "lines": 1,
+      "bytes": 56
+    },
+    {
+      "file": "js/63-main-loop.js",
+      "title": "主循环 frame()、启动与 Service Worker 注册（原 62 改名）",
       "lines": 111,
       "bytes": 4193
     }
