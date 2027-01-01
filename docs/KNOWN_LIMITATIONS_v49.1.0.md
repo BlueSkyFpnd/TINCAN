@@ -1,6 +1,6 @@
 # KNOWN LIMITATIONS / 已知限制 v49.1.0
 
-> 版本：**v49.1.0 · 2027-01-01 · 发布候选（local-ready）**（本地 `main` 候选内容基线 `92331ac`，未 push，ahead 16；Release / Pages / itch 上线数据**待回填**）。候选入口 `index.html` ＝ **1,180,252 字节**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，**64 个 src 模块**，scriptBytes 1,178,690（19,202 行）；指纹以当前 HEAD 为准。
+> 版本：**v49.1.0 · 2027-01-01 · 已发布**（发布提交 `decef21`，已 push；GitHub Pages / GitHub Release `v49.1.0` / itch 均已上线 v49.1.0；候选内容基线 `93c7e07`）。入口 `index.html` ＝ `index.v49.1.0.html` ＝ **1,180,252 字节**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，**64 个 src 模块**，scriptBytes 1,178,690（19,202 行）。
 > 本文件只列 v49.1.0 的相对变化、范围外未做项与验证边界；v49.0.0 内容包（进化/合成 + 自定义挑战码 UGC）候选从未单独发布，其限制全部沿用并汇总于第二节；v48.1.0 及更早的完整披露见 `docs/KNOWN_LIMITATIONS_v48.1.0.md` → `v48.0.0` → `v47.2.0` → … → `v44.1.0`。
 > v48.1.0 / v48.0.0 的边界**全部继承**：主题 6「霜港」仍为占位（`59-v48-themes.js`）、无周榜 / 联网 / 云同步 / 后端、挑战码不防作弊、回放不写每日记录、周常 / Boss Rush 不发 BOSS 与波次徽章、无尽不发 Heat 解锁与 `asc_*`、手柄不覆盖教程 / 引导遮罩 / `keysPanel` 改键 / 挑战码浮层、成绩卡系统字体与下载降级、`tools/qa` 本地验收不进 CI、英文 UI 未经英语母语审校、多标签页读改写覆盖等。本版**未**新增成就、设置行、按键动作或既有玩法数值。
 
@@ -80,9 +80,9 @@
 - **性能记录（官方两轮 + 对照 + 争用备注）**：**官方两轮**为环境空载后的 `v49.1-final-e` / `v49.1-final-f`（最终候选 1,180,252 B / `09CC96E8…9C8674`，默认 tilt 33°，60 s demo）：avgFps **232.72 / 237.05**、dt p50/p95/p99/p99.9/max **4.2 / 4.3 / 8.3 / 37.5 / 183.3 ms** 与 **4.2 / 4.3 / 4.3 / 25.0 / 179.1 ms**、work mean/p99/max **1.59 / 2.7 / 183.2 ms** 与 **1.38 / 2.3 / 179.7 ms**、gap mean 2.7 / 2.83 ms、heap max **28.25 MB（12.73）/ 29.87 MB（13.02）**、longtasks **6 / 2**、13,989 / 14,244 帧、1–6 波、pageErrors **0 / 0**、loadMs 5,238 / 5,241（`v49.1-final-e-r1.*`、`v49.1-final-f-r1.*`）。**俯仰 360° 前对照**（1,177,626 B / `DEA63297…`，`v49.1-release` / `v49.1-release-b`）：234.90 / 236.00 fps、p99.9 33.5 / 37.5 ms、max 175.1 / 175.0 ms、work mean 1.42 / 1.41 ms、heap max 29.16 / 29.48 MB、pageErrors 0 / 0。基线 v49.0.0 候选 235.73 / 235.65（p99.9 37.5 / 37.5、max 204.1 / 191.7、work mean 1.68 / 1.63、heap max 29.13 / 28.05）、v48.1.0 234.37 / 235.53。结论：**与基线持平、无可见回归**（avgFps 落在 235.7±2；p99.9 37.5 / 25.0 不劣于基线；work mean 1.59 / 1.38 低于基线；heap max 28.25 / 29.87 同量级；pageErrors 0 / 0）。**环境争用备注**（不进主表）：同候选在用户浏览器同时占用时曾 4 次读数受限——`v49.1-final` 156.07、`v49.1-final-b` 127.17、`v49.1-final-c` 128.63、`v49.1-final-d` 197.02（dt p50 4.2–8.3 ms，外部 rAF 限速；work mean 1.65–1.89 ms；pageErrors 全 0），不代表游戏侧工作变重（见 `docs/perf/PERF_SUMMARY_v49.1.0.md`）。
 - **性能开销边界**：`v491CamTick` 每帧常量级（首用提示守卫、4 个键检查、HUD 计时递减、dirty 判定）；`v491DrawCamHud` 仅在 HUD 计时 > 0 时绘制；阻尼通道仅在 `camDampActive` 时运行；俯仰 360° 的新增只有 `applyTilt` 的两条取模 / 绝对值与常量级三角运算、GL `up` 向量 / 底面 `uf` 判定、2D `COS_TA` 乘法与排序方向判定；无新增着色器 / 贴图 / 外部资源。
 - **`v491CamTick` 在 `frame()` 中位于 `updateCamDamping(dt)` 之前**：调用顺序是契约（tick 改目标 → 阻尼平滑 → 收尾）；调整调用顺序会影响阻尼首帧与 settle 时机，须重跑 `freelook-smoke`。
-- **根 `manifest.json` / `sw.js` / `package.json` 仍为 v48.1.0**：候选阶段未切；发布提交才改为 `TINCAN 铁罐 v49.1.0` / `tincan-v49.1.0` / `49.1.0` 并生成 `index.v49.1.0.html` 与 `dist/TINCAN-v49.1.0.zip`。
+- **根 `manifest.json` / `sw.js` / `package.json` 已由发布提交 `decef21` 切到 v49.1.0**：`TINCAN 铁罐 v49.1.0` / `tincan-v49.1.0` / `package.json` `49.1.0`，并生成 `index.v49.1.0.html`（1,180,252 B / `09CC96E8…9C8674`）与 `dist/TINCAN-v49.1.0.zip`（1,317,599 B / `18FEA621…1007`）；线上 `sw.js` `CACHE='tincan-v49.1.0'`、`CORE` 含 `./index.v49.1.0.html`。
 - **无新外部资源 / 无网络**：自由视角只新增 1 个内联 JS 模块（12,311 B）与 `EN_V491` 6 条文案；无新图片 / 字体 / 脚本 / fetch。
-- **候选指纹以 HEAD `92331ac` 为准**：若再有改动，产物字节 / SHA、`src/snapshot.json`、`tools/ci-smoke.mjs` 锚点与所有 v49.1.0 文档里的候选指纹须统一回填。
+- **指纹口径**：最终候选 `93c7e07` 与发布提交 `decef21` 的 `index.html` 相同（1,180,252 B / `09CC96E8…9C8674`）；若后续再有发布修复，产物字节 / SHA、`src/snapshot.json`、`tools/ci-smoke.mjs` 锚点与 v49.1.0 系列文档须同步更新。
 
 ## 四、未覆盖验证
 

@@ -1,22 +1,23 @@
 # TINCAN v49.1.0 CHANGELOG
 
-> 发布日期：2027-01-01 · 状态：**发布候选（local-ready）**（本地 `main` 候选内容基线 `92331ac`，未 push，ahead 16；发布提交、Release `v49.1.0`、Actions / Pages / itch 均**待回填**）· 基线：线上 v48.1.0（发布提交 `27e17d1`）；v49.0.0 内容包（进化/合成 + 自定义挑战码 UGC）候选从未单独发布，已全部包含在本 v49.1.0 中
-> 候选入口：`index.html` ＝ **1,180,252 字节**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`（指纹以当前 HEAD `92331ac` 为准）
+> 发布日期：2027-01-01 · 状态：**已发布（2027-01-01）**（发布提交 `decef21`，已 push `f051594..decef21 main -> main`；Actions `smoke` run `53156106581` success、`pages build and deployment` run `53156105198` success、Pages `built@decef21`、GitHub Release `v49.1.0` Latest（published 2027-01-01T15:06:53Z）、itch 两包 / 描述 v8 / 安装说明 / Devlog `1951468` / 18 张截图均已上线；候选内容基线 `93c7e07`）· 基线：上一正式版 v48.1.0（发布提交 `27e17d1`）；v49.0.0 内容包（进化/合成 + 自定义挑战码 UGC）候选从未单独发布，已全部包含在本 v49.1.0 中
+> 入口 `index.html`（= `index.v49.1.0.html`）：**1,180,252 字节**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`（最终候选 `93c7e07` 与发布提交 `decef21` 内容一致）
 > 构建：**64 个 src 模块**，scriptBytes **1,178,690**（**19,202 行**）；`<title>TINCAN · 铁罐 v49.1.0</title>`、`VER='v49.1.0'`；`src/snapshot.json`：`version=v49.1.0`、`bytes=1180252`、`sha256=09CC96E8…9C8674`、`scriptInnerBytes=1178690`、`modules=64`
 
 ## 提交摘要
 
 | 分支 / 步骤 | 提交 | 说明 |
 |---|---|---|
-| 线上基线 | `f051594` | `origin/main`；v48.1.0 收尾（发布提交 `27e17d1`） |
+| 线上基线（发布前） | `f051594` | 发布前 `origin/main`；v48.1.0 收尾（发布提交 `27e17d1`） |
 | v49.0.0 内容包（未单独发布） | `fadf2b5` → `a5a0303` → `19b0e0f` → `9c73dd3` → `b3f6d04` → `a97e0d2` → `1dbb11e` → `f160f03` → `39848a8` | 进化/合成（8 条）+ 自定义挑战码 UGC（`TINCAN-C`）+ bump v49.0.0 + v49.0.0 文档；详见 [CHANGELOG_v49.0.0.md](CHANGELOG_v49.0.0.md)。本版实现与数据未再改动 |
 | v49.1 D0（编号让位） | `8948ee8` | 新增 `src/js/62-v491-freelook.js` 占位（1 行 / 56 B）；原 `src/js/62-main-loop.js` → `src/js/63-main-loop.js`（仅改名）；manifest 序号 00…63 连续（**64 模块**）；`snapshot.json`、`index.html`、`ci-smoke.mjs` 锚点切到 D0 基线；6 files（+19 / −11） |
 | v49.1 实现 | `7e6145c` | `v49.1: free-look camera - 360-degree yaw, middle-drag orbit, wheel zoom, Q/E/R/T keys, double-click reset, smooth damping, HUD & first-use tip, 360-degree slider`：`62-v491-freelook.js` 由占位实现为 239 行 / 11,549 B；host 接线 `02 / 08 / 36 / 52 / 58 / 63` + `manifest.json`；10 files（+554 / −36） |
 | v49.1.0 bump | `c19410c` | `v49.1.0: bump version + ci-smoke anchors`：`src/template.html` `<title>`、`src/js/00-core.js` `VER`、`src/manifest.json` `version`、`src/snapshot.json`、`index.html`、`tools/ci-smoke.mjs` 锚点；6 files（+25 / −25） |
 | v49.1 收尾修正 | `404ef76` | `v49.1: drag/wheel/key paths mark view dirty so settle refreshes caches once (smoke 37/37)`：`62-v491-freelook.js` +3 行（`v491CamMove` dy≠0 / `v491Wheel` / `v491CamTick` R·T 路径置 `v491DirtyView = true`）；`62-v491-freelook.js` 242 行 / 11,879 B；5 files（+16 / −10） |
 | **俯仰 360°** | **`45e3cc4`** | `v49.1: pitch 360 - tilt wraps 0..360, underside turntable view (GL orbit camera + under-lighting + double-sided floor; 2D signed projection with abs radii, reversed depth sort, abs wall sprites); settings tilt slider 0..360`：**19 files（+207 / −175）**——`index.html`、`02 / 03 / 07 / 08 / 21 / 23 / 24 / 29 / 36 / 38 / 41 / 45 / 46 / 51 / 52 / 62 / 63` 共 18 个模块 + `src/snapshot.json`；`62-v491-freelook.js` 243 行 / 12,311 B |
-| **提示文案 + 锚点 + 文档** | **`92331ac`** | `v49.1: tilt-360 tip text + ci-smoke anchors (49/49 freelook smoke)`（当前 HEAD）：`62-v491-freelook.js` 首用提示文案改为「中键拖动可 360° 旋转与俯仰（超过 90° 翻到看板底面）…」（EN 对应）；`src/manifest.json` 62 / 63 标题与 `src/snapshot.json`、`index.html`、`tools/ci-smoke.mjs` 锚点（`v49.1.0` / `09CC96E8…9C8674` / `1180252`）；v49.1.0 全部文档初稿（本次修订即在其上）与 v49.0.0 文档顶注；20 files（+789 / −132） |
-| 发布 | **待回填** | 发布提交（只动根 `manifest.json` / `sw.js` / `package.json` / `index.v49.1.0.html` / `dist/TINCAN-v49.1.0.zip` / `docs/project/RELEASE_RECORD_v49.1.0.md`；不改 `src/` 与 `index.html`） |
+| **提示文案 + 锚点 + 文档** | **`92331ac`** | `v49.1: tilt-360 tip text + ci-smoke anchors (49/49 freelook smoke)`（v49.1 内容基线）：`62-v491-freelook.js` 首用提示文案改为「中键拖动可 360° 旋转与俯仰（超过 90° 翻到看板底面）…」（EN 对应）；`src/manifest.json` 62 / 63 标题与 `src/snapshot.json`、`index.html`、`tools/ci-smoke.mjs` 锚点（`v49.1.0` / `09CC96E8…9C8674` / `1180252`）；v49.1.0 全部文档初稿与 v49.0.0 文档顶注；20 files（+789 / −132） |
+| 文档修订 | `93c7e07` | `docs: v49.1.0 docs revised for pitch-360 free-look (yaw + tilt 360, underside view), final candidate 09CC96E8/1180252/64 modules, r2 regression 1,387 checks, official perf rounds e/f`（只动文档；`index.html` 未变） |
+| **发布** | **`decef21`** | `Release TINCAN v49.1.0: 360-degree free-look camera (yaw + pitch, underside view), evolutions & custom challenge codes, daily 2.0, weekly, Boss Rush, endless, gamepad menus`（`decef219e4ce14fc3c94bff516926c5998f1c6e0`）：**5 files changed +19,243 / −7**——`manifest.json` / `sw.js` / `package.json` / `index.v49.1.0.html`（新增）/ `dist/TINCAN-v49.1.0.zip`（新增）；不改 `src/` 与 `index.html`；已 push `f051594..decef21 main -> main`；随后文档回填提交 `docs: record v49.1.0 release`（只动文档与 README） |
 
 ## Added
 
@@ -71,8 +72,8 @@
 | `src/manifest.json` | 64 模块 | 62 / 63 标题、`version` → `v49.1.0`、`scriptBytes` 1,178,690 |
 | 合计 | 63 模块 / 18,923 行 / 1,161,653 B → **64 模块 / 19,202 行 / 1,178,690 B** | `src/snapshot.json` / `index.html` 重建；`tools/ci-smoke.mjs` 锚点 `v49.1.0` / `09CC96E8…9C8674` / `1180252` |
 
-- **根清单未动**：候选仓库的根 `manifest.json`（`TINCAN 铁罐 v48.1.0`）、`sw.js`（`tincan-v48.1.0`）、`package.json.version`（`48.1.0`）仍为 v48.1.0，由**发布提交**切换为 v49.1.0 / `tincan-v49.1.0` / `index.v49.1.0.html`（**待回填**）。
-- **文档**：新增 `docs/RELEASE_NOTES_v49.1.0.md`、`docs/CHANGELOG_v49.1.0.md`、`docs/KNOWN_LIMITATIONS_v49.1.0.md`、`docs/ROLLBACK_v49.1.0.md`、`docs/perf/PERF_SUMMARY_v49.1.0.md`；`README.md` / `README.en.md` 当前版本 → v49.1.0（发布候选）、模块 64；`docs/GAMEPLAY_zh.md` 追加「v49.1.0 新增：自由视角」章节；`docs/ENGINEERING_zh.md` 模块地图 64 模块、新增 §6.6；`docs/ITCH_PAGE.md` 追加 §23；旧 v49.0.0 文档顶部加注。初稿随 `92331ac` 入库，俯仰 360° 后按最终候选全面修订。
+- **根清单（发布提交已切换）**：根 `manifest.json`（`TINCAN 铁罐 v49.1.0`，1,174 B）、`sw.js`（`CACHE='tincan-v49.1.0'`、`CORE` 含 `./index.v49.1.0.html`，1,063 B）、`package.json.version`（`49.1.0`，448 B）由发布提交 `decef21` 切到 v49.1.0，并新增 `index.v49.1.0.html`（1,180,252 B / `09CC96E8…9C8674`）与 `dist/TINCAN-v49.1.0.zip`（1,317,599 B / `18FEA621…1007`）。
+- **文档**：新增 `docs/RELEASE_NOTES_v49.1.0.md`、`docs/CHANGELOG_v49.1.0.md`、`docs/KNOWN_LIMITATIONS_v49.1.0.md`、`docs/ROLLBACK_v49.1.0.md`、`docs/perf/PERF_SUMMARY_v49.1.0.md`；`README.md` / `README.en.md` 当前版本 → v49.1.0（已发布）、模块 64；`docs/GAMEPLAY_zh.md` 追加「v49.1.0 新增：自由视角」章节；`docs/ENGINEERING_zh.md` 模块地图 64 模块、新增 §6.6；`docs/ITCH_PAGE.md` 追加 §23（已上线）；旧 v49.0.0 文档顶部加注；`docs/project/RELEASE_RECORD_v49.1.0.md` 发布记录。初稿随 `92331ac` 入库，俯仰 360° 后按最终候选全面修订（`93c7e07`），发布后回填发布实数（`docs: record v49.1.0 release`）。
 
 ## Fixed
 
@@ -89,20 +90,20 @@
 - **纯视觉选项**：不改玩法、随机流、分数、成就、续玩档；`OPT.keys` 9 动作、设置 19 行（行序不变）、成就 11、军械库 11 件 295、`V48_MODS` 11 条、`V49_EVOS` 8 条、`UPGS` 22 条 `max` / `f()`、深潜 / Boss Rush 阈值 / 时间奖励公式、周常 105 周逻辑全部不变；无新全屏闪白（`flashA`）；无新外部资源 / 不联网。
 - **存储**：唯一新增字段 `tincan.guide.camTip=1`（并入既有 `tincan.guide` 对象）；`tincan.opt` 的 `yaw / tilt / zoom` 仍为原有字段与默认值（0 / 33 / 1.4）；**`OPT.tilt` 存归一值 0..360**，旧存档 0..55 原值继续有效。
 - **旧版读新档**：v48.1.0 忽略 `tincan.guide.camTip`；`applyTilt` 把 `OPT.tilt` 夹回 0..55（>55° 的 tilt 回退后显示为 55°，不崩）；`OPT.yaw` 超出 ±60° 时按旧 `applyYaw` 夹回 ±60°（不崩）；tilt 0–55 / zoom 1–2 旧版即支持。
-- **PWA**：缓存名在发布提交由 `tincan-v48.1.0` 切到 `tincan-v49.1.0`（`CORE` 含 `./index.v49.1.0.html`）；候选阶段仓库内 `sw.js` 仍为 v48.1.0。
+- **PWA**：缓存名在发布提交 `decef21` 由 `tincan-v48.1.0` 切到 `tincan-v49.1.0`（`CORE` 含 `./index.v49.1.0.html`）；根 `manifest.json` / `sw.js` / `package.json` 已切 v49.1.0（线上 `sw.js` 200 / 1,063 B、`manifest.json` 200 / 1,174 B、`package.json` 200 / 448 B）。
 
 ## 测试与文件清单
 
 | 项 | 结果 / 状态 |
 |---|---|
-| `node tools/build.mjs --check`（候选 `92331ac`） | **PASS**（bytes 1,180,252 / SHA `09CC96E8…9C8674` / modules 64） |
+| `node tools/build.mjs --check`（最终候选 `93c7e07`；发布提交 `decef21` 不改 `src/` 与 `index.html`） | **PASS**（bytes 1,180,252 / SHA `09CC96E8…9C8674` / modules 64） |
 | `node --test tools/build.test.mjs` | **5/5** |
 | `node tools/ci-smoke.mjs` | **13/13 PASS**（锚点已刷到 `v49.1.0` / `09CC96E8…9C8674` / `1180252`） |
 | `v491/qa/freelook-smoke.mjs` | **49/49 通过**（A–M 组；结果 `v491/qa/freelook-smoke-results.json` 49 项全 `ok`；截图 `v491/qa/shots/` 含 yaw 四象限、drag-settle、tilt 90/135/180/225/270 与 2D underside） |
 | 全套回归 r2（`v491/logs-r2/`） | **ALL PASS：15 个运行步骤 / 17 个套件 / 1,387 条全部通过，产品缺陷 0**：`verify-v491` ALL PASS（qa_daily **89/89**、qa_i18n **132/132**、ci-smoke **13/13**）；freelook **49/49**；pad **98/98**；access **47/47**；boss3 **94/94**；elite **58/58**；armory2 **99/99**；integration **64/64**（1.3–1.5 普通 Heat 0 逐字节 === v46.0.0）；extra **26/26**；qa_v48_daily2 **112/112**；qa_v48_modes **122/122**；test-pad481 **112/112**；test-ux481 **58/58**；qa_v49_evolve **88/88**；qa_v49_custom **126/126** |
-| 性能 60 s live demo（默认 tilt 33；`v491/perf/raw/`） | **与基线持平、无可见回归**。**官方两轮（环境空载，最终候选 1,180,252 B / `09CC96E8…9C8674`，HEAD `92331ac`）**：`v49.1-final-e` avgFps **232.72**、dt p50/p95/p99/p99.9/max **4.2 / 4.3 / 8.3 / 37.5 / 183.3 ms**、work mean/p99/max **1.59 / 2.7 / 183.2 ms**、gap mean 2.7 ms、heap max **28.25 MB**（min 12.73）、longtasks **6**、13,989 帧、1–6 波、pageErrors 0；`v49.1-final-f` avgFps **237.05**、**4.2 / 4.3 / 4.3 / 25.0 / 179.1 ms**、work **1.38 / 2.3 / 179.7 ms**、gap mean 2.83 ms、heap max **29.87 MB**（min 13.02）、longtasks **2**、14,244 帧、1–6 波、pageErrors 0；loadMs 5,238 / 5,241（`v49.1-final-e-r1.*`、`v49.1-final-f-r1.*`）。俯仰 360 前对照（1,177,626 B / `DEA63297…`）：avgFps 234.90 / 236.00、p99.9 33.5 / 37.5 ms、work mean 1.42 / 1.41 ms、heap max 29.16 / 29.48 MB、pageErrors 0 / 0（`v49.1-release-r1`、`v49.1-release-b-r1`）。环境争用备注（不进主表）：同候选在用户浏览器同时占用时 4 次受限读数 `v49.1-final` 156.07、`-b` 127.17、`-c` 128.63、`-d` 197.02（dt p50 4.2–8.3 ms 外部 rAF 限速；work mean 1.65–1.89）。基线 v49.0.0 235.73 / 235.65、v48.1.0 234.37 / 235.53。详见 `docs/perf/PERF_SUMMARY_v49.1.0.md` |
-| Actions / Pages / Release `v49.1.0` / itch 两包 / 描述 v8 / Devlog | **待回填** |
-| 发布记录 `docs/project/RELEASE_RECORD_v49.1.0.md` | **待回填**（Lead 发布后写） |
+| 性能 60 s live demo（默认 tilt 33；`v491/perf/raw/`） | **与基线持平、无可见回归**。**官方两轮（环境空载，最终候选 1,180,252 B / `09CC96E8…9C8674`，最终候选 `93c7e07`）**：`v49.1-final-e` avgFps **232.72**、dt p50/p95/p99/p99.9/max **4.2 / 4.3 / 8.3 / 37.5 / 183.3 ms**、work mean/p99/max **1.59 / 2.7 / 183.2 ms**、gap mean 2.7 ms、heap max **28.25 MB**（min 12.73）、longtasks **6**、13,989 帧、1–6 波、pageErrors 0；`v49.1-final-f` avgFps **237.05**、**4.2 / 4.3 / 4.3 / 25.0 / 179.1 ms**、work **1.38 / 2.3 / 179.7 ms**、gap mean 2.83 ms、heap max **29.87 MB**（min 13.02）、longtasks **2**、14,244 帧、1–6 波、pageErrors 0；loadMs 5,238 / 5,241（`v49.1-final-e-r1.*`、`v49.1-final-f-r1.*`）。俯仰 360 前对照（1,177,626 B / `DEA63297…`）：avgFps 234.90 / 236.00、p99.9 33.5 / 37.5 ms、work mean 1.42 / 1.41 ms、heap max 29.16 / 29.48 MB、pageErrors 0 / 0（`v49.1-release-r1`、`v49.1-release-b-r1`）。环境争用备注（不进主表）：同候选在用户浏览器同时占用时 4 次受限读数 `v49.1-final` 156.07、`-b` 127.17、`-c` 128.63、`-d` 197.02（dt p50 4.2–8.3 ms 外部 rAF 限速；work mean 1.65–1.89）。基线 v49.0.0 235.73 / 235.65、v48.1.0 234.37 / 235.53。详见 `docs/perf/PERF_SUMMARY_v49.1.0.md` |
+| Actions / Pages / Release `v49.1.0` / itch 两包 / 描述 v8 / Devlog | **全部完成**：Actions `smoke` run **53156106581**（headSha `decef219e4ce14fc3c94bff516926c5998f1c6e0`，created 2027-01-01T15:05:31Z）completed / success；`pages build and deployment` run **53156105198** success；Pages `built@decef21`；GitHub Release `v49.1.0` Latest（published 2027-01-01T15:06:53Z，target `decef21`，资产 `TINCAN-v49.1.0.zip` 1,317,599 B / digest `sha256:18fea621…b591007`）；itch `tincan-html5-v49.1.0.zip`（1,220,935 B / `B608E3C5…5A7D`）与 `TINCAN-v49.1.0.zip` 上传 Success、描述 v8（35,700 字符 / 36,230 B / 156 行）、安装说明、Devlog `1951468`、3 张新截图（共 18 张 + 封面）、页内试玩 |
+| 发布记录 `docs/project/RELEASE_RECORD_v49.1.0.md` | **已创建**（发布后回填） |
 
 ### 测试适配记录（r2，已填）
 
@@ -117,4 +118,4 @@
 - 手柄相机绑定（右摇杆瞄准、Back/Select 切视角保持现状）；把底面视角做成常规作战视角；物理精确的 2D 底面遮挡 / 背面剔除；缩放超出 1.0–2.0×；相机位置 / 焦点偏移；底面 / 翻面视角下的性能采样。
 - 主题 6「霜港」（`59-v48-themes.js` 仍为 1 行占位）；独立「进化图鉴 / 说明屏」；自定义挑战的排行榜 / 云端 / 昵称 / 签名防伪。
 - 既有数值 / 阈值 / 公式的任何调整；真人平衡校准。
-- 发布本身（Release / Pages / itch / 文档回填）——等用户明确说「发布」后由 Lead 执行。
+- ~~发布本身（Release / Pages / itch / 文档回填）~~ —— 已于 2027-01-01 完成（发布提交 `decef21`；见 `docs/RELEASE_NOTES_v49.1.0.md`「发布物」与 `docs/project/RELEASE_RECORD_v49.1.0.md`）。

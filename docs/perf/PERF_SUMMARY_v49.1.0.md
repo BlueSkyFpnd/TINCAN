@@ -1,6 +1,6 @@
 # TINCAN v49.1.0 性能复测摘要
 
-> 日期：2027-01-01 ｜ 版本：**v49.1.0（发布候选 / local-ready）** ｜ 最终候选被测：`github-publish/index.html`（**1,180,252 B**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，64 模块 / scriptBytes 1,178,690 / 19,202 行；HEAD `92331ac`）
+> 日期：2027-01-01 ｜ 版本：**v49.1.0（已发布，2027-01-01，发布提交 `decef21`）** ｜ 被测：`github-publish/index.html`（**1,180,252 B**，SHA-256 `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，64 模块 / scriptBytes 1,178,690 / 19,202 行；最终候选 `93c7e07`，与发布提交的 `index.html` 相同）
 > 状态：**完成** —— 60 s live demo 采样，全部在**默认俯仰 33°** 下进行（不做相机交互）。**官方两轮 = 环境空载后的 `v49.1-final-e`（轮 1）与 `v49.1-final-f`（轮 2）**，均在最终候选上采集；用户浏览器同时占用期间的 4 次受限读数只列在「环境争用备注」里，不进主表；俯仰 360° 改动前同一 64 模块构型的 `v49.1-release` / `v49.1-release-b` 作为「改动前对照」保留在主表对照列。
 > 工具（沿用）：`v46.1/perf/perf-spike.mjs`（60 s live，`?demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43，2560×1600，Chrome 159.0.8154.113 headless，头显 GPU = NVIDIA GeForce RTX 4060 Laptop D3D11，24 核 / 32 GB，profile 开）
 > 记录：`v491/perf/raw/` —— **官方**：`v49.1-final-e-r1.{raw.json,summary.json,cpuprofile}`（14:54:31Z 启动，elapsed 67.95 s，2,465,514 B / 7,477 B / 656,734 B）、`v49.1-final-f-r1.*`（14:55:43Z，67.91 s，2,502,545 B / 5,142 B / 612,453 B）；对照：`v49.1-release-r1.*`（14:21:57Z，67.89 s）、`v49.1-release-b-r1.*`（14:23:10Z，67.88 s）；争用备注：`v49.1-final-r1.*`、`v49.1-final-b-r1.*`、`v49.1-final-c-r1.*`、`v49.1-final-d-r1.*`。
@@ -60,5 +60,5 @@
 - 命令（沿用 v49.0.0 口径）：
   `node "C:\DSH Game\v46.1\perf\perf-spike.mjs" --rounds=1 --sec=60 --warm=2 --tag=v49.1-final-e --out-dir="C:/DSH Game/v491/perf/raw" --index-override="C:/DSH Game/v491/release/index.html" --url-query="demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge"`（官方轮 2 tag 改 `v49.1-final-f`；对照 `v49.1-release` / `v49.1-release-b`；争用备注 `v49.1-final` / `-b` / `-c` / `-d`）。
 - 原始数据（`v491/perf/raw/`）：官方 `v49.1-final-e-r1.{raw.json,summary.json,cpuprofile}`（2,465,514 B / 7,477 B / 656,734 B）与 `v49.1-final-f-r1.*`（2,502,545 B / 5,142 B / 612,453 B）；对照 `v49.1-release-r1.*`（2,485,349 B / 5,159 B / 647,680 B）、`v49.1-release-b-r1.*`（2,495,084 B / 5,162 B / 648,347 B）；争用备注 `v49.1-final-r1.*`、`v49.1-final-b-r1.*`、`v49.1-final-c-r1.*`、`v49.1-final-d-r1.*`。
-- 被测：官方两轮为最终候选 `v491/release/index.html` = `github-publish/index.html`（1,180,252 B / `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，64 模块，HEAD `92331ac`）；对照为俯仰 360° 改动前的 `v491/release/index.html`（1,177,626 B / `DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5`，64 模块）。
-- 说明：本文件为发布候选阶段的最终版；发布提交 / Release 资产 / Pages / itch 数据见 `docs/project/RELEASE_RECORD_v49.1.0.md` 与 `docs/ITCH_PAGE.md` §23（发布时回填）。
+- 被测：官方两轮为最终候选 `v491/release/index.html` = `github-publish/index.html`（1,180,252 B / `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，64 模块；最终候选 `93c7e07`，与发布提交 `decef21` 的 `index.html` 相同）；对照为俯仰 360° 改动前的 `v491/release/index.html`（1,177,626 B / `DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5`，64 模块）。
+- 说明：本文件为 v49.1.0 已发布后的最终版（性能数字在候选阶段取得，发布提交未改 `index.html`）；发布提交 / Release 资产 / Pages / itch 数据见 `docs/project/RELEASE_RECORD_v49.1.0.md` 与 `docs/ITCH_PAGE.md` §23（已上线）。
