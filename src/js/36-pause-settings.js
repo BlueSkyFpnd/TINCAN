@@ -100,7 +100,7 @@ function optVal(id){
   if(id==='warm') return (OPT.warm===undefined?0.65:OPT.warm);
   if(id==='themeAmt') return (OPT.themeAmt===undefined?1:OPT.themeAmt)/1.5;
   if(id==='tilt') return (OPT.tilt===undefined?33:OPT.tilt)/55;
-  if(id==='yaw') return ((OPT.yaw===undefined?0:OPT.yaw) + 60)/120;
+  if(id==='yaw') return clamp(((OPT.yaw===undefined?0:OPT.yaw) + 180)/360, 0, 1);   // v49.1：360° 全范围（-180..180）
   if(id==='perf') return (OPT.perf | 0);
   if(id==='crt') return OPT.crt;
   if(id==='sticks') return OPT.sticks;
@@ -119,7 +119,7 @@ function optSet(id, d){
   else if(id==='warm'){ OPT.warm = clamp(Math.round(((OPT.warm===undefined?0.65:OPT.warm) + d*0.1)*10)/10, 0, 1); }
   else if(id==='themeAmt'){ OPT.themeAmt = clamp(Math.round(((OPT.themeAmt===undefined?1:OPT.themeAmt) + d*0.1)*10)/10, 0, 1.5); }
   else if(id==='tilt'){ OPT.tilt = clamp(Math.round((OPT.tilt===undefined?33:OPT.tilt) + d*3), 0, 55); applyTilt(OPT.tilt); refreshView(); }
-  else if(id==='yaw'){ OPT.yaw = clamp((OPT.yaw===undefined?0:OPT.yaw) + d*6, -60, 60); applyYaw(OPT.yaw); refreshView(); }
+  else if(id==='yaw'){ OPT.yaw = clamp((OPT.yaw===undefined?0:OPT.yaw) + d*6, -180, 180); applyYaw(OPT.yaw); refreshView(); }   // v49.1：360° 范围
   else if(id==='crt'){ OPT.crt = !OPT.crt; rebuildFilters(); }
   else if(id==='sticks'){ OPT.sticks = !OPT.sticks; }
   else if(id==='assist'){ OPT.assist = !OPT.assist; }
@@ -245,8 +245,8 @@ function clickPause(p){
         else if(d.id==='zoom'){ OPT.zoom = Math.round((1.0 + t*1.0)*10)/10; computeView(); rebuildFilters(); saveOpt(); }
         else if(d.id==='warm'){ OPT.warm = Math.round(t*10)/10; saveOpt(); }
         else if(d.id==='themeAmt'){ OPT.themeAmt = Math.round(t*15)/10; saveOpt(); }
-        else if(d.id==='tilt'){ OPT.tilt = Math.round(t*55); applyTilt(OPT.tilt); refreshView(); saveOpt(); }
-        else if(d.id==='yaw'){ OPT.yaw = Math.round((t*120 - 60)/3)*3; applyYaw(OPT.yaw); refreshView(); saveOpt(); }
+        else if(d.id==='tilt'){ if(typeof v491CamSetTarget === 'function') v491CamSetTarget('tilt', t*55); else { OPT.tilt = Math.round(t*55); applyTilt(OPT.tilt); refreshView(); saveOpt(); } }   // v49.1：拖动走阻尼平滑，收尾 refreshView+saveOpt
+        else if(d.id==='yaw'){ if(typeof v491CamSetTarget === 'function') v491CamSetTarget('yaw', t*360 - 180); else { OPT.yaw = Math.round(t*360 - 180); applyYaw(OPT.yaw); refreshView(); saveOpt(); } }   // v49.1：360° 范围 + 阻尼
         else { OPT.shake = Math.round(t*10)/10; saveOpt(); }
       }
     } else if(d.kind==='action'){

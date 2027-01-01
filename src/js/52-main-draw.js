@@ -146,6 +146,7 @@ function draw(){
 
   if(S.mode==='play' && !paused && tutorialStep < 0) drawReticle();
   drawV46Toasts();                 // v46：成就解锁轻提示（画在结算/遮罩之上、最顶层 UI）
+  if(typeof v491DrawCamHud==='function') v491DrawCamHud();   // v49.1：自由视角 HUD（对局内相机交互时短暂显示）
   if(typeof v481DrawPadFocus==='function') v481DrawPadFocus();
   overlay();
 }

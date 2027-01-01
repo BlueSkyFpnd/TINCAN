@@ -6,6 +6,7 @@ function frame(t){
   let dt=(t-last)/1000; last=t;
   if(!(dt>0)) dt=0;          // 时间回拨保护
   if(dt>0.1) dt=0.1;
+  if(typeof v491CamTick === 'function') v491CamTick(dt);   // v49.1：自由视角（Q/E/R/T 连续操控 + 首用提示 + 收尾 refreshView）
   updateCamDamping(dt);
   musicUpdate(dt);
   update(dt);

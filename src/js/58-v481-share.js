@@ -658,7 +658,7 @@ function v481GuideTick(){
     try{ g = JSON.parse(load('tincan.guide') || 'null'); }catch(e){ g = null; }
     if(g && typeof g === 'object' && g.modesTip) return;
     v46Toast(v481Tr(V481_TXT.modesTip));
-    try{ store('tincan.guide', JSON.stringify({ v: 1, modesTip: 1 })); }catch(e){}
+    try{ const o = (g && typeof g === 'object') ? g : {}; o.v = 1; o.modesTip = 1; store('tincan.guide', JSON.stringify(o)); }catch(e){}   // v49.1：保留 camTip 等已有字段
   }catch(e){}
 }
 

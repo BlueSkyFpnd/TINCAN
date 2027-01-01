@@ -14,7 +14,10 @@ function applyTilt(deg){
 applyTilt(33);
 let YAW = 0, SIN_YAW = 0, COS_YAW = 1;
 function applyYaw(deg){
-  YAW = Math.max(-60, Math.min(60, deg)) * Math.PI / 180;
+  // v49.1 自由视角：任意角归一到 (-180,180]（360° 自由环绕；旧 ±60° 限制移除）
+  let d = ((+deg + 180) % 360 + 360) % 360 - 180;
+  if(d <= -180) d = 180;
+  YAW = d * Math.PI / 180;
   SIN_YAW = Math.sin(YAW);
   COS_YAW = Math.cos(YAW);
 }

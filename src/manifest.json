@@ -379,7 +379,7 @@
     },
     {
       "file": "js/62-v491-freelook.js",
-      "title": "v49.1 自由视角占位（62-v491-freelook.js）",
+      "title": "v49.1 自由视角：360° 环绕 / 中键拖动 / 滚轮缩放 / Q·E·R·T / 双击复位 / HUD",
       "lines": 1,
       "bytes": 56
     },

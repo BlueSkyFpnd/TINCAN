@@ -11,6 +11,9 @@ const activeTouch = new Map();
 let camGesture = null;
 let camDampActive = false;
 const camT = { yaw: 0, tilt: 33, zoom: 1.4 };
+/* v49.1 自由视角：yaw 任意角归一 / 最短角差（与 62-v491-freelook.js 的 v491NormYaw/v491YawDelta 同式） */
+function camNormYaw(d){ d = (+d || 0) % 360; if(d > 180) d -= 360; if(d <= -180) d += 360; return d; }
+function camYawDelta(from, to){ return ((to - from + 540) % 360) - 180; }
 /* 双指视角手势：两指都落在屏幕上方区域（y 62 ~ 0.62H，避开顶部按钮）时启动。
    转指 / 两指同向水平滑 → yaw；两指同向上下滑 → tilt；两指开合 → zoom。
    目标值在 updateCamDamping() 里做指数平滑，手势结束也继续收尾到目标并保存。 */
@@ -52,7 +55,7 @@ function updateCamGesture(id, u){
   const midX = (g.xA + g.xB) / 2, midY = (g.yA + g.yB) / 2;
   const dist = Math.max(8, Math.hypot(g.xB - g.xA, g.yB - g.yA));
   // 旋转：转指 1° → yaw 1°；两指同向水平滑 100 UI px → yaw 16°
-  camT.yaw = clamp(g.yaw0 + da * 180 / Math.PI + (midX - g.midX0) * 0.16, -60, 60);
+  camT.yaw = g.yaw0 + da * 180 / Math.PI + (midX - g.midX0) * 0.16;   // v49.1：不再限制 ±60，360° 自由（阻尼里归一）
   // 倾斜：两指同向上下滑；向下拉 → TILT 增大（更斜、更立体），向上推 → 更接近正俯视
   camT.tilt = clamp(g.tilt0 + (midY - g.midY0) * 0.12, 0, 55);
   // 缩放：两指开合，按当前指距 / 初始指距换算
@@ -67,21 +70,26 @@ function updateCamDamping(dt){
   const ky = 1 - Math.exp(-dt * 18);
   const kt = 1 - Math.exp(-dt * 14);
   const kz = 1 - Math.exp(-dt * 16);
-  const ny = yawNow + (camT.yaw - yawNow) * ky;
-  const nt = tiltNow + (camT.tilt - tiltNow) * kt;
-  const nz = zoomNow + (camT.zoom - zoomNow) * kz;
-  if(Math.abs(ny - yawNow) > 0.002){ OPT.yaw = Math.round(ny * 100) / 100; applyYaw(OPT.yaw); }
-  if(Math.abs(nt - tiltNow) > 0.002){ OPT.tilt = clamp(Math.round(nt * 100) / 100, 0, 55); applyTilt(OPT.tilt); }
-  if(Math.abs(nz - zoomNow) > 0.0004){ OPT.zoom = clamp(Math.round(nz * 1000) / 1000, 1.0, 2.0); computeView(0); }
+  let ny = camNormYaw(yawNow + camYawDelta(yawNow, camT.yaw) * ky);   // v49.1：按最短角差插值（跨 ±180 不绕远路）
+  let nt = tiltNow + (camT.tilt - tiltNow) * kt;
+  let nz = zoomNow + (camT.zoom - zoomNow) * kz;
+  // v49.1：近目标吸附（否则两位/三位小数取整会在距目标 0.01/0.001 处停住，settle 永不触发）
+  if(Math.abs(camYawDelta(ny, camT.yaw)) < 0.03) ny = camNormYaw(camT.yaw);
+  if(Math.abs(camT.tilt - nt) < 0.03) nt = camT.tilt;
+  if(Math.abs(camT.zoom - nz) < 0.003) nz = camT.zoom;
+  /* v49.1：阻尼期间直接用原值应用（不做小数取整，避免高帧率下步长被取整抹平后停在离目标 0.01/0.001 处）；收尾时统一吸附到目标并 saveOpt */
+  if(Math.abs(camYawDelta(yawNow, ny)) > 0.0005){ OPT.yaw = ny; applyYaw(OPT.yaw); }
+  if(Math.abs(nt - tiltNow) > 0.0005){ OPT.tilt = clamp(nt, 0, 55); applyTilt(OPT.tilt); }
+  if(Math.abs(nz - zoomNow) > 0.0001){ OPT.zoom = clamp(nz, 1.0, 2.0); computeView(0); }
   // 手势结束后继续阻尼到目标，再统一吸附、重建墙面贴图并保存
   if(!camGesture){
     const cy = OPT.yaw || 0;
     const ct = (OPT.tilt === undefined) ? 33 : OPT.tilt;
     const cz = (OPT.zoom === undefined) ? 1.4 : OPT.zoom;
-    if(Math.abs(cy - camT.yaw) < 0.02 && Math.abs(ct - camT.tilt) < 0.02 && Math.abs(cz - camT.zoom) < 0.002){
+    if(Math.abs(camYawDelta(cy, camT.yaw)) < 0.03 && Math.abs(ct - camT.tilt) < 0.03 && Math.abs(cz - camT.zoom) < 0.003){
       const tiltChanged = Math.abs(ct - camT.tilt) > 0.00005;
       const zoomChanged = Math.abs(cz - camT.zoom) > 0.00005;
-      OPT.yaw = camT.yaw; applyYaw(OPT.yaw);
+      OPT.yaw = camNormYaw(camT.yaw); applyYaw(OPT.yaw);
       OPT.tilt = camT.tilt;
       if(tiltChanged){ applyTilt(OPT.tilt); buildWallFaceSprites(); }
       OPT.zoom = camT.zoom;
@@ -313,6 +321,7 @@ addEventListener('blur', ()=>{
   activeTouch.clear();
   if(camGesture){ camGesture=null; camDampActive=true; }
   padReset();                       // v47.2：手柄边沿/向量一并清零
+  if(typeof v491CamUp === 'function') v491CamUp();   // v49.1：失焦时结束中键拖动
 });
 addEventListener('contextmenu', e=>e.preventDefault());
 
@@ -348,6 +357,10 @@ cv.addEventListener('pointerdown', e=>{
 
   if(tutorialStep >= 0){ tutorialClick(p); return; }
   if(e.button===2){ tryDash(); return; }
+  if(e.button===1){                                       // v49.1：中键 = 拖动自由视角（对局内）；其它界面忽略，不触发 UI
+    if(typeof v491CamDown === 'function' && v491CamDown(p, e)) return;
+    return;
+  }
   if(paused){ clickPause(p); return; }
   if(TUT.active && tutPlayClick(p)) return;
 
@@ -394,6 +407,7 @@ cv.addEventListener('pointermove', e=>{
     if(stick.left && stick.left.id===e.pointerId) updStick(stick.left, u);
     else if(stick.right && stick.right.id===e.pointerId) updStick(stick.right, u);
   } else {
+    if(typeof v491CamMove === 'function') v491CamMove(u);   // v49.1：中键拖动 → camT 目标（阻尼平滑）
     const w = toWorld(e.clientX, e.clientY);
     mouse.x=u.x; mouse.y=u.y; mw.x=w.x; mw.y=w.y;
     pointerTrail.push({ x:u.x, y:u.y, t:S.t });
@@ -401,6 +415,7 @@ cv.addEventListener('pointermove', e=>{
   }
 });
 function endPointer(e){
+  if(typeof v491CamUp === 'function') v491CamUp();   // v49.1：松开中键 / 触控结束（无拖动时安全 no-op）
   activeTouch.delete(e.pointerId);
   if(camGesture && (e.pointerId === camGesture.idA || e.pointerId === camGesture.idB)){
     camGesture = null;
@@ -413,4 +428,5 @@ function endPointer(e){
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('wheel', e=>{ if(typeof v491Wheel === 'function' && v491Wheel(e)) e.preventDefault(); }, { passive:false });   // v49.1：滚轮缩放（对局内平滑 ±0.1×/格）
 cv.addEventListener('pointerleave', e=>{ if(e.pointerType!=='touch') mouse.down=false; });
