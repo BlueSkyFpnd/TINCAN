@@ -319,6 +319,7 @@ addEventListener('contextmenu', e=>e.preventDefault());
 /* v48.1：结算屏点击分派（pointerdown 与手柄焦点 A 共用；S.mode!=='over' 安全返回） */
 function clickOver(p){
   if(S.mode!=='over') return;
+  if(typeof v481CardClick==='function' && v481CardClick(p)) return;   // v48.1：结算屏右上角「成绩卡」chip（ux 线）
   if(S.isDaily){
     const OL = v46OverDailyLayout();     // v46.1：每日结算三按钮（重开今日挑战 / 复制成绩 / 返回标题）
     if(S.dailyReplay){                   // v48：回放局结算（重试本日回放 / 复制成绩 / 返回标题）

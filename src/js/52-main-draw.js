@@ -14,7 +14,8 @@ function draw(){
   ctx.setTransform.apply(ctx, uiTf());
 
   if(PORTRAIT){ drawRotateHint(); return; }
-  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(v48Modal) v48DrawModal(); if(paused) drawPause(); if(v46Toasts.length) drawV46Toasts(); if(typeof v481DrawPadFocus==='function') v481DrawPadFocus(); overlay(); return; }   // v47：标题界面也绘制 toast（Heat 解锁 / 军械库购买）；v48：模式面板/挑战码浮层画在 v46Panel 之上
+  if(typeof v481GuideTick==='function') v481GuideTick();
+  if(S.mode==='title'){ drawTitle(); if(v46Panel) drawV46Panel(); if(v48Modal) v48DrawModal(); if(paused) drawPause(); if(v46Toasts.length) drawV46Toasts(); if(typeof v481DrawPadFocus==='function') v481DrawPadFocus(); overlay(); return; }   // v47：标题界面也绘制 toast（Heat 解锁 / 军械库购买）；v48：模式面板/挑战码浮层画在 v46Panel 之上；v48.1：手柄焦点环
   if(S.mode==='garage'){ drawGarage(); if(paused) drawPause(); if(typeof v481DrawPadFocus==='function') v481DrawPadFocus(); overlay(); return; }
 
   if(GLMODE){
@@ -139,6 +140,7 @@ function draw(){
   if(S.mode==='cards')   drawCards();
   if(S.mode==='between') drawBetween();
   if(S.mode==='over')    drawOver();
+  if(S.mode==='over' && typeof v481DrawOverCardBtn==='function') v481DrawOverCardBtn();
   if(paused) drawPause();
   if(tutorialStep >= 0) drawTutorial();
 

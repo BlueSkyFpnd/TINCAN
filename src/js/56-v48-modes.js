@@ -562,6 +562,7 @@ function v48DrawModal(){
     ctx.restore();
     if(locked) cnFit('✕ ' + tr(V46_TXT.locked), r.x + r.w - 14, r.y + Math.round(r.h * 0.44), 12, 'rgba(150,158,168,0.88)', 'right', 100);
   }
+  if(typeof v481DrawModesFooter === 'function') v481DrawModesFooter(L);   // v48.1：面板底部解锁进度 + 玩法一句话
   uiBtn(L.close, V46_TXT.close, { fs: 14 });
 }
 function v48ClickModal(p){

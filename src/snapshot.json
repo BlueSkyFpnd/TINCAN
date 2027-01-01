@@ -1,9 +1,9 @@
 {
   "version": "v48.0.0",
   "file": "index.html",
-  "bytes": 1096189,
-  "sha256": "660C254FCCC05330F45EECDFE8B0EBDCD2382446C19A60C658F778DF264C0D3F",
-  "scriptInnerBytes": 1094627,
+  "bytes": 1127641,
+  "sha256": "03C9D85B0AAD863CE5BD03ADA5B693D88F7FDD5A95512AC23E643A326D690DC6",
+  "scriptInnerBytes": 1126079,
   "modules": 61,
   "generatedBy": "tools/build.mjs"
 }
