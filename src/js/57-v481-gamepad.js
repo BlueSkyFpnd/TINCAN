@@ -134,18 +134,27 @@ function v481FocusList(ctx){
     const mk = function(id, r){
       out.push({ id:id, rect:v481PadCopy(r), act:function(){ clickOver(v481PadMid(r)); } });
     };
+    const mkCard = function(){   // v48.1：结算屏右上角「成绩卡」chip（ux 线 58-v481-share）也纳入焦点；追加在末尾，默认焦点仍是 reset
+      if(typeof v481CardRect === 'function' && typeof v481CardClick === 'function'){
+        const cr = v481CardRect();
+        out.push({ id:'card', rect:v481PadCopy(cr), act:function(){ v481CardClick(v481PadMid(cr)); } });
+      }
+    };
     if(S.isDaily){
       const OL = v46OverDailyLayout();
       mk('reset', OL.reset); mk('copy', OL.copy); mk('home', OL.home);
+      mkCard();
       return out;
     }
     if(S.kind === 'weekly' || S.kind === 'bossrush' || S.kind === 'endless'){
       const OL = v48mOverLayout();
       mk('reset', OL.reset); mk('copy', OL.copy);
       if(S.kind === 'weekly') mk('home', OL.home);           // 连战/无尽未绘制 home
+      mkCard();
       return out;
     }
     mk('reset', overBtn(0)); mk('home', overBtn(1));
+    mkCard();
     return out;
   }
   if(ctx === 'pause'){
