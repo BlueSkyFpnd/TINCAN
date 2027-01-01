@@ -1,5 +1,7 @@
 # ROLLBACK v49.0.0
 
+> 注：v49.0.0 内容/玩法包候选**未单独发布**，其全部内容已包含在 v49.1.0 中；本页记录的候选指纹（1,163,215 B / 92A62861…3605 / 63 模块）对应 v49.0.0 候选时点，不再等于当前 HEAD；v49.1.0 的最终说明、验证与发布记录以 v49.1.0 系列文档为准。
+
 > 若 v49.0.0 出现回归，可回退到 v48.1.0。v48.1.0 的入口（`index.v48.1.0.html`）、发布包（`dist/TINCAN-v48.1.0.zip`）与 GitHub Release `v48.1.0` 均保留。
 > v48.1.0 的发布提交为 `27e17d1`（`27e17d18798b34025449b295c8a84bae8c2e3a3b`），记录在 `docs/project/RELEASE_RECORD_v48.1.0.md` 与 `docs/ITCH_PAGE.md` §21；也可在 `git log --oneline` 找 `Release TINCAN v48.1.0 …`。
 > v49.0.0 当前为**发布候选（local-ready）**：候选内容基线 `f160f03`（未 push）；**发布提交哈希待回填**（发布提交只动根 `manifest.json` / `sw.js` / `package.json` / `index.v49.0.0.html` / `dist/TINCAN-v49.0.0.zip` / `docs/project/RELEASE_RECORD_v49.0.0.md`，不改 `src/` 与 `index.html`）。提交链：`f051594`（v48.1.0 收尾）→ `fadf2b5`（v49 D0）→ `a5a0303` → `19b0e0f`（evolve）→ `9c73dd3`（custom）→ `b3f6d04`（merge evolve）→ `a97e0d2`（merge custom）→ `1dbb11e` → `f160f03`（bump v49.0.0 + ci-smoke 锚点）→ 发布提交（待回填）。

@@ -612,3 +612,54 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 - **线上真机冒烟**（`?auto=1&gl=1&wave=1&seed=43&lang=en` 等）：`mode=play`、`wave=1`、`ver=v49.0.0`、`lang=en`、`title=TINCAN v49.0.0`、`renderGL=true`、`sw=true`、`exceptions=[]`、`consoleErrors=[]`；截图路径与字节 —— **待回填**。
 - **itch 编辑页 / 公开页 / 页内试玩**：两包上传结果与时间、旧包删除、描述 v8 与安装说明保存后的 F5 核对、公开页 curl（含 `TINCAN-v49.0.0.zip` / `New in v49.0.0` 等）、页内试玩可见 v49 特征（标题 `v49.0.0` / 选卡屏「已进化」行 / 浮层「本周精选」与「随机挑战」/ custom 结算与成绩卡）—— **待回填**。
 - **文档回填**：本节与各 v49.0.0 文档的发布数据经 `docs: record v49.0.0 release` 提交推送后，线上 `index.html` 二次核对字节与哈希不变 —— **待回填**。
+
+---
+
+## 23. v49.1.0 上线记录（发布进行中）
+
+> 状态：**发布候选（local-ready），尚未上线**。本地 `main` 已含 v49.1.0 全部候选内容，候选内容基线 `404ef76`（未 push；`origin/main` = `f051594`，线上仍 v48.1.0）；**用户尚未说「发布」**——Release `v49.1.0`、GitHub Pages、itch 两包 / 描述 v8 / 安装说明 / Devlog 一律**待回填**。发布方收到明确「发布」后按 §23.3 执行，并把本节的「待回填」逐项写入。
+> 版本 **v49.1.0** · 发布日 2027-01-01 · 类型：体验补丁「自由视角」（纯视觉）+ 全部 v49.0.0 内容（进化/合成 8 条 + 自定义挑战码 UGC）。候选入口 `index.html`（发布时另存 `index.v49.1.0.html`），**1,177,626 字节**，SHA-256 `DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5`（**64 个 src 模块**，scriptBytes 1,176,064，19,186 行；`<title>TINCAN · 铁罐 v49.1.0</title>`、`VER='v49.1.0'`；指纹以 HEAD `404ef76` 为准，若 Lead 回归后改动由发布方收尾同步）。
+> 提交链：`f051594`（线上 v48.1.0 收尾）→ v49.0.0 内容包（未单独发布）：`fadf2b5` → `a5a0303` → `19b0e0f` → `9c73dd3` → `b3f6d04` → `a97e0d2` → `1dbb11e` → `f160f03`（bump v49.0.0）→ `39848a8`（v49.0.0 文档）→ v49.1 自由视角：`8948ee8`（D0 编号让位：`62-v491-freelook.js` 占位，原 `62-main-loop.js` → `63-main-loop.js`）→ `7e6145c`（自由视角实现，10 files，+554/−36）→ `c19410c`（bump v49.1.0 + ci-smoke 锚点）→ `404ef76`（dirty / `refreshView()` 收尾修正；冒烟 37/37）→ **发布提交：待回填**。
+> 说明：**v49.0.0 从未单独发布**——§22 记录的 v49.0.0 候选指纹（1,163,215 B / `92A62861…3605` / 63 模块）只对应那个时点，不再等于当前 HEAD；其全部内容包含在本 v49.1.0 中，最终发布记录以本节为准。§22 保持「发布进行中」原样不改写为发布数据。
+
+### 23.1 这一版写进页面描述的要点（页面描述 v7 → v8；在 §22.1 的 v49.0.0 要点上追加自由视角）
+
+- **自由视角（Free-Look Camera，纯视觉选项）**（`src/js/62-v491-freelook.js`，242 行 / 11,879 B）：对局内**鼠标中键拖动**旋转 / 俯仰（水平 1 UI px ≈ 0.38°、无角度上限；垂直 1 px ≈ 0.22°、限定 0–55°）；**双击中键**（< 360 ms）复位到 `yaw 0° / tilt 33° / zoom 1.4×`（阻尼过渡）；**滚轮**缩放（对局 / 选卡 / 整备，±0.1×/格，向上滚 = 放大，1.0–2.0×，触控板小步累积到 90 才跳一格）；**Q / E** 旋转（±110°/s）、**R / T** 俯仰（更俯视 / 更斜，±42°/s）为固定键，仅当未被 `OPT.keys` 9 个动作占用时生效；设置「视角旋转」从 ±60° 放开到 **−180°..+180° 全 360°**，「视角倾斜」拖动改为阻尼平滑；**HUD** 底部居中两行 pill（`视角 {y}° · 倾斜 {t}° · 缩放 {z}×` + 操作提示）交互后 1.2 s（复位 1.4 s）淡出；**首次进真实对局** toast 一次操作提示并写 `tincan.guide.camTip=1`（`?auto=1` / `?demo=1` / `?perf=1`、demo、教学关不弹）；触屏双指手势 yaw 也放开到 360°；**保留** `V`（俯视 ↔ 等距 0↔40）与手柄右摇杆 / Back 行为；**阻尼收尾后统一 `refreshView()` 一次**（拖动 / 滚轮 / 按键过程中不整表重建）；`applyYaw` 任意角归一（`(-180,180]`）、yaw 按最短角差插值、近目标吸附修复取整停住。EN `Orbit {y}° · Tilt {t}° · Zoom {z}×` / `Middle-drag orbit/tilt · Wheel zoom · Q/E rotate · R/T tilt · Double-click middle reset` / `New: middle-drag to orbit the camera 360° · wheel zoom · Q/E rotate · R/T tilt · double-click middle reset`。
+- **叠加的 v49.0.0 内容（沿用 §22.1 全文）**：进化/合成 8 条（`60-v49-evolve.js`，147 行 / 8,132 B）+ 自定义挑战码 UGC（`61-v49-custom.js`，421 行 / 17,898 B；`TINCAN-C-<seed7>-<meta3>-<chk4>`、本周精选 3 档、随机挑战、`tincan.custom` 本码最佳、custom 结算 / 分享 / 成绩卡、手柄结算焦点 `reset / copy / home / card`）。
+- **兼容性**：纯视觉，不改变玩法 / 随机流 / 分数 / 成就 / 续玩档；`OPT.keys` 9 动作、设置 19 行、成就 11、军械库 11 件 295、`V48_MODS` 11、`V49_EVOS` 8、`UPGS` 22 全部不变；无新全屏闪白、无新外部资源、不联网；**无新增 localStorage 键**——唯一新增字段 `tincan.guide.camTip=1`（并入既有 `tincan.guide`），`tincan.opt` 的 `yaw / tilt / zoom` 仍为原字段（默认 0 / 33 / 1.4）；模块 63 → **64**（新增 `62-v491-freelook.js`，原 `62-main-loop.js` → `63-main-loop.js`）；PWA 缓存名发布时 `tincan-v48.1.0` → **`tincan-v49.1.0`**（候选仓库根 `manifest.json` / `sw.js` / `package.json` 仍为 v48.1.0，发布提交切换）。
+- **未做 / 已知限制（写入页面描述的边界）**：中键拖动只在「对局进行中」（未暂停、非教程 / 教学浮层）生效，选卡 / 整备 / 标题 / 结算界面中键无效；滚轮缩放对局 / 选卡 / 整备生效，标题 / 结算界面无效；Q / E / R / T 固定键在 `OPT.keys` 占用时让位；倾斜仍 0–55°（无负倾斜 / 翻转）、缩放仍 1.0–2.0×、yaw 360° 无限环绕（−180..+180 归一）；手柄未绑定相机操作；首次提示每浏览器一次；HUD 仅交互后短暂显示；纯视觉不改玩法；性能只测 60 s demo（wave 1–6，且不进行相机交互）。v49.0.0 的已知限制（进化无独立图鉴、含军械库卡的配方受持有门控、开局保底不触发进化、自定义码无后端排行榜不防伪、custom 不写续玩 / 战绩 / 成就 / 徽章、浮层为 DOM 不被手柄覆盖、balanced 未真人校准）全部沿用。完整清单见 `docs/KNOWN_LIMITATIONS_v49.1.0.md`。
+
+### 23.2 发布物命名（全部待回填，由发布方在「发布」后写入）
+
+| 项 | 值 |
+|---|---|
+| 发布提交 | **待回填**（候选内容基线 `404ef76`；只动根 `manifest.json`（name → `TINCAN 铁罐 v49.1.0`）/ `sw.js`（`CACHE='tincan-v49.1.0'`、`CORE` 含 `./index.v49.1.0.html`）/ `package.json.version`（`49.1.0`）/ `index.v49.1.0.html` / `dist/TINCAN-v49.1.0.zip` / `docs/project/RELEASE_RECORD_v49.1.0.md`，不改 `src/` 与 `index.html`） |
+| 入口 `index.html` / `index.v49.1.0.html` | 候选 **1,177,626 字节**，SHA-256 `DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5`（64 模块，scriptBytes 1,176,064，19,186 行）；副本字节 / 哈希**待回填** |
+| 提交链 | `8948ee8`（v49.1 D0）→ `7e6145c`（自由视角实现，10 files，+554/−36）→ `c19410c`（bump v49.1.0 + ci-smoke 锚点）→ `404ef76`（dirty / `refreshView()` 收尾修正；冒烟 37/37）→ 发布提交（**待回填**）；此前 v49.0.0 内容包 `fadf2b5` … `f160f03` → `39848a8` 未单独发布 |
+| `dist/TINCAN-v49.1.0.zip`（离线包 / Release 资产） | **待回填**（字节数 / SHA-256 / 条目数 / 未压缩字节 / Release digest） |
+| `tincan-html5-v49.1.0.zip`（itch 页内试玩包） | **待回填**（字节数 / SHA-256 / 条目数 / 未压缩字节 / 上传时间 / 已勾「该文件将在浏览器中运行」） |
+| 页面描述 | v8：**待回填**（在 §22.1 要点上追加 §23.1 自由视角段；字符数 / 字节数 / 行数；公开页 curl 核对 `TINCAN-v49.1.0.zip`、`v49.1.0`、`Free-Look` / `自由视角`、旧包名 0 次） |
+| 下载与安装说明 | v49.1.0：**待回填**（`TINCAN-v49.1.0.zip`、`index.v49.1.0.html`） |
+| Devlog | **待回填**（标题 / id / URL / 封面 / 公开页 curl 结果） |
+| 包清单 | **待回填**（`v491/publish/dist-manifest.json`、`v491/launch/itch-html5-build/build-manifest.json` builtAt） |
+| 验证数字 | **待回填**（全套既有回归 `verify-v491` 每条数字 / 适配说明；性能两轮 `v491/perf/raw/`；已做：`build --check` PASS、`build.test` 5/5、`ci-smoke` 13/13、`v491/qa/freelook-smoke.mjs` **37/37**） |
+
+- 回退资产保留（不动）：v48.1.0 的 `index.v48.1.0.html`（1,128,095 字节 / `4D47D53E045AF8EA2107D38005062C951F04CD4F7F349DAAACD7E781573944EE`）、`dist/TINCAN-v48.1.0.zip`（1,215,716 字节 / `5D177FB52216413E0273CD62BD8A8E9B6C67CA96874319EBB50E0338156B508C`）、itch `tincan-html5-v48.1.0.zip`（1,143,697 字节 / `FB0F44796E8F1E1C2031927BFE178438597E4A4052415F639EC6C2448DEEDAD0`）、GitHub Release `v48.1.0`；完整回退步骤见 `docs/ROLLBACK_v49.1.0.md`。v49.0.0 无发布资产（未发布）。
+
+### 23.3 上线步骤（Lead / 用户执行；当前未执行）
+
+1. **确认**：用户明确说「发布」后才开始；在此之前保持「发布候选（local-ready）」，不 push、不建 Release、不动 itch。
+2. **发布提交（只动非 `src/` 文件）**：根 `manifest.json` name → `TINCAN 铁罐 v49.1.0`（description 同步）；`sw.js` `CACHE='tincan-v49.1.0'`、`CORE` 含 `./index.v49.1.0.html`；`package.json.version` → `49.1.0`；`index.html` 复制为 `index.v49.1.0.html`；写 `docs/project/RELEASE_RECORD_v49.1.0.md`；构建 `dist/TINCAN-v49.1.0.zip`（沿用 v48.1.0 打包口径，17 条目）；`git add` + `git commit`（标题 `Release TINCAN v49.1.0: free-look camera + evolutions & custom challenge codes …` 之类）并 `git push origin main`。**推送前复核** `node tools/build.mjs --check`、`node --test tools/build.test.mjs` 仍 PASS（发布提交不改 `src/` 与 `index.html`，哈希应保持 `DEA63297…44F5` / 1,177,626 B）。
+3. **等 Actions / Pages**：`smoke.yml`（`build --check` + `build.test` + `ci-smoke`，锚点已是 `v49.1.0` / `DEA63297…44F5` / `1177626`）应为 success；Pages `built@<发布提交>`。
+4. **GitHub Release**：`gh release create v49.1.0 dist/TINCAN-v49.1.0.zip --title "TINCAN v49.1.0" --notes-file docs/RELEASE_NOTES_v49.1.0.md`（Latest，非 draft / 非 prerelease）；记录资产字节数与 digest（`sha256:…`）。
+5. **itch**：打包 `tincan-html5-v49.1.0.zip`（`index.html` 即候选 + `vendor/three.min.js` + `manifest.json` + `icons/` 等，沿用 v48.1.0 打包口径）；编辑页上传 HTML5 包（勾「该文件将在浏览器中运行」）与 `TINCAN-v49.1.0.zip`（Executable，Win/Linux/macOS）；按前例删除上一版两包（以实际为准）；页面描述：以 v8 为底（§22.1 的 v49.0.0 要点 + §23.1 自由视角段）；更新下载与安装说明；发 Devlog（General Update，封面 `cover-1200x630.png`）；刷新 itch 截图（可选：设置里视角旋转 360° 滑条、HUD、自由视角下的场景；v49.0.0 的选卡屏「已进化」行、自定义挑战浮层、custom 结算屏、成绩卡 custom）。
+6. **线上核验 + 回填**：按 23.4 逐项核验，把 23.2 / 23.4 的「待回填」写入本文件、`docs/project/RELEASE_RECORD_v49.1.0.md`、`docs/RELEASE_NOTES_v49.1.0.md`、`docs/CHANGELOG_v49.1.0.md`、`docs/ROLLBACK_v49.1.0.md`、`docs/perf/PERF_SUMMARY_v49.1.0.md`、`README.md` / `README.en.md` 的 v49.1.0 段，`docs: record v49.1.0 release` 提交推送（不改 `index.html` / `src/` / `dist/`）。
+
+### 23.4 线上核验（全部待回填）
+
+- **GitHub Actions**：run id / 状态 / headSha —— **待回填**；Pages built@ —— **待回填**。
+- **GitHub Pages 线上**：`index.html` / `index.v49.1.0.html` 的 HTTP 状态 / 字节 / SHA-256（期望 200 / 1,177,626 B / `DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5`）；`index.v48.1.0.html` 仍 200（回退入口）；`manifest.json` name「TINCAN 铁罐 v49.1.0」；`sw.js` `CACHE='tincan-v49.1.0'`、`CORE` 含 `./index.v49.1.0.html`；`dist/TINCAN-v49.1.0.zip` 200 / 字节 / SHA；`docs/RELEASE_NOTES_v49.1.0.md` 200；`package.json` 200 / `49.1.0` —— **待回填**。
+- **GitHub Release**：`v49.1.0`（Latest / 非 draft / 非 prerelease / target 发布提交 / published 时间 / 说明字符数）；资产 `TINCAN-v49.1.0.zip` 字节数与 digest —— **待回填**。
+- **线上真机冒烟**（`?auto=1&gl=1&wave=1&seed=43&lang=en` 等）：`mode=play`、`wave=1`、`ver=v49.1.0`、`lang=en`、`title=TINCAN v49.1.0`、`renderGL=true`、`sw=true`、`exceptions=[]`、`consoleErrors=[]`；截图路径与字节 —— **待回填**。
+- **itch 编辑页 / 公开页 / 页内试玩**：两包上传结果与时间、旧包删除、描述 v8 与安装说明保存后的 F5 核对、公开页 curl（含 `TINCAN-v49.1.0.zip` / `v49.1.0` 等）、页内试玩可见 v49.1 特征（标题 `v49.1.0` / 设置里视角旋转 360° / 自由视角 HUD）—— **待回填**。
+- **文档回填**：本节与各 v49.1.0 文档的发布数据经 `docs: record v49.1.0 release` 提交推送后，线上 `index.html` 二次核对字节与哈希不变 —— **待回填**。

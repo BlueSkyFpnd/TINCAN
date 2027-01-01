@@ -1,5 +1,7 @@
 # TINCAN v49.0.0 CHANGELOG
 
+> 注：v49.0.0 内容/玩法包候选**未单独发布**，其全部内容已包含在 v49.1.0 中；本页记录的候选指纹（1,163,215 B / 92A62861…3605 / 63 模块）对应 v49.0.0 候选时点，不再等于当前 HEAD；v49.1.0 的最终说明、验证与发布记录以 v49.1.0 系列文档为准。
+
 > 发布日期：2027-01-01 · 状态：**发布候选（local-ready）**（本地 `main` 候选内容基线 `f160f03`，未 push；发布提交、Release `v49.0.0`、Actions / Pages / itch 均**待回填**）· 基线：v48.1.0（发布提交 `27e17d1`；保留 `index.v48.1.0.html` 与 `dist/TINCAN-v48.1.0.zip` 可回退）
 > 候选入口：`index.html` ＝ **1,163,215 字节**，SHA-256 `92A6286107874791B3D6A44FB4B3096B766FF437AA56E44334216C4B9A5B3605`（指纹以当前 HEAD `f160f03` 为准，若 QA 修复导致变化由 Lead 收尾回填）
 > 构建：**63 个 src 模块**，scriptBytes 1,161,653（18,923 行）；`<title>TINCAN · 铁罐 v49.0.0</title>`、`VER='v49.0.0'`；`src/snapshot.json`：`version=v49.0.0`、`bytes=1163215`、`sha256=92A62861…3605`、`scriptInnerBytes=1161653`、`modules=63`

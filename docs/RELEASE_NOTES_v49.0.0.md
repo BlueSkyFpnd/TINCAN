@@ -1,5 +1,7 @@
 # TINCAN v49.0.0 发布说明
 
+> 注：v49.0.0 内容/玩法包候选**未单独发布**，其全部内容已包含在 v49.1.0 中；本页记录的候选指纹（1,163,215 B / 92A62861…3605 / 63 模块）对应 v49.0.0 候选时点，不再等于当前 HEAD；v49.1.0 的最终说明、验证与发布记录以 v49.1.0 系列文档为准。
+
 > 发布日期：2027-01-01 · 类型：内容/玩法包（a 自定义挑战码 UGC + c 进化/合成）
 > 状态：**发布候选（local-ready）** —— 本地 `main` 已含 v49.0.0 全部候选内容，候选内容基线 `f160f03`（未 push）；**用户确认「发布」后**由发布方执行 Release / Pages / itch 并回填本文件所有「待回填」项。
 > 在线试玩：https://blueskyfpnd.github.io/TINCAN/ · 仓库：https://github.com/BlueSkyFpnd/TINCAN · itch：https://cest.itch.io/tincan

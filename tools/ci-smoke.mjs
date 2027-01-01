@@ -19,8 +19,8 @@
  *   [软] 500ms 内 rAF 帧数 > 0；为 0 记 FAIL（渲染循环未跑）。
  *
  * ★ 每次发布需由发布负责人同步更新下面常量区的 EXPECTED_VERSION 与 EXPECTED_INDEX_SHA256 / EXPECTED_INDEX_BYTES
- *   （v49.1.0：title 含 v49.1.0，index.html 1177626 字节，
- *    SHA-256 = DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5）。
+ *   （v49.1.0：title 含 v49.1.0，index.html 1180252 字节，
+ *    SHA-256 = 09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674）。
  *   也可用环境变量临时覆盖：CI_SMOKE_EXPECT_VERSION / CI_SMOKE_EXPECT_SHA256 / CI_SMOKE_EXPECT_BYTES。
  *
  * 环境变量
@@ -41,8 +41,8 @@ const ROOT = path.resolve(HERE, '..');
 /* ======================= 发布版本锚点（v46 发布时更新这里） ======================= */
 const EXPECTED_VERSION = process.env.CI_SMOKE_EXPECT_VERSION || 'v49.1.0';
 const EXPECTED_INDEX_SHA256 = (process.env.CI_SMOKE_EXPECT_SHA256
-  || 'DEA63297964E29F5B0778B87CDDAFD18F1D1155A9885675FCB76EAC97C2344F5').toUpperCase();
-const EXPECTED_INDEX_BYTES = Number(process.env.CI_SMOKE_EXPECT_BYTES || 1177626);
+  || '09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674').toUpperCase();
+const EXPECTED_INDEX_BYTES = Number(process.env.CI_SMOKE_EXPECT_BYTES || 1180252);
 /* ================================================================================ */
 
 const PAGE_PATH = '/index.html?auto=1&gl=1&wave=1&seed=43';

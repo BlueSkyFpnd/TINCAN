@@ -1,5 +1,7 @@
 # TINCAN v49.0.0 性能复测摘要
 
+> 注：v49.0.0 内容/玩法包候选**未单独发布**，其全部内容已包含在 v49.1.0 中；本页记录的候选指纹（1,163,215 B / 92A62861…3605 / 63 模块）对应 v49.0.0 候选时点，不再等于当前 HEAD；v49.1.0 的最终说明、验证与发布记录以 v49.1.0 系列文档为准。
+
 > 日期：2027-01-01 ｜ 版本：**v49.0.0（发布候选 / local-ready）** ｜ 被测：`C:\DSH Game\v49\release\index.html`（= `github-publish/index.html`，**1,163,215 B**，SHA-256 `92A6286107874791B3D6A44FB4B3096B766FF437AA56E44334216C4B9A5B3605`，63 模块）
 > 状态：**两轮 60 s live 采样已完成**（r1 = `v49-release`，r2 = `v49-release-b`，背靠背两轮）。结论：**与 v48.1.0 基线持平、无可见回归**（见 §3）。
 > 工具（沿用）：`v46.1/perf/perf-spike.mjs`（60 s live，`demo=1&wave=1&qlt=2&gl=1&yaw=40&art=rustforge`，seed 43，2560×1600，Chrome 159.0.8154.113 headless，头显 GPU = NVIDIA GeForce RTX 4060 Laptop D3D11，24 核 / 32 GB，profile 开）

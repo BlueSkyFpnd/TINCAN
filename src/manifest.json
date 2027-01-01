@@ -3,7 +3,7 @@
   "version": "v49.1.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1176064,
+  "scriptBytes": 1178690,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -20,14 +20,14 @@
     {
       "file": "js/02-config.js",
       "title": "3D 视图参数、分辨率/铺满适配、工具函数、设置 OPT/DIFF 等",
-      "lines": 391,
-      "bytes": 18168
+      "lines": 400,
+      "bytes": 18805
     },
     {
       "file": "js/03-boss-variants.js",
       "title": "v47 主题 BOSS 变体（熔炉·熔渣暴君 / 废墟·残垣炮垒）与 bossZones、EN_V47B",
       "lines": 774,
-      "bytes": 42544
+      "bytes": 42549
     },
     {
       "file": "js/04-audio.js",
@@ -51,13 +51,13 @@
       "file": "js/07-fx-entities-gear.js",
       "title": "特效状态、实体、装备数据",
       "lines": 206,
-      "bytes": 11744
+      "bytes": 11745
     },
     {
       "file": "js/08-input.js",
       "title": "输入（键盘/鼠标/触屏）",
-      "lines": 432,
-      "bytes": 21961
+      "lines": 434,
+      "bytes": 22413
     },
     {
       "file": "js/09-particles.js",
@@ -135,7 +135,7 @@
       "file": "js/21-pseudo3d-draw.js",
       "title": "伪 3D 投影绘制原语（quad/box3/墙体/坦克/贴花）",
       "lines": 678,
-      "bytes": 28760
+      "bytes": 28875
     },
     {
       "file": "js/22-draw-cache-tiles.js",
@@ -147,13 +147,13 @@
       "file": "js/23-extrude3d.js",
       "title": "伪 3D 挤出",
       "lines": 370,
-      "bytes": 18563
+      "bytes": 18577
     },
     {
       "file": "js/24-draw-tank.js",
       "title": "绘制：坦克（2D）",
       "lines": 647,
-      "bytes": 25278
+      "bytes": 25281
     },
     {
       "file": "js/25-text-ui-shapes.js",
@@ -183,7 +183,7 @@
       "file": "js/29-garage.js",
       "title": "改装车间",
       "lines": 148,
-      "bytes": 7627
+      "bytes": 7629
     },
     {
       "file": "js/30-title.js",
@@ -225,7 +225,7 @@
       "file": "js/36-pause-settings.js",
       "title": "暂停 / 设置",
       "lines": 327,
-      "bytes": 18565
+      "bytes": 18696
     },
     {
       "file": "js/37-tutorial.js",
@@ -237,7 +237,7 @@
       "file": "js/38-webgl-core.js",
       "title": "WebGL 3D 渲染器核心",
       "lines": 621,
-      "bytes": 38085
+      "bytes": 38108
     },
     {
       "file": "js/39-gl-surface-forge.js",
@@ -254,8 +254,8 @@
     {
       "file": "js/41-gl-scene-update.js",
       "title": "glEnsureTextures、相机/投影、贴花、墙体更新",
-      "lines": 270,
-      "bytes": 17094
+      "lines": 273,
+      "bytes": 17366
     },
     {
       "file": "js/42-gl-tank-geometry.js",
@@ -279,13 +279,13 @@
       "file": "js/45-gl-bloom-water.js",
       "title": "Bloom 后处理与水面反射",
       "lines": 175,
-      "bytes": 8855
+      "bytes": 8935
     },
     {
       "file": "js/46-gl-hdr-pipeline.js",
       "title": "HDR 管线（HalfFloat / 降采样 Bloom / FXAA / ACES）",
-      "lines": 254,
-      "bytes": 15691
+      "lines": 255,
+      "bytes": 16003
     },
     {
       "file": "js/47-gl-fx-pools.js",
@@ -315,13 +315,13 @@
       "file": "js/51-overlay2d.js",
       "title": "2D 叠加层（粒子/灯光/血条/预警投影）",
       "lines": 260,
-      "bytes": 15003
+      "bytes": 15015
     },
     {
       "file": "js/52-main-draw.js",
       "title": "主绘制 draw()",
       "lines": 207,
-      "bytes": 8566
+      "bytes": 8682
     },
     {
       "file": "js/53-theme-weather.js",
@@ -380,14 +380,14 @@
     {
       "file": "js/62-v491-freelook.js",
       "title": "v49.1 自由视角：360° 环绕 / 中键拖动 / 滚轮缩放 / Q·E·R·T / 双击复位 / HUD",
-      "lines": 242,
-      "bytes": 11879
+      "lines": 243,
+      "bytes": 12311
     },
     {
       "file": "js/63-main-loop.js",
       "title": "主循环 frame()、启动与 Service Worker 注册（原 62 改名）",
       "lines": 112,
-      "bytes": 4338
+      "bytes": 4357
     }
   ]
 }
