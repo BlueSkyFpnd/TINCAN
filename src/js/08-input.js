@@ -333,7 +333,7 @@ function clickOver(p){
     if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
     return;
   }
-  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派
+  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless' || S.kind==='custom'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派；v49：自定义挑战
   if(inRect(p, overBtn(0))){ retryWave(true); return; }
   if(inRect(p, overBtn(1))){ S.mode='title'; return; }
 }

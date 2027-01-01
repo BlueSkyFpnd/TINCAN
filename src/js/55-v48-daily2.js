@@ -39,7 +39,7 @@ const V48D_TXT = {
   codeInputBtn: '输入挑战码…',
   codeTitle: '输入挑战码',
   codeSub: 'TINCAN-YYYYMMDD-XXXX · 仅可回放最近 7 天',
-  codeHint: 'Enter 确认 · Esc 取消',
+  codeHint: '每日码 TINCAN-YYYYMMDD-XXXX · 自定义码 TINCAN-C-XXXXXXX-XXX-XXXX',
   codeOkBtn: '确认',
   codeCancelBtn: '取消',
   codeEmpty: '请输入挑战码',
@@ -487,14 +487,21 @@ function v48ClickDailyTab(p){
   return false;
 }
 
-/* ---------- 挑战码输入浮层（HTML input 绝对定位在 #stage 内 + 确认/取消；canvas 画面板与内联错误） ---------- */
+/* ---------- 挑战码输入浮层（HTML input 绝对定位在 #stage 内 + 确认/取消；canvas 画面板与内联错误）
+   v49：面板加高（186 → 340），保留 input / ok / cancel / errY 的原公式语义；
+        下部新增「本周精选 {wk}」3 行（DOM 按钮 v49Feat0/1/2）+「随机挑战」（DOM v49CodeRandom） ---------- */
 function v48CodeModalLayout(){
-  const w = Math.min(480, W - 32), h = 186, x = (W - w) / 2, y = Math.max(12, Math.round((H - h) / 2));
+  const w = Math.min(480, W - 32), h = 340, x = (W - w) / 2, y = Math.max(12, Math.round((H - h) / 2));
   const input = { x: x + 20, y: y + 56, w: w - 40, h: 34 };
-  const bw = Math.min(120, Math.round((w - 60) / 2)), bh = 32, by = y + 118;
+  const bw = Math.min(120, Math.round((w - 60) / 2)), bh = 32, by = y + 114;
   const ok = { x: x + w / 2 - bw - 8, y: by, w: bw, h: bh };
   const cancel = { x: x + w / 2 + 8, y: by, w: bw, h: bh };
-  return { x:x, y:y, w:w, h:h, input:input, ok:ok, cancel:cancel, errY: y + 107, hintY: y + h - 12 };
+  const fx = x + 20, fw = w - 40, fh = 30, fgap = 5, fy0 = y + 180;
+  const feat = [];
+  for(let i = 0; i < 3; i++) feat.push({ x: fx, y: fy0 + i * (fh + fgap), w: fw, h: fh });
+  const random = { x: fx, y: fy0 + 3 * (fh + fgap) + 6, w: fw, h: fh };
+  return { x:x, y:y, w:w, h:h, input:input, ok:ok, cancel:cancel, errY: y + 105, hintY: y + h - 10,
+           picksTitleY: y + 168, feat: feat, random: random, featTextX: fx + 268 };
 }
 function v48CodeTok(){
   const T = ART.tok || {};
@@ -525,6 +532,8 @@ function v48PositionCodeOverlay(){
     el.style.width = Math.max(24, p1.x - p0.x) + 'px'; el.style.height = Math.max(18, p1.y - p0.y) + 'px';
   };
   place('v48CodeOk', G.ok); place('v48CodeCancel', G.cancel);
+  for(let i = 0; i < 3; i++) place('v49Feat' + i, G.feat[i]);   // v49：本周精选 3 行
+  place('v49CodeRandom', G.random);                              // v49：随机挑战
   return true;
 }
 /* 浮层打开时：点浮层外的任何地方 → 关闭并吞掉这次点击（不触发 canvas 上的标题/面板按钮） */
@@ -581,6 +590,29 @@ function v48OpenCodeInput(){
   const ca = mkBtn('v48CodeCancel', V48D_TXT.codeCancelBtn, false);
   ca.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); v48CloseCodeInput(); });
   wrap.appendChild(inp); wrap.appendChild(ok); wrap.appendChild(ca);
+  // v49：本周精选 3 行 + 随机挑战（透明底 DOM 按钮覆盖在 canvas 行底板上；右侧词缀名由 canvas 绘制）
+  if(typeof v49cFeatured === 'function' && typeof v49cStartFeatured === 'function'){
+    const mkRow = function(id, label, solid){
+      const b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = String(label);
+      b.style.cssText = 'position:absolute;pointer-events:auto;cursor:pointer;box-sizing:border-box;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' +
+        'text-align:left;font:bold 13px ' + CJKFONT + ';border:1px solid ' + (solid ? T.primary : 'transparent') + ';' +
+        'background:' + (solid ? 'rgba(240,169,80,0.16)' : 'transparent') + ';color:' + (solid ? T.primaryHi : T.text) + ';';
+      return b;
+    };
+    for(let i = 0; i < 3; i++){
+      const lbl = (typeof v49cFeatLabel === 'function') ? v49cFeatLabel(i) : ('#' + (i + 1));
+      const fb = mkRow('v49Feat' + i, lbl, false);
+      (function(k, el, t){ el.title = t; el.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); v49cStartFeatured(k); }); })(i, fb, lbl);
+      wrap.appendChild(fb);
+    }
+    if(typeof v49cStartRandom === 'function'){
+      const rl = (typeof v49cRandomLabel === 'function') ? v49cRandomLabel() : tr(V48D_TXT.codeOkBtn);
+      const rb = mkRow('v49CodeRandom', rl, true);
+      rb.style.textAlign = 'center';
+      rb.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); v49cStartRandom(); });
+      wrap.appendChild(rb);
+    }
+  }
   stage.appendChild(wrap);
   v48PositionCodeOverlay();
   try{ document.addEventListener('pointerdown', v48CodeDocDown, true); }catch(e){}
@@ -599,6 +631,17 @@ function v48SubmitCodeInput(){
   const inp = (typeof document !== 'undefined') ? document.getElementById('v48CodeInputEl') : null;
   const raw = inp ? String(inp.value || '') : '';
   if(!raw.trim()){ v48CodeErr = tr(V48D_TXT.codeEmpty); return false; }
+  // v49：归一化后首字符 C → 自定义挑战码路由（每日码以日期数字开头，不受影响）
+  const nrm = v48NormCode(raw);
+  if(nrm.charAt(0) === 'C' && typeof v49cParse === 'function'){
+    const rc = v49cParse(raw);
+    if(!rc.ok){ v48CodeErr = v49cErrText(rc); return false; }
+    v48CodeErr = '';
+    v48CloseCodeInput();
+    v46Panel = null;
+    if(typeof v49cStart === 'function') v49cStart(rc.spec);
+    return true;
+  }
   const r = v48CodeParse(raw);
   if(!r.ok){ v48CodeErr = v48CodeErrText(r); return false; }
   v48CodeErr = '';
@@ -623,6 +666,24 @@ function v48DrawCodeModal(){
     cnFit('✕ ' + v48CodeErr, G.x + 20, G.errY, 13, K.danger, 'left', G.w - 40, 'bold');
   }
   cnFit(V48D_TXT.codeHint, G.x + G.w / 2, G.hintY, 11, 'rgba(150,158,168,0.8)', 'center', G.w - 40);
+  // v49：自定义挑战区 —— 分隔线 + 区标题「本周精选 {wk}」+ 每行底板与右侧词缀名（DOM 按钮文本在左侧）
+  if(typeof v49cFeatured === 'function'){
+    ctx.save(); ctx.strokeStyle = 'rgba(58,74,82,0.75)'; ctx.lineWidth = 1; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(G.x + 20, G.picksTitleY - 13); ctx.lineTo(G.x + G.w - 20, G.picksTitleY - 13); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+    const wk = (typeof v49cWeek === 'function') ? v49cWeek() : '';
+    cnFit(v49cFmt(V49C_TXT.picksTitle, { wk: wk || '—' }), G.x + 20, G.picksTitleY, 13, K.primary, 'left', G.w - 40, 'bold');
+    let list = [];
+    try{ list = v49cFeatured(); }catch(e){ list = []; }
+    for(let i = 0; i < G.feat.length; i++){
+      const r = G.feat[i], f = list[i] || null;
+      uiPanel(r.x, r.y, r.w, r.h, { fill: 'rgba(18,24,30,0.55)', border: K.border, stripe: 0, main: false });
+      if(f){
+        const names = (typeof v49cModsLabel === 'function') ? v49cModsLabel(f.mods) : '';
+        cnFit(names || '—', r.x + r.w - 10, r.y + Math.round(r.h * 0.5) + 4, 12, K.accent, 'right', Math.max(60, r.w - 268), 'bold');
+      }
+    }
+  }
 }
 
 /* ---------- 英文词典（EN 整串查表；EN 值不得含汉字） ---------- */
@@ -642,6 +703,7 @@ const EN_V48D = {
   '输入挑战码': 'Enter Challenge Code',
   'TINCAN-YYYYMMDD-XXXX · 仅可回放最近 7 天': 'TINCAN-YYYYMMDD-XXXX · last 7 days only',
   'Enter 确认 · Esc 取消': 'Enter to confirm · Esc to cancel',
+  '每日码 TINCAN-YYYYMMDD-XXXX · 自定义码 TINCAN-C-XXXXXXX-XXX-XXXX': 'Daily TINCAN-YYYYMMDD-XXXX · Custom TINCAN-C-XXXXXXX-XXX-XXXX',
   '确认': 'Confirm',
   '取消': 'Cancel',
   '请输入挑战码': 'Enter a code',

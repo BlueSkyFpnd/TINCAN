@@ -198,7 +198,7 @@ function v46HistPut(wasDaily){
   v46HistSave(a);
 }
 function v46OnRunOver(wasDaily){
-  if(S.kind==='weekly' || S.kind==='endless' || S.kind==='bossrush'){ v48OnRunOverAlt(); return; }   // v48：周常/无尽/连战结算分支（记录写入/战绩/mode='over'）
+  if(S.kind==='weekly' || S.kind==='endless' || S.kind==='bossrush' || S.kind==='custom'){ v48OnRunOverAlt(); return; }   // v48：周常/无尽/连战结算分支（记录写入/战绩/mode='over'）；v49：自定义挑战
   const first = !S._runRecorded;
   S._runRecorded = true;
   v46HistPut(wasDaily);

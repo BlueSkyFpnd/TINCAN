@@ -34,7 +34,7 @@ const V48M_TXT = {
   endlessRow: '无尽模式',
   endlessRowSub: '最佳 第 {w} 波 / {s} 分（{diff}·H{heat}）',
   codeRow: '输入挑战码…',
-  codeSub: '回放最近 7 天的每日',
+  codeSub: '每日回放 · 自定义挑战 · 本周精选',
   codeUnavailable: '挑战码功能未加载',
   lockWeekly: '完成一次每日挑战后解锁周常挑战',
   lockRush: '击败任意 BOSS 后解锁 Boss Rush',
@@ -91,7 +91,7 @@ const EN_V48M = {
   '无尽模式': 'Endless',
   '最佳 第 {w} 波 / {s} 分（{diff}·H{heat}）': 'Best Wave {w} / {s} pts ({diff}·H{heat})',
   '输入挑战码…': 'Enter challenge code…',
-  '回放最近 7 天的每日': 'Replay the last 7 days of dailies',
+  '每日回放 · 自定义挑战 · 本周精选': 'Daily replays · Custom challenges · Weekly picks',
   '挑战码功能未加载': 'Challenge code is unavailable',
   '完成一次每日挑战后解锁周常挑战': 'Complete a Daily Challenge to unlock Weekly',
   '击败任意 BOSS 后解锁 Boss Rush': 'Defeat any BOSS to unlock Boss Rush',
@@ -360,7 +360,7 @@ function v48RushRank(t){
 
 /* ---------- 守卫 ---------- */
 function v48NoRunSave(){
-  return !!(typeof S !== 'undefined' && S && (S.kind === 'weekly' || S.kind === 'bossrush'));
+  return !!(typeof S !== 'undefined' && S && (S.kind === 'weekly' || S.kind === 'bossrush' || S.kind === 'custom'));   // v49：custom 不写 tincan.run
 }
 const BR_WAVES = [10, 20, 30, 40, 50];
 
@@ -392,6 +392,12 @@ function v48RushFinish(){
   try{ SFX.clear(); }catch(e){}
 }
 function v48OnRunOverAlt(){
+  if(S.kind === 'custom'){                                  // v49：自定义挑战 —— 只记本码最佳（tincan.custom），不写战绩/总最佳/元进度
+    S._runRecorded = true;
+    if(typeof v49cRecordRun === 'function') v49cRecordRun();
+    S.mode = 'over';
+    return;
+  }
   const first = !S._runRecorded;
   S._runRecorded = true;
   if(S.kind === 'weekly'){
@@ -410,7 +416,7 @@ function v48OnRunOverAlt(){
 /* ---------- 开局 / 退出 ---------- */
 function v48ExitAlt(){
   if(typeof S === 'undefined' || !S) return;
-  if(S.kind === 'weekly') grndRestore();
+  if(S.kind === 'weekly' || S.kind === 'custom') grndRestore();   // v49：custom 也还原 grnd 随机流
   if(typeof S._altPrevDiff === 'number'){ OPT.diff = S._altPrevDiff; S._altPrevDiff = null; }
   S.kind = 'normal';                                       // 回到标题/其它模式：模式身份复位（下次开局由 reset 再清零）
 }
@@ -421,6 +427,7 @@ function v48StartAlt(kind, opts){
   v48ExitAlt();
   S._altPrevDiff = OPT.diff | 0;
   if(kind === 'weekly'){ OPT.diff = 1; S.heat = 0; }
+  else if(kind === 'custom'){ OPT.diff = clamp((opts && opts.diff) | 0, 0, 2); S.heat = 0; }   // v49：自定义挑战用码内难度、Heat 0
   else if(kind === 'bossrush'){ S.heat = 0; }
   else { S.heat = ASC.unlocked ? clamp(ASC.sel | 0, 0, V47_HEATMAX) : 0; }
   S.kind = kind;                           // 预置：reset 内的 clearRunSave 守卫读取 kind（周常/连战保留普通续玩档）
@@ -428,8 +435,11 @@ function v48StartAlt(kind, opts){
   S.kind = kind;
   const wk = v48mIsoWeek(v46DateStr());
   S.runSeed = (kind === 'weekly') ? v48WeekSeed(wk)
+            : (kind === 'custom') ? ((opts && opts.seed) >>> 0)
             : (URLSeed != null ? (URLSeed >>> 0) : (((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1));
-  if(kind === 'weekly'){ S.mods = (opts && opts.mods) ? opts.mods.slice(0, 2) : v48WeekMods(wk); grndSeed(S.runSeed); }
+  if(kind === 'weekly'){ S.mods = (opts && opts.mods) ? opts.mods.slice(0, 2) : v48WeekMods(wk); }
+  if(kind === 'weekly' || kind === 'custom') grndSeed(S.runSeed);   // v49：custom 用码内种子接管随机流
+  if(kind === 'custom'){ S.mods = (opts && opts.mods) ? opts.mods.slice(0, 3) : []; S.customCode = (opts && opts.code) ? String(opts.code) : ''; S.customDiff = OPT.diff | 0; }
   S._runId = v46Session + '-' + (++v46RunSeq); S._runRecorded = false; S._usedRevive = false; S.runCards = 0;
   S.startWave = 1;
   if(kind === 'bossrush'){
@@ -596,6 +606,21 @@ function v48DrawOverAlt(){
   const T = ART.tok;
   const OL = v48mOverLayout();
   const hintCol = 'rgba(167,178,184,0.72)';
+  if(S.kind === 'custom'){                                  // v49：自定义挑战结算屏（几何同 weekly）
+    const code = String(S.customCode || '');
+    const cd = (typeof S.customDiff === 'number') ? S.customDiff : (OPT.diff | 0);
+    const mods = (typeof v49cModsLabel === 'function') ? v49cModsLabel(S.mods || []) : '';
+    let best = 0;
+    try{ const b = (typeof v49cBest === 'function') ? v49cBest(code) : null; best = b ? (b.score | 0) : 0; }catch(e){ best = 0; }
+    txt('GAME OVER', W / 2, OL.titleY, 50, T.danger || '#FF5A5F', 'center');
+    txt(String(S.score | 0), W / 2, OL.scoreY, 40, T.primaryHi || '#FFDFA8', 'center');
+    cnFit(v49cFmt(V49C_TXT.overTag, { code: code || '—', diff: tr((DIFF[clamp(cd | 0, 0, 2)] || DIFF[1]).n), mods: mods || '—', best: best }), W / 2, OL.tagY, 17, T.accent || '#74CFC6', 'center', W - 60, 'bold');
+    uiBtn(OL.reset, V49C_TXT.overBtn1, { main: true, fs: Math.min(24, Math.round(OL.reset.h * 0.42)) });
+    uiBtn(OL.copy, V46_TXT.copyBtn, { main: false, fs: Math.min(22, Math.round(OL.copy.h * 0.42)) });
+    uiBtn(OL.home, V46_TXT.overDailyBtn2, { main: false, fs: Math.min(22, Math.round(OL.home.h * 0.42)) });
+    cnFit(V49C_TXT.overHint, W / 2, OL.hintY, 14, hintCol, 'center', W - 40);
+    return;
+  }
   if(S.kind === 'weekly'){
     const wk = v48mIsoWeek(v46DateStr());
     const rec = v48mWeeklyLoad().weeks[wk] || { best: 0 };
@@ -640,6 +665,12 @@ function v48DrawOverAlt(){
 }
 function v48OverClick(p){
   const OL = v48mOverLayout();
+  if(S.kind === 'custom'){                                  // v49：再战本码 / 复制成绩 / 返回标题
+    if(inRect(p, OL.reset)){ SFX.pick(); if(typeof v49cRestart === 'function'){ v49cRestart(); } else { v48ExitAlt(); } return; }
+    if(inRect(p, OL.copy)){ SFX.ui(); v48mCopyResult((typeof v49cShareText === 'function') ? v49cShareText() : ''); return; }
+    if(inRect(p, OL.home)){ SFX.ui(); v48ExitAlt(); S.mode = 'title'; return; }
+    return;
+  }
   if(S.kind === 'weekly'){
     if(inRect(p, OL.reset)){ SFX.pick(); v48ExitAlt(); v48StartWeekly(); return; }
     if(inRect(p, OL.copy)){ SFX.ui(); v48mCopyResult(v48WeeklyShareText()); return; }

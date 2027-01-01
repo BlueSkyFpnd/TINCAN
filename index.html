@@ -2961,7 +2961,7 @@ function clickOver(p){
     if(inRect(p, OL.home)){ SFX.ui(); v46ExitDaily(); S.mode='title'; return; }
     return;
   }
-  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派
+  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless' || S.kind==='custom'){ v48OverClick(p); return; }   // v48：周常/连战/无尽结算点击分派；v49：自定义挑战
   if(inRect(p, overBtn(0))){ retryWave(true); return; }
   if(inRect(p, overBtn(1))){ S.mode='title'; return; }
 }
@@ -7633,7 +7633,7 @@ function v46HistPut(wasDaily){
   v46HistSave(a);
 }
 function v46OnRunOver(wasDaily){
-  if(S.kind==='weekly' || S.kind==='endless' || S.kind==='bossrush'){ v48OnRunOverAlt(); return; }   // v48：周常/无尽/连战结算分支（记录写入/战绩/mode='over'）
+  if(S.kind==='weekly' || S.kind==='endless' || S.kind==='bossrush' || S.kind==='custom'){ v48OnRunOverAlt(); return; }   // v48：周常/无尽/连战结算分支（记录写入/战绩/mode='over'）；v49：自定义挑战
   const first = !S._runRecorded;
   S._runRecorded = true;
   v46HistPut(wasDaily);
@@ -9010,7 +9010,7 @@ function overBtn(i){
 function drawOver(){
   const T = ART.tok;
   ctx.fillStyle='rgba(10,13,16,0.86)'; ctx.fillRect(0,0,W,H);
-  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless'){ v48DrawOverAlt(); return; }   // v48：周常/连战/无尽结算
+  if(S.kind==='weekly' || S.kind==='bossrush' || S.kind==='endless' || S.kind==='custom'){ v48DrawOverAlt(); return; }   // v48：周常/连战/无尽结算；v49：自定义挑战
   if(S.isDaily){
     if(S.dailyReplay && typeof v48DrawOverReplay === 'function'){ v48DrawOverReplay(); return; }   // v48：回放结算（复用 v46OverDailyLayout 几何）
     // v46.1：每日结算 —— 三按钮（重开今日挑战 / 复制成绩 / 返回标题）+ 今日最佳 + 近 7 日最佳
@@ -15694,7 +15694,7 @@ const V48D_TXT = {
   codeInputBtn: '输入挑战码…',
   codeTitle: '输入挑战码',
   codeSub: 'TINCAN-YYYYMMDD-XXXX · 仅可回放最近 7 天',
-  codeHint: 'Enter 确认 · Esc 取消',
+  codeHint: '每日码 TINCAN-YYYYMMDD-XXXX · 自定义码 TINCAN-C-XXXXXXX-XXX-XXXX',
   codeOkBtn: '确认',
   codeCancelBtn: '取消',
   codeEmpty: '请输入挑战码',
@@ -16142,14 +16142,21 @@ function v48ClickDailyTab(p){
   return false;
 }
 
-/* ---------- 挑战码输入浮层（HTML input 绝对定位在 #stage 内 + 确认/取消；canvas 画面板与内联错误） ---------- */
+/* ---------- 挑战码输入浮层（HTML input 绝对定位在 #stage 内 + 确认/取消；canvas 画面板与内联错误）
+   v49：面板加高（186 → 340），保留 input / ok / cancel / errY 的原公式语义；
+        下部新增「本周精选 {wk}」3 行（DOM 按钮 v49Feat0/1/2）+「随机挑战」（DOM v49CodeRandom） ---------- */
 function v48CodeModalLayout(){
-  const w = Math.min(480, W - 32), h = 186, x = (W - w) / 2, y = Math.max(12, Math.round((H - h) / 2));
+  const w = Math.min(480, W - 32), h = 340, x = (W - w) / 2, y = Math.max(12, Math.round((H - h) / 2));
   const input = { x: x + 20, y: y + 56, w: w - 40, h: 34 };
-  const bw = Math.min(120, Math.round((w - 60) / 2)), bh = 32, by = y + 118;
+  const bw = Math.min(120, Math.round((w - 60) / 2)), bh = 32, by = y + 114;
   const ok = { x: x + w / 2 - bw - 8, y: by, w: bw, h: bh };
   const cancel = { x: x + w / 2 + 8, y: by, w: bw, h: bh };
-  return { x:x, y:y, w:w, h:h, input:input, ok:ok, cancel:cancel, errY: y + 107, hintY: y + h - 12 };
+  const fx = x + 20, fw = w - 40, fh = 30, fgap = 5, fy0 = y + 180;
+  const feat = [];
+  for(let i = 0; i < 3; i++) feat.push({ x: fx, y: fy0 + i * (fh + fgap), w: fw, h: fh });
+  const random = { x: fx, y: fy0 + 3 * (fh + fgap) + 6, w: fw, h: fh };
+  return { x:x, y:y, w:w, h:h, input:input, ok:ok, cancel:cancel, errY: y + 105, hintY: y + h - 10,
+           picksTitleY: y + 168, feat: feat, random: random, featTextX: fx + 268 };
 }
 function v48CodeTok(){
   const T = ART.tok || {};
@@ -16180,6 +16187,8 @@ function v48PositionCodeOverlay(){
     el.style.width = Math.max(24, p1.x - p0.x) + 'px'; el.style.height = Math.max(18, p1.y - p0.y) + 'px';
   };
   place('v48CodeOk', G.ok); place('v48CodeCancel', G.cancel);
+  for(let i = 0; i < 3; i++) place('v49Feat' + i, G.feat[i]);   // v49：本周精选 3 行
+  place('v49CodeRandom', G.random);                              // v49：随机挑战
   return true;
 }
 /* 浮层打开时：点浮层外的任何地方 → 关闭并吞掉这次点击（不触发 canvas 上的标题/面板按钮） */
@@ -16236,6 +16245,29 @@ function v48OpenCodeInput(){
   const ca = mkBtn('v48CodeCancel', V48D_TXT.codeCancelBtn, false);
   ca.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); v48CloseCodeInput(); });
   wrap.appendChild(inp); wrap.appendChild(ok); wrap.appendChild(ca);
+  // v49：本周精选 3 行 + 随机挑战（透明底 DOM 按钮覆盖在 canvas 行底板上；右侧词缀名由 canvas 绘制）
+  if(typeof v49cFeatured === 'function' && typeof v49cStartFeatured === 'function'){
+    const mkRow = function(id, label, solid){
+      const b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = String(label);
+      b.style.cssText = 'position:absolute;pointer-events:auto;cursor:pointer;box-sizing:border-box;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' +
+        'text-align:left;font:bold 13px ' + CJKFONT + ';border:1px solid ' + (solid ? T.primary : 'transparent') + ';' +
+        'background:' + (solid ? 'rgba(240,169,80,0.16)' : 'transparent') + ';color:' + (solid ? T.primaryHi : T.text) + ';';
+      return b;
+    };
+    for(let i = 0; i < 3; i++){
+      const lbl = (typeof v49cFeatLabel === 'function') ? v49cFeatLabel(i) : ('#' + (i + 1));
+      const fb = mkRow('v49Feat' + i, lbl, false);
+      (function(k, el, t){ el.title = t; el.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); v49cStartFeatured(k); }); })(i, fb, lbl);
+      wrap.appendChild(fb);
+    }
+    if(typeof v49cStartRandom === 'function'){
+      const rl = (typeof v49cRandomLabel === 'function') ? v49cRandomLabel() : tr(V48D_TXT.codeOkBtn);
+      const rb = mkRow('v49CodeRandom', rl, true);
+      rb.style.textAlign = 'center';
+      rb.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); v49cStartRandom(); });
+      wrap.appendChild(rb);
+    }
+  }
   stage.appendChild(wrap);
   v48PositionCodeOverlay();
   try{ document.addEventListener('pointerdown', v48CodeDocDown, true); }catch(e){}
@@ -16254,6 +16286,17 @@ function v48SubmitCodeInput(){
   const inp = (typeof document !== 'undefined') ? document.getElementById('v48CodeInputEl') : null;
   const raw = inp ? String(inp.value || '') : '';
   if(!raw.trim()){ v48CodeErr = tr(V48D_TXT.codeEmpty); return false; }
+  // v49：归一化后首字符 C → 自定义挑战码路由（每日码以日期数字开头，不受影响）
+  const nrm = v48NormCode(raw);
+  if(nrm.charAt(0) === 'C' && typeof v49cParse === 'function'){
+    const rc = v49cParse(raw);
+    if(!rc.ok){ v48CodeErr = v49cErrText(rc); return false; }
+    v48CodeErr = '';
+    v48CloseCodeInput();
+    v46Panel = null;
+    if(typeof v49cStart === 'function') v49cStart(rc.spec);
+    return true;
+  }
   const r = v48CodeParse(raw);
   if(!r.ok){ v48CodeErr = v48CodeErrText(r); return false; }
   v48CodeErr = '';
@@ -16278,6 +16321,24 @@ function v48DrawCodeModal(){
     cnFit('✕ ' + v48CodeErr, G.x + 20, G.errY, 13, K.danger, 'left', G.w - 40, 'bold');
   }
   cnFit(V48D_TXT.codeHint, G.x + G.w / 2, G.hintY, 11, 'rgba(150,158,168,0.8)', 'center', G.w - 40);
+  // v49：自定义挑战区 —— 分隔线 + 区标题「本周精选 {wk}」+ 每行底板与右侧词缀名（DOM 按钮文本在左侧）
+  if(typeof v49cFeatured === 'function'){
+    ctx.save(); ctx.strokeStyle = 'rgba(58,74,82,0.75)'; ctx.lineWidth = 1; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(G.x + 20, G.picksTitleY - 13); ctx.lineTo(G.x + G.w - 20, G.picksTitleY - 13); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+    const wk = (typeof v49cWeek === 'function') ? v49cWeek() : '';
+    cnFit(v49cFmt(V49C_TXT.picksTitle, { wk: wk || '—' }), G.x + 20, G.picksTitleY, 13, K.primary, 'left', G.w - 40, 'bold');
+    let list = [];
+    try{ list = v49cFeatured(); }catch(e){ list = []; }
+    for(let i = 0; i < G.feat.length; i++){
+      const r = G.feat[i], f = list[i] || null;
+      uiPanel(r.x, r.y, r.w, r.h, { fill: 'rgba(18,24,30,0.55)', border: K.border, stripe: 0, main: false });
+      if(f){
+        const names = (typeof v49cModsLabel === 'function') ? v49cModsLabel(f.mods) : '';
+        cnFit(names || '—', r.x + r.w - 10, r.y + Math.round(r.h * 0.5) + 4, 12, K.accent, 'right', Math.max(60, r.w - 268), 'bold');
+      }
+    }
+  }
 }
 
 /* ---------- 英文词典（EN 整串查表；EN 值不得含汉字） ---------- */
@@ -16297,6 +16358,7 @@ const EN_V48D = {
   '输入挑战码': 'Enter Challenge Code',
   'TINCAN-YYYYMMDD-XXXX · 仅可回放最近 7 天': 'TINCAN-YYYYMMDD-XXXX · last 7 days only',
   'Enter 确认 · Esc 取消': 'Enter to confirm · Esc to cancel',
+  '每日码 TINCAN-YYYYMMDD-XXXX · 自定义码 TINCAN-C-XXXXXXX-XXX-XXXX': 'Daily TINCAN-YYYYMMDD-XXXX · Custom TINCAN-C-XXXXXXX-XXX-XXXX',
   '确认': 'Confirm',
   '取消': 'Cancel',
   '请输入挑战码': 'Enter a code',
@@ -16412,7 +16474,7 @@ const V48M_TXT = {
   endlessRow: '无尽模式',
   endlessRowSub: '最佳 第 {w} 波 / {s} 分（{diff}·H{heat}）',
   codeRow: '输入挑战码…',
-  codeSub: '回放最近 7 天的每日',
+  codeSub: '每日回放 · 自定义挑战 · 本周精选',
   codeUnavailable: '挑战码功能未加载',
   lockWeekly: '完成一次每日挑战后解锁周常挑战',
   lockRush: '击败任意 BOSS 后解锁 Boss Rush',
@@ -16469,7 +16531,7 @@ const EN_V48M = {
   '无尽模式': 'Endless',
   '最佳 第 {w} 波 / {s} 分（{diff}·H{heat}）': 'Best Wave {w} / {s} pts ({diff}·H{heat})',
   '输入挑战码…': 'Enter challenge code…',
-  '回放最近 7 天的每日': 'Replay the last 7 days of dailies',
+  '每日回放 · 自定义挑战 · 本周精选': 'Daily replays · Custom challenges · Weekly picks',
   '挑战码功能未加载': 'Challenge code is unavailable',
   '完成一次每日挑战后解锁周常挑战': 'Complete a Daily Challenge to unlock Weekly',
   '击败任意 BOSS 后解锁 Boss Rush': 'Defeat any BOSS to unlock Boss Rush',
@@ -16738,7 +16800,7 @@ function v48RushRank(t){
 
 /* ---------- 守卫 ---------- */
 function v48NoRunSave(){
-  return !!(typeof S !== 'undefined' && S && (S.kind === 'weekly' || S.kind === 'bossrush'));
+  return !!(typeof S !== 'undefined' && S && (S.kind === 'weekly' || S.kind === 'bossrush' || S.kind === 'custom'));   // v49：custom 不写 tincan.run
 }
 const BR_WAVES = [10, 20, 30, 40, 50];
 
@@ -16770,6 +16832,12 @@ function v48RushFinish(){
   try{ SFX.clear(); }catch(e){}
 }
 function v48OnRunOverAlt(){
+  if(S.kind === 'custom'){                                  // v49：自定义挑战 —— 只记本码最佳（tincan.custom），不写战绩/总最佳/元进度
+    S._runRecorded = true;
+    if(typeof v49cRecordRun === 'function') v49cRecordRun();
+    S.mode = 'over';
+    return;
+  }
   const first = !S._runRecorded;
   S._runRecorded = true;
   if(S.kind === 'weekly'){
@@ -16788,7 +16856,7 @@ function v48OnRunOverAlt(){
 /* ---------- 开局 / 退出 ---------- */
 function v48ExitAlt(){
   if(typeof S === 'undefined' || !S) return;
-  if(S.kind === 'weekly') grndRestore();
+  if(S.kind === 'weekly' || S.kind === 'custom') grndRestore();   // v49：custom 也还原 grnd 随机流
   if(typeof S._altPrevDiff === 'number'){ OPT.diff = S._altPrevDiff; S._altPrevDiff = null; }
   S.kind = 'normal';                                       // 回到标题/其它模式：模式身份复位（下次开局由 reset 再清零）
 }
@@ -16799,6 +16867,7 @@ function v48StartAlt(kind, opts){
   v48ExitAlt();
   S._altPrevDiff = OPT.diff | 0;
   if(kind === 'weekly'){ OPT.diff = 1; S.heat = 0; }
+  else if(kind === 'custom'){ OPT.diff = clamp((opts && opts.diff) | 0, 0, 2); S.heat = 0; }   // v49：自定义挑战用码内难度、Heat 0
   else if(kind === 'bossrush'){ S.heat = 0; }
   else { S.heat = ASC.unlocked ? clamp(ASC.sel | 0, 0, V47_HEATMAX) : 0; }
   S.kind = kind;                           // 预置：reset 内的 clearRunSave 守卫读取 kind（周常/连战保留普通续玩档）
@@ -16806,8 +16875,11 @@ function v48StartAlt(kind, opts){
   S.kind = kind;
   const wk = v48mIsoWeek(v46DateStr());
   S.runSeed = (kind === 'weekly') ? v48WeekSeed(wk)
+            : (kind === 'custom') ? ((opts && opts.seed) >>> 0)
             : (URLSeed != null ? (URLSeed >>> 0) : (((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0) || 1));
-  if(kind === 'weekly'){ S.mods = (opts && opts.mods) ? opts.mods.slice(0, 2) : v48WeekMods(wk); grndSeed(S.runSeed); }
+  if(kind === 'weekly'){ S.mods = (opts && opts.mods) ? opts.mods.slice(0, 2) : v48WeekMods(wk); }
+  if(kind === 'weekly' || kind === 'custom') grndSeed(S.runSeed);   // v49：custom 用码内种子接管随机流
+  if(kind === 'custom'){ S.mods = (opts && opts.mods) ? opts.mods.slice(0, 3) : []; S.customCode = (opts && opts.code) ? String(opts.code) : ''; S.customDiff = OPT.diff | 0; }
   S._runId = v46Session + '-' + (++v46RunSeq); S._runRecorded = false; S._usedRevive = false; S.runCards = 0;
   S.startWave = 1;
   if(kind === 'bossrush'){
@@ -16974,6 +17046,21 @@ function v48DrawOverAlt(){
   const T = ART.tok;
   const OL = v48mOverLayout();
   const hintCol = 'rgba(167,178,184,0.72)';
+  if(S.kind === 'custom'){                                  // v49：自定义挑战结算屏（几何同 weekly）
+    const code = String(S.customCode || '');
+    const cd = (typeof S.customDiff === 'number') ? S.customDiff : (OPT.diff | 0);
+    const mods = (typeof v49cModsLabel === 'function') ? v49cModsLabel(S.mods || []) : '';
+    let best = 0;
+    try{ const b = (typeof v49cBest === 'function') ? v49cBest(code) : null; best = b ? (b.score | 0) : 0; }catch(e){ best = 0; }
+    txt('GAME OVER', W / 2, OL.titleY, 50, T.danger || '#FF5A5F', 'center');
+    txt(String(S.score | 0), W / 2, OL.scoreY, 40, T.primaryHi || '#FFDFA8', 'center');
+    cnFit(v49cFmt(V49C_TXT.overTag, { code: code || '—', diff: tr((DIFF[clamp(cd | 0, 0, 2)] || DIFF[1]).n), mods: mods || '—', best: best }), W / 2, OL.tagY, 17, T.accent || '#74CFC6', 'center', W - 60, 'bold');
+    uiBtn(OL.reset, V49C_TXT.overBtn1, { main: true, fs: Math.min(24, Math.round(OL.reset.h * 0.42)) });
+    uiBtn(OL.copy, V46_TXT.copyBtn, { main: false, fs: Math.min(22, Math.round(OL.copy.h * 0.42)) });
+    uiBtn(OL.home, V46_TXT.overDailyBtn2, { main: false, fs: Math.min(22, Math.round(OL.home.h * 0.42)) });
+    cnFit(V49C_TXT.overHint, W / 2, OL.hintY, 14, hintCol, 'center', W - 40);
+    return;
+  }
   if(S.kind === 'weekly'){
     const wk = v48mIsoWeek(v46DateStr());
     const rec = v48mWeeklyLoad().weeks[wk] || { best: 0 };
@@ -17018,6 +17105,12 @@ function v48DrawOverAlt(){
 }
 function v48OverClick(p){
   const OL = v48mOverLayout();
+  if(S.kind === 'custom'){                                  // v49：再战本码 / 复制成绩 / 返回标题
+    if(inRect(p, OL.reset)){ SFX.pick(); if(typeof v49cRestart === 'function'){ v49cRestart(); } else { v48ExitAlt(); } return; }
+    if(inRect(p, OL.copy)){ SFX.ui(); v48mCopyResult((typeof v49cShareText === 'function') ? v49cShareText() : ''); return; }
+    if(inRect(p, OL.home)){ SFX.ui(); v48ExitAlt(); S.mode = 'title'; return; }
+    return;
+  }
   if(S.kind === 'weekly'){
     if(inRect(p, OL.reset)){ SFX.pick(); v48ExitAlt(); v48StartWeekly(); return; }
     if(inRect(p, OL.copy)){ SFX.ui(); v48mCopyResult(v48WeeklyShareText()); return; }
@@ -17218,10 +17311,10 @@ function v481FocusList(ctx){
       mkCard();
       return out;
     }
-    if(S.kind === 'weekly' || S.kind === 'bossrush' || S.kind === 'endless'){
+    if(S.kind === 'weekly' || S.kind === 'bossrush' || S.kind === 'endless' || S.kind === 'custom'){
       const OL = v48mOverLayout();
       mk('reset', OL.reset); mk('copy', OL.copy);
-      if(S.kind === 'weekly') mk('home', OL.home);           // 连战/无尽未绘制 home
+      if(S.kind === 'weekly' || S.kind === 'custom') mk('home', OL.home);           // 连战/无尽未绘制 home；v49：custom 三按钮与 weekly 同几何
       mkCard();
       return out;
     }
@@ -17667,6 +17760,7 @@ function v481RunSummary(){
   else if(kind === 'weekly') mode = 'weekly';
   else if(kind === 'bossrush') mode = 'bossrush';
   else if(kind === 'endless') mode = 'endless';
+  else if(kind === 'custom') mode = 'custom';   // v49：自定义挑战
 
   let dateStr = '';
   try{ dateStr = (typeof v46DateStr === 'function') ? String(v46DateStr()) : ''; }catch(e){ dateStr = ''; }
@@ -17768,6 +17862,22 @@ function v481RunSummary(){
     lines.push(v481Fmt(V481_TXT.lnKills, { kills: kills }));
     lines.push(v481Fmt(V481_TXT.lnEndlessBest, { bw: bw, bs: bs }));
     lines.push(v481Fmt(V481_TXT.lnDiffHeat, { diff: diffName, heat: heat }));
+  } else if(mode === 'custom'){                 // v49：自定义挑战成绩卡摘要
+    const code = String(s.customCode || '');
+    const cdRaw = (typeof s.customDiff === 'number') ? s.customDiff : diffIdx;
+    const cd = Math.max(0, Math.min(2, cdRaw | 0));
+    const diffN = v481DiffName(cd);
+    let mods = '';
+    try{ if(typeof v49cModsLabel === 'function') mods = v49cModsLabel(s.mods || []); }catch(e){ mods = ''; }
+    let best = 0;
+    try{ const b = (typeof v49cBest === 'function') ? v49cBest(code) : null; best = b ? (b.score | 0) : 0; }catch(e){ best = 0; }
+    modeTag = V49C_TXT.modeTag; title = 'GAME OVER';
+    subtitle = v481Fmt(V49C_TXT.subCard, { diff: diffN, mods: mods || '—' });
+    lines.push(v481Fmt(V49C_TXT.lnCode, { code: code || '—' }));
+    lines.push(v481Fmt(V481_TXT.lnWave, { wave: wave }));
+    lines.push(v481Fmt(V49C_TXT.lnCustomBest, { best: best }));
+    lines.push(v481Fmt(V481_TXT.lnKills, { kills: kills }));
+    lines.push(v481Fmt(V49C_TXT.lnDiffMods, { diff: diffN, mods: mods || '—' }));
   } else {
     mode = 'normal';
     let best = 0;
@@ -18310,7 +18420,427 @@ window.__v49Evo = Object.assign(window.__v49Evo || {}, {
     };
   }
 });
-/* v49 自定义挑战码（a 线）占位 —— v49/custom 分支在 61-v49-custom.js 全文实现 */
+/* ============================================================
+   v49 A 线：自定义挑战码 UGC（61-v49-custom.js）
+   - 码制 TINCAN-C-<seed7>-<meta3>-<chk4>（Crockford Base32，复用 V48_CODE_ALPHABET / v48NormCode）
+     seed7：uint32 little-endian 5bit 组（7 字符 35bit，末字符仅低 2 bit 有效）
+     meta3：meta = diff(2bit) | mask(11bit) << 2；mask 位序固定为 V49C_MOD_IDS（= Object.keys(V48_MODS)）
+     chk4 ：FNV-1a32('TINCAN-CUSTOM|' + seed7 + meta3) 低 20bit（每 5bit 一字符）
+   - 本周精选 v49cFeatured(wk)：纯函数、确定性、每周轮换（3 条：diff 0/1/2，词缀 1/2/3）
+   - 本码最佳：唯一新存档键 tincan.custom（{v:1,best:{[code]:{score,wave,ts}},recent:[…≤8]}，best ≤32 条）
+   - custom 局不写 tincan.run / tincan.history / tincan.best / 徽章；只在结算时记本码最佳
+   - 文案：V49C_TXT（中文原文）+ 模块末尾 Object.assign(EN, …)（EN 值不含汉字）
+   ============================================================ */
+const V49C_KEY = 'tincan.custom';
+const V49C_MAX_CODES = 32;
+const V49C_RECENT_MAX = 8;
+const V49C_PREFIX = 'TINCAN-C-';
+const V49C_HASH_PREFIX = 'TINCAN-CUSTOM|';
+const V49C_SEED_FALLBACK = 0x9E3779B9;
+const V49C_MOD_IDS = ['elite_watch','altar_plus','heavy_shells','light_treads','iron_skin','no_dash','bounty_rush','no_boss_tide','tight_draft','glass_cannon','drop_ops'];
+
+const V49C_TXT = {
+  title: '自定义挑战',
+  picksTitle: '本周精选 {wk}',
+  feat: '精选 {i}',
+  featWord: '精选',
+  randomBtn: '随机挑战',
+  diffWord: '难度',
+  modWord: '词缀',
+  codeWord: '挑战码',
+  overTag: '自定义 · {code} · {diff} · 词缀 {mods} · 本码最佳 {best}',
+  overBtn1: '再战本码',
+  overHint: '同一挑战码同一局 · 把码发给朋友比分数',
+  share: 'TINCAN 自定义挑战 {code} · 难度 {diff} · 词缀 {mods} · 第 {wave} 波 · 得分 {score} · 本码最佳 {best} · {url}',
+  modeTag: '自定义挑战',
+  subCard: '{diff} · {mods}',
+  lnCode: '挑战码 {code}',
+  lnCustomBest: '本码最佳 {best}',
+  lnDiffMods: '{diff} · 词缀 {mods}',
+  errFormat: '自定义挑战码格式无效（TINCAN-C-XXXXXXX-XXX-XXXX）',
+  errChecksum: '校验失败，请检查是否抄全',
+  errSeed: '种子无效',
+  errDiff: '难度无效',
+  errMods: '词缀需为 1–3 个'
+};
+
+/* ---------- 小工具 ---------- */
+function v49cTr(s){ return (typeof tr === 'function') ? tr(s) : s; }
+function v49cFmt(tpl, o){
+  let out = v49cTr(tpl);
+  if(o) for(const k in o) out = out.split('{' + k + '}').join(String(o[k]));
+  return out;
+}
+function v49cFnv(s){
+  let h = 0x811C9DC5;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+function v49cAlphabet(){ return (typeof V48_CODE_ALPHABET === 'string' && V48_CODE_ALPHABET.length === 32) ? V48_CODE_ALPHABET : '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; }
+function v49cPos(v){ const n = parseInt(v, 10); return (isFinite(n) && n > 0) ? Math.floor(n) : 0; }
+function v49cDiffIdx(v){
+  let d = parseInt(v, 10);
+  if(!isFinite(d)) d = 1;
+  return Math.max(0, Math.min(2, d));
+}
+function v49cDiffName(d){ return v49cTr((DIFF[v49cDiffIdx(d)] || DIFF[1]).n); }
+
+/* ---------- 词缀名串（规范序 → '名 + 名'；空 → '—' 由调用方决定） ---------- */
+function v49cModName(id){
+  if(typeof v48mAffixName === 'function') return v48mAffixName(id);
+  if(typeof v48AffixName === 'function') return v48AffixName(id);
+  return String(id == null ? '' : id);
+}
+function v49cModsLabel(mods){
+  const a = (mods && mods.length) ? mods : [];
+  const out = [];
+  for(const id of a) out.push(v49cModName(id));
+  return out.join(' + ');
+}
+
+/* ---------- 码制 ---------- */
+function v49cNormSpec(spec){
+  const s = (spec && typeof spec === 'object') ? spec : {};
+  let seed = 0;
+  try{ seed = (Number(s.seed) >>> 0); }catch(e){ seed = 0; }
+  const mods = [];
+  if(Array.isArray(s.mods)){
+    for(const m of s.mods){
+      if(typeof m === 'string' && V49C_MOD_IDS.indexOf(m) >= 0 && mods.indexOf(m) < 0) mods.push(m);
+    }
+  }
+  mods.sort(function(a, b){ return V49C_MOD_IDS.indexOf(a) - V49C_MOD_IDS.indexOf(b); });
+  if(mods.length > 3) mods.length = 3;
+  const diff = v49cDiffIdx(s.diff);
+  return { seed: seed >>> 0, mods: mods, diff: diff };
+}
+function v49cMaskOf(mods){
+  let mask = 0;
+  for(const m of mods){ const b = V49C_MOD_IDS.indexOf(m); if(b >= 0) mask |= (1 << b); }
+  return mask & 0x7FF;
+}
+function v49cMake(spec){
+  const n = v49cNormSpec(spec);
+  const A = v49cAlphabet();
+  let seed7 = '';
+  for(let i = 0; i < 6; i++) seed7 += A[(n.seed >>> (5 * i)) & 31];
+  seed7 += A[(n.seed >>> 30) & 3];
+  const mask = v49cMaskOf(n.mods);
+  const meta = ((n.diff & 3) | (mask << 2)) & 0x7FFF;
+  const meta3 = A[meta & 31] + A[(meta >> 5) & 31] + A[(meta >> 10) & 31];
+  const payload = seed7 + meta3;
+  const h = v49cFnv(V49C_HASH_PREFIX + payload);
+  let chk = '';
+  for(let i = 0; i < 4; i++) chk += A[(h >>> (5 * i)) & 31];
+  return V49C_PREFIX + seed7 + '-' + meta3 + '-' + chk;
+}
+function v49cParse(str){
+  const fail = function(reason){ return { ok:false, spec:null, code:'', reason:reason }; };
+  const A = v49cAlphabet();
+  let s = '';
+  try{
+    s = (typeof v48NormCode === 'function') ? String(v48NormCode(str) || '') : String(str == null ? '' : str).replace(/\s+/g, '').replace(/-/g, '').toUpperCase();
+  }catch(e){ s = ''; }
+  if(s.length !== 15 || s.charAt(0) !== 'C') return fail('format');
+  const ix = [];
+  for(let i = 1; i < 15; i++){
+    const v = A.indexOf(s.charAt(i));
+    if(v < 0) return fail('format');
+    ix.push(v);
+  }
+  if(ix[6] >= 4) return fail('format');                 // seed7 末字符只有低 2 bit 有效
+  const payload = s.slice(1, 11);                       // seed7 + meta3
+  const h = v49cFnv(V49C_HASH_PREFIX + payload);
+  let chk = '';
+  for(let i = 0; i < 4; i++) chk += A[(h >>> (5 * i)) & 31];
+  if(chk !== s.slice(11, 15)) return fail('checksum');
+  const meta = ix[7] | (ix[8] << 5) | (ix[9] << 10);
+  if(((meta >> 13) & 3) !== 0) return fail('format');   // meta 只用低 13 bit
+  const diff = meta & 3;
+  if(diff === 3) return fail('diff');
+  const seed = ((ix[0] | (ix[1] << 5) | (ix[2] << 10) | (ix[3] << 15) | (ix[4] << 20) | (ix[5] << 25)) | ((ix[6] & 3) << 30)) >>> 0;
+  if(seed === 0) return fail('seed');
+  const mask = (meta >> 2) & 0x7FF;
+  const mods = [];
+  let cnt = 0;
+  for(let b = 0; b < 11; b++){ if(mask & (1 << b)){ cnt++; mods.push(V49C_MOD_IDS[b]); } }
+  if(cnt < 1 || cnt > 3) return fail('mods');
+  const spec = { seed: seed, mods: mods, diff: diff };
+  return { ok:true, spec:spec, code: v49cMake(spec), reason:'' };
+}
+function v49cErrText(res){
+  let reason = '';
+  if(res && typeof res === 'object') reason = String(res.reason || '');
+  else if(typeof res === 'string') reason = res;
+  if(reason === 'checksum') return v49cTr(V49C_TXT.errChecksum);
+  if(reason === 'seed') return v49cTr(V49C_TXT.errSeed);
+  if(reason === 'diff') return v49cTr(V49C_TXT.errDiff);
+  if(reason === 'mods') return v49cTr(V49C_TXT.errMods);
+  if(reason === 'empty'){
+    const e = (typeof V48D_TXT !== 'undefined' && V48D_TXT && V48D_TXT.codeEmpty) ? V48D_TXT.codeEmpty : V49C_TXT.errFormat;
+    return v49cTr(e);
+  }
+  return v49cTr(V49C_TXT.errFormat);
+}
+
+/* ---------- 本周精选（纯函数、确定性；仅依赖 wk 字符串） ---------- */
+function v49cWeek(){
+  let d = '';
+  try{ d = (typeof v46DateStr === 'function') ? String(v46DateStr()) : ''; }catch(e){ d = ''; }
+  if(!/^\d{8}$/.test(d)) return '';
+  if(typeof v48mIsoWeek === 'function') return String(v48mIsoWeek(d));
+  if(typeof v48IsoWeek === 'function') return String(v48IsoWeek(d));
+  return '';
+}
+function v49cFeatured(wk){
+  if(wk === undefined || wk === null || wk === '') wk = v49cWeek();
+  wk = String(wk);
+  const out = [];
+  for(let i = 0; i < 3; i++){
+    let seed = v49cFnv('TINCAN-CUSTOM-FEATURED|' + wk + '|' + i) >>> 0;
+    if(seed === 0) seed = V49C_SEED_FALLBACK;
+    const n = i + 1;
+    const used = [];
+    for(let k = 0; k < n; k++){
+      let idx = v49cFnv('TINCAN-CUSTOM-FEATURED|' + wk + '|' + i + '|m' + k) % V49C_MOD_IDS.length;
+      let guard = 0;
+      while(used.indexOf(V49C_MOD_IDS[idx]) >= 0 && guard < 22){ idx = (idx + 1) % V49C_MOD_IDS.length; guard++; }
+      used.push(V49C_MOD_IDS[idx]);
+    }
+    const spec = v49cNormSpec({ seed: seed, mods: used, diff: i });
+    const code = v49cMake(spec);
+    out.push({ idx: i, seed: spec.seed, mods: spec.mods.slice(), diff: spec.diff, code: code });
+  }
+  return out;
+}
+function v49cRandomSpec(){
+  const seed = (Math.floor(Math.random() * 0xFFFFFFFE) + 1) >>> 0;
+  const n = 1 + Math.floor(Math.random() * 3);
+  const pool = V49C_MOD_IDS.slice();
+  const mods = [];
+  for(let k = 0; k < n && pool.length; k++){
+    const j = Math.floor(Math.random() * pool.length);
+    mods.push(pool.splice(j, 1)[0]);
+  }
+  const cur = (typeof OPT !== 'undefined' && OPT) ? (OPT.diff | 0) : 1;
+  return v49cNormSpec({ seed: seed, mods: mods, diff: cur });
+}
+
+/* ---------- tincan.custom 存档（唯一新键；防御式读写） ---------- */
+function v49cDefaults(){ return { v:1, best:{}, recent:[] }; }
+function v49cIsCanonCode(code){
+  const s = String(code == null ? '' : code);
+  if(!/^TINCAN-C-[0-9A-Z]{7}-[0-9A-Z]{3}-[0-9A-Z]{4}$/.test(s)) return false;
+  const A = v49cAlphabet();
+  const body = s.slice(9).replace(/-/g, '');
+  for(let i = 0; i < body.length; i++) if(A.indexOf(body.charAt(i)) < 0) return false;
+  return true;
+}
+function v49cTrimBest(best){
+  const keys = Object.keys(best).sort(function(a, b){ return ((best[a] && best[a].ts) | 0) - ((best[b] && best[b].ts) | 0); });
+  while(keys.length > V49C_MAX_CODES) delete best[keys.shift()];
+  return best;
+}
+function v49cSanitize(d){
+  const o = v49cDefaults();
+  if(d && typeof d === 'object' && !Array.isArray(d)){
+    if(d.best && typeof d.best === 'object' && !Array.isArray(d.best)){
+      for(const k in d.best){
+        if(!Object.prototype.hasOwnProperty.call(d.best, k)) continue;
+        if(!v49cIsCanonCode(k)) continue;
+        const b = d.best[k];
+        if(!b || typeof b !== 'object') continue;
+        o.best[k] = { score: v49cPos(b.score), wave: v49cPos(b.wave), ts: v49cPos(b.ts) };
+      }
+    }
+    v49cTrimBest(o.best);
+    if(Array.isArray(d.recent)){
+      for(const c of d.recent){
+        if(typeof c !== 'string') continue;
+        if(!o.best[c]) continue;
+        if(o.recent.indexOf(c) >= 0) continue;
+        if(o.recent.length >= V49C_RECENT_MAX) break;
+        o.recent.push(c);
+      }
+    }
+  }
+  return o;
+}
+function v49cLoad(){
+  let d = null;
+  try{ d = JSON.parse(load(V49C_KEY) || 'null'); }catch(e){ d = null; }
+  return v49cSanitize(d);
+}
+function v49cSave(o){
+  const clean = v49cSanitize(o);
+  try{ store(V49C_KEY, JSON.stringify(clean)); }catch(e){}
+  return clean;
+}
+function v49cBest(code){
+  if(!code) return null;
+  let key = String(code);
+  if(!v49cIsCanonCode(key)){
+    try{ const r = v49cParse(key); if(r && r.ok) key = r.code; }catch(e){}
+  }
+  const db = v49cLoad();
+  const b = db.best[key];
+  return b ? { score: b.score | 0, wave: b.wave | 0 } : null;
+}
+/* 只在 custom 结算调用：score 优先、同分 wave 大者优；刷新 recent（去重、最近在前 ≤8）；best ≤32（ts 最旧淘汰） */
+function v49cRecordRun(){
+  if(typeof S === 'undefined' || !S) return null;
+  const code = String(S.customCode || '');
+  if(!code || !v49cIsCanonCode(code)) return null;
+  const score = Math.max(0, Math.floor(+S.score || 0));
+  const wave = Math.max(0, Math.floor(+S.wave || 0));
+  const runKey = String(S._runId || '') + '|' + code;
+  if(S._v49cRecKey === runKey && S._v49cRecScore === score && S._v49cRecWave === wave) return null;   // 同一局同一结果重复调用：幂等
+  S._v49cRecKey = runKey; S._v49cRecScore = score; S._v49cRecWave = wave;
+  const db = v49cLoad();
+  const cur = db.best[code];
+  let changed = false;
+  if(!cur || score > cur.score || (score === cur.score && wave > cur.wave)){
+    db.best[code] = { score: score, wave: wave, ts: Date.now() };
+    changed = true;
+  }
+  const rc = [code];
+  for(const c of db.recent) if(c !== code && rc.indexOf(c) < 0 && db.best[c]) rc.push(c);
+  while(rc.length > V49C_RECENT_MAX) rc.pop();
+  db.recent = rc;
+  v49cTrimBest(db.best);
+  if(db.recent.indexOf(code) < 0) db.recent.unshift(code);
+  const saved = v49cSave(db);
+  const b = saved.best[code] || null;
+  return b ? { score: b.score | 0, wave: b.wave | 0, changed: changed } : null;
+}
+
+/* ---------- 分享文案 ---------- */
+function v49cShareText(){
+  const s = (typeof S !== 'undefined' && S) ? S : {};
+  const code = String(s.customCode || '');
+  const cd = (typeof s.customDiff === 'number') ? s.customDiff : ((typeof OPT !== 'undefined' && OPT) ? (OPT.diff | 0) : 1);
+  const mods = v49cModsLabel(s.mods || []);
+  const b = code ? v49cBest(code) : null;
+  return v49cFmt(V49C_TXT.share, {
+    code: code || '—',
+    diff: v49cDiffName(cd),
+    mods: mods || '—',
+    wave: (s.wave | 0),
+    score: (s.score | 0),
+    best: b ? (b.score | 0) : 0,
+    url: (typeof V46_SITE_URL === 'string') ? V46_SITE_URL : ''
+  });
+}
+
+/* ---------- 开局 / 重开 ---------- */
+function v49cCloseOverlays(){
+  try{
+    if(typeof v48CodeInputOpen !== 'undefined' && v48CodeInputOpen && typeof v48CloseCodeInput === 'function') v48CloseCodeInput();
+  }catch(e){}
+  try{ if(typeof v46Panel !== 'undefined' && v46Panel) v46Panel = null; }catch(e){}
+}
+function v49cStart(spec){
+  const ns = v49cNormSpec(spec);
+  const code = v49cMake(ns);
+  const rc = v49cParse(code);
+  if(!rc.ok) return false;                       // seed=0 / 无词缀等非法 spec：不开局
+  if(typeof v48StartAlt !== 'function') return false;
+  v49cCloseOverlays();
+  v48StartAlt('custom', { seed: rc.spec.seed, mods: rc.spec.mods.slice(), diff: rc.spec.diff, code: code });
+  return true;
+}
+function v49cStartFeatured(i){
+  i = parseInt(i, 10); if(!isFinite(i)) i = 0; i = Math.max(0, Math.min(2, i));
+  const list = v49cFeatured();
+  const f = list[i];
+  if(!f) return false;
+  return v49cStart(f);
+}
+function v49cStartRandom(){
+  return v49cStart(v49cRandomSpec());
+}
+function v49cRestart(){
+  const s = (typeof S !== 'undefined' && S) ? S : null;
+  if(!s) return false;
+  const code = String(s.customCode || '');
+  if(!code) return false;
+  const rc = v49cParse(code);
+  if(!rc.ok) return false;
+  if(typeof v48ExitAlt === 'function') v48ExitAlt();
+  return v49cStart(rc.spec);
+}
+
+/* ---------- 浮层 DOM 标签（55 调用；EN 走英文分支，确保无汉字） ---------- */
+function v49cModWord(n){
+  if(typeof LANG === 'string' && LANG === 'en') return (n === 1) ? 'Modifier' : 'Modifiers';
+  return v49cTr(V49C_TXT.modWord);
+}
+function v49cFeatLabel(i){
+  i = parseInt(i, 10); if(!isFinite(i)) i = 0; i = Math.max(0, Math.min(2, i));
+  let f = null;
+  try{ f = v49cFeatured()[i]; }catch(e){ f = null; }
+  const n = (f && f.mods && f.mods.length) ? f.mods.length : (i + 1);
+  const diffName = v49cDiffName(f ? f.diff : i);
+  if(typeof LANG === 'string' && LANG === 'en') return 'Pick ' + (i + 1) + ' · ' + diffName + ' · ' + n + ' ' + v49cModWord(n);
+  return v49cTr(V49C_TXT.featWord) + ' ' + (i + 1) + ' · ' + diffName + ' · ' + n + ' ' + v49cModWord(n);
+}
+function v49cRandomLabel(){
+  return v49cTr(V49C_TXT.randomBtn);
+}
+
+/* ---------- 英文词典（EN 整串查表；EN 值不得含汉字） ---------- */
+const EN_V49C = {
+  '自定义挑战': 'Custom Challenge',
+  '本周精选 {wk}': "This week's picks {wk}",
+  '精选 {i}': 'Pick {i}',
+  '精选': 'Pick',
+  '随机挑战': 'Random Challenge',
+  '难度': 'Difficulty',
+  '词缀': 'Modifier',
+  '挑战码': 'Code',
+  '自定义 · {code} · {diff} · 词缀 {mods} · 本码最佳 {best}': 'Custom · {code} · {diff} · Modifiers {mods} · Best on this code {best}',
+  '再战本码': 'Retry This Code',
+  '同一挑战码同一局 · 把码发给朋友比分数': 'Same code, same run · send it to a friend and compare scores',
+  'TINCAN 自定义挑战 {code} · 难度 {diff} · 词缀 {mods} · 第 {wave} 波 · 得分 {score} · 本码最佳 {best} · {url}': 'TINCAN Custom Challenge {code} · {diff} · Modifiers {mods} · Wave {wave} · Score {score} · Best on this code {best} · {url}',
+  '{diff} · {mods}': '{diff} · {mods}',
+  '挑战码 {code}': 'Code {code}',
+  '本码最佳 {best}': 'Best on this code {best}',
+  '{diff} · 词缀 {mods}': '{diff} · Modifiers {mods}',
+  '自定义挑战码格式无效（TINCAN-C-XXXXXXX-XXX-XXXX）': 'Invalid custom challenge code (TINCAN-C-XXXXXXX-XXX-XXXX)',
+  '校验失败，请检查是否抄全': 'Checksum mismatch — check you copied the whole code',
+  '种子无效': 'Invalid seed',
+  '难度无效': 'Invalid difficulty',
+  '词缀需为 1–3 个': 'Needs 1–3 modifiers',
+  '每日码 TINCAN-YYYYMMDD-XXXX · 自定义码 TINCAN-C-XXXXXXX-XXX-XXXX': 'Daily TINCAN-YYYYMMDD-XXXX · Custom TINCAN-C-XXXXXXX-XXX-XXXX'
+};
+Object.assign(EN, EN_V49C);
+
+/* ---------- QA 钩子（契约 §2.5 固定导出名） ---------- */
+window.__v49Custom = Object.assign(window.__v49Custom || {}, {
+  modIds: V49C_MOD_IDS.slice(),
+  make: v49cMake,
+  parse: v49cParse,
+  normSpec: v49cNormSpec,
+  errText: v49cErrText,
+  fmt: v49cFmt,
+  week: v49cWeek,
+  featured: v49cFeatured,
+  randomSpec: v49cRandomSpec,
+  load: v49cLoad,
+  save: v49cSave,
+  best: v49cBest,
+  record: v49cRecordRun,
+  shareText: v49cShareText,
+  start: v49cStart,
+  startFeatured: v49cStartFeatured,
+  startRandom: v49cStartRandom,
+  restart: v49cRestart,
+  featLabel: v49cFeatLabel,
+  modsLabel: v49cModsLabel,
+  texts: V49C_TXT,
+  key: V49C_KEY,
+  state: function(){ return { kind:S.kind, code:S.customCode || '', diff:OPT.diff|0, customDiff:S.customDiff|0, seed:S.runSeed>>>0, mods:(S.mods || []).slice(), wave:S.wave|0, score:S.score|0, mode:S.mode }; }
+});
 /* ---------- 循环 ---------- */
 let last=0;
 function frame(t){
