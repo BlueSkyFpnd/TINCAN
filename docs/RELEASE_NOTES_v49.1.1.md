@@ -1,11 +1,11 @@
 # TINCAN v49.1.1 发布说明
 
 > 发布日期：2027-01-02 · 类型：**体验补丁「视角止血」——R3 相机语义（可玩俯仰 0–85° + 显式 180°「看板底面展示」）+ 附带修复**；修复 v49.1.0 俯仰 360° 向上拖越过 0° 后（HUD 显示 287° / 292° 一带）画面上下倒挂的问题。**这是 R3 语义：不再有连续 360° 俯仰**（v49.1.0 的「俯仰 0–360° 环绕」被本版取代）。
-> 状态：**发布候选（local-ready，仅 GitHub）** —— 候选入口 `index.html` 已为 v49.1.1 内容；**任何 itch.io 页面 / 描述 / Devlog / 安装说明均不动**：用户 2027-01-02 决定 **itch.io 同步自 v49.1.1 起暂停**（「itch.io 的同步版本更新就到这里吧…之后一段时间的版本我们同步到 GitHub 上就行了。itch.io 的话，等我再说明。」），**v49.1.0 是 itch 上最后一个同步版本**，v49.1.1 只发 GitHub（GitHub Release / Pages / 文档），其余 itch 事项待用户另行说明。发布提交、Actions、Pages、GitHub Release `v49.1.1`、线上冒烟、`dist/TINCAN-v49.1.1.zip` 字节 / SHA、回填提交等**发布类字段待回填**（Lead 发布后回填）。
-> 在线试玩：https://blueskyfpnd.github.io/TINCAN/ · 仓库：https://github.com/BlueSkyFpnd/TINCAN · Release：https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v49.1.1（发布后生效）· itch：https://cest.itch.io/tincan（**停留在 v49.1.0**）
+> 状态：**已发布（2027-01-02，GitHub 上线；itch 未动）** —— 发布提交 **`54d1e536746fa99c118b292ea941a5d7e3948c1a`**（`54d1e53`，`Release TINCAN v49.1.1: perspective first-aid (R3 camera: playable tilt 0-85 deg, X 180-deg underside showcase), layout/aim/rust-band/GL-refresh fixes, PWA v49.1.1, GitHub-only (itch stays v49.1.0)`；5 files changed +19,360/−7：`manifest.json` / `sw.js` / `package.json` / `index.v49.1.1.html`（新增）/ `dist/TINCAN-v49.1.1.zip`（新增）；**不改 `src/` 与 `index.html`**；**不更新 itch**）；已 push（`f490181..54d1e53 main -> main`）。GitHub Pages、GitHub Release `v49.1.1` 已上线 v49.1.1（Actions `smoke` run `53170322093` success、Pages `built@54d1e53`、Release published 2027-01-01T17:06:09Z）。**itch.io 同步自 v49.1.1 起暂停**：用户 2027-01-02 决定「itch.io 的同步版本更新就到这里吧…之后一段时间的版本我们同步到 GitHub 上就行了。itch.io 的话，等我再说明。」**v49.1.0 是 itch 上最后一个同步版本**，itch 停留在 v49.1.0，**本次上线 itch 完全未动**（无上传、无描述 / 安装说明 / Devlog / 截图改动）；其余 itch 事项待用户另行说明。
+> 在线试玩：https://blueskyfpnd.github.io/TINCAN/ · 仓库：https://github.com/BlueSkyFpnd/TINCAN · Release：https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v49.1.1 · itch：https://cest.itch.io/tincan（**停留在 v49.1.0；itch 未动**）
 > 基线（上一正式版）：**v49.1.0**（发布提交 `decef21` / `decef219e4ce14fc3c94bff516926c5998f1c6e0`；文档回填 `dcaaf3f`、补记 `f490181`；入口 `index.v49.1.0.html` **1,180,252 字节** / `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，仍保留作回退）。**v49.0.0 内容/玩法包候选从未单独发布**，其全部内容（8 条进化/合成 + 自定义挑战码 UGC）包含在 v49.1.0 与 v49.1.1 中。
-> 本版**候选**入口 `index.html` ＝ **1,189,091 字节**，SHA-256 `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`，**64 个 src 模块**，scriptBytes **1,187,529**（**19,319 行**）；`<title>TINCAN · 铁罐 v49.1.1</title>`、`VER='v49.1.1'`。
-> 候选阶段根 `manifest.json`（name「TINCAN 铁罐 v49.1.0」）、`sw.js`（`tincan-v49.1.0`）、`package.json`（`49.1.0`）**仍为 v49.1.0**，由**发布提交**切到 `v49.1.1` / `tincan-v49.1.1` / `49.1.1`，并新增 `index.v49.1.1.html` 与 `dist/TINCAN-v49.1.1.zip`（发布类待回填）；`index.v48.1.0.html` 与 `index.v49.1.0.html` 回退入口保留。
+> 本版入口 `index.html`（= `index.v49.1.1.html`，两文件逐字节相等）＝ **1,189,091 字节**，SHA-256 `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`，**64 个 src 模块**，scriptBytes **1,187,529**（**19,319 行**）；`<title>TINCAN · 铁罐 v49.1.1</title>`、`VER='v49.1.1'`。发布提交 `54d1e53` 不改 `src/` 与 `index.html`（与最终候选 `1,189,091 B / 74886648…F8EC4 / 64 模块` 一致）。
+> 根 `manifest.json`（name「TINCAN 铁罐 v49.1.1」，1,156 B）、`sw.js`（`CACHE='tincan-v49.1.1'`、`CORE` 含 `./index.v49.1.1.html`，1,063 B）、`package.json`（`49.1.1`，448 B）已由发布提交 `54d1e53` 切到 v49.1.1，并新增 `index.v49.1.1.html`（1,189,091 B / `74886648…F8EC4`）与 `dist/TINCAN-v49.1.1.zip`（1,332,122 B / `B2ECF697…0023`）；`index.v48.1.0.html` 与 `index.v49.1.0.html` 回退入口保留。
 
 ## 这一版带来什么
 
@@ -18,7 +18,7 @@ v49.1.1 是 v49.1.0「自由视角」的**止血补丁**：v49.1.0 把俯仰放�
 
 **纯视觉补丁**：不改玩法逻辑、不改 `OPT.keys` 9 动作、设置 19 行、成就 11、军械库 11 件 295、`V48_MODS` 11、`UPGS` 22、`V49_EVOS` 8、v49.0.0 内容（进化 / 自定义挑战码）与手柄行为；无新 localStorage 键、无新外部资源、无新全屏闪白。**v49.1.0 的俯仰 360° 语义（含 90–270° 底面 / 270–360° 倒挂区）被本版取代**。
 
-| 项 | v49.1.0（上一正式版，已发布 2027-01-01） | v49.1.1（发布候选） |
+| 项 | v49.1.0（上一正式版，已发布 2027-01-01） | v49.1.1（已发布） |
 |---|---|---|
 | 入口字节数 | 1,180,252 | **1,189,091** |
 | src 模块数 | 64 | **64**（不变；`62-v491-freelook.js` 243 → 309 行） |
@@ -111,7 +111,7 @@ v49.1.1 是 v49.1.0「自由视角」的**止血补丁**：v49.1.0 把俯仰放�
 - **随机流泄漏（`grnd()` 共享流）仍未修**（v49.2 计划修）。对局逻辑 / 随机流在「不动相机」路径与 v49.1.0 逐字节一致（`qa_v47_integration` 的 1.3–1.5 普通 Heat 0 === v46.0.0 必须仍通过；全套回归 r2 已通过——integration 64/64）。**唯一与 v49.1.0 不同的 RNG 消耗**：GL 渲染下、拖过相机且收尾触发 `refreshView()` 时，v49.1.0 会重建 2D 缓存并消耗 `grnd` 随机数，v49.1.1 不再消耗。
 - 其它沿用项：`updateCamDamping` 的近目标吸附 / 去取整 / settle 阈值、dirty → 收尾一次 `refreshView()`、`v491CamTick` 先于 `updateCamDamping` 的调用顺序、`camTip` 合并写入等均与 v49.1.0 相同。
 
-## 变更文件清单（行数 / 字节为 v49.1.1 候选实测；vs v49.1.0 已发布）
+## 变更文件清单（行数 / 字节为 v49.1.1 最终候选 / 已发布实测；vs v49.1.0 已发布）
 
 | 文件（`src/js/`） | v49.1.0 → v49.1.1 | 改动摘要 |
 |---|---|---|
@@ -126,7 +126,7 @@ v49.1.1 是 v49.1.0「自由视角」的**止血补丁**：v49.1.0 把俯仰放�
 | `src/manifest.json` | 64 模块 | `version` → `v49.1.1`、`scriptBytes` 1,187,529（64 模块行数 / 字节见上）；62 标题仍为 v49.1 自由视角条目 |
 | 合计 | 64 模块 / 19,202 行 / 1,178,690 B → **64 模块 / 19,319 行 / 1,187,529 B** | `index.html` 与 `src/snapshot.json` 由 `node tools/build.mjs` 重建：`version=v49.1.1`、`bytes=1189091`、`sha256=74886648…F8EC4`、`scriptInnerBytes=1187529`、`modules=64` |
 | `tools/ci-smoke.mjs` | 锚点 | `EXPECTED_VERSION='v49.1.1'`、`EXPECTED_INDEX_SHA256=74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`、`EXPECTED_INDEX_BYTES=1189091` |
-| 根 `manifest.json` / `sw.js` / `package.json` | 候选阶段仍 v49.1.0 | **由发布提交切换**（待回填）：`TINCAN 铁罐 v49.1.1` / `CACHE='tincan-v49.1.1'`、`CORE` 含 `./index.v49.1.1.html` / `package.json` `49.1.1`；新增 `index.v49.1.1.html`、`dist/TINCAN-v49.1.1.zip`；不改 `src/` 与 `index.html` |
+| 根 `manifest.json` / `sw.js` / `package.json` | v49.1.0 → **v49.1.1**（发布提交 `54d1e53`） | 切为 `TINCAN 铁罐 v49.1.1`（1,156 B）/ `CACHE='tincan-v49.1.1'`（`CORE` 含 `./index.v49.1.1.html`，1,063 B）/ `package.json` `49.1.1`（448 B）；新增 `index.v49.1.1.html` 与 `dist/TINCAN-v49.1.1.zip`；不改 `src/` 与 `index.html` |
 
 - **未改**：`00–63` 中除上表外的全部模块（含 `60-v49-evolve.js` 147 行 / 8,132 B、`61-v49-custom.js` 421 行 / 17,898 B、`59-v48-themes.js` 占位、`38-webgl-core.js` / `45` / `46` / `21` / `52` 等 v49.1.0 底面渲染层、`58-v481-share.js`）、`01-i18n.js`、`UPGS` 22 条、`V49_EVOS` 8 条、`V48_MODS` 11 条、`src/snapshot.json` 由构建写入、`tools/*`（除 `ci-smoke.mjs` 锚点）。
 - **未新增模块**：64 模块不变（无新文件、无改名）。
@@ -135,17 +135,17 @@ v49.1.1 是 v49.1.0「自由视角」的**止血补丁**：v49.1.0 把俯仰放�
 
 | 验证 | 结果 |
 |---|---|
-| `node tools/build.mjs --check`（v49.1.1 候选） | **PASS**（`index.html` == src 构建，bytes 1,189,091 / SHA `74886648…F8EC4` / modules 64） |
+| `node tools/build.mjs --check`（v49.1.1 最终候选；发布提交 `54d1e53` 不改 `src/` 与 `index.html`） | **PASS**（`index.html` == src 构建，bytes 1,189,091 / SHA `74886648…F8EC4` / modules 64） |
 | `node --test tools/build.test.mjs` | **5/5**（T1–T5） |
-| `node tools/ci-smoke.mjs`（锚点已刷到 `v49.1.1` / `74886648…F8EC4` / `1189091`） | **13/13 PASS**（本地；CI run 待回填） |
+| `node tools/ci-smoke.mjs`（锚点已刷到 `v49.1.1` / `74886648…F8EC4` / `1189091`） | **13/13 PASS**（CI run `53170322093` success） |
 | `v491/qa/freelook-smoke.mjs`（重写，真实 CDP） | **68/68 PASS**（A–O 组，结果 `v491/qa/freelook-smoke-results.json`：`pass=68, fail=0, total=68`；旧 49 条留档 `v491/qa/freelook-smoke-v49.1.0.mjs`） |
 | 截图（`v491/qa/shots/`） | 新增 / 更新 `freelook-{2d,gl}-tilt85.png`、`freelook-{2d,gl}-showcase180.png`、`freelook-gl-tilt0.png`、`freelook-2d-tilt0.png` 等（2D / GL 可玩角 0–85 与 180° 展示） |
 | **全套回归 r2（最终候选 1,189,091 B / `74886648…F8EC4`）**（`v491/run-qa.mjs r2`，15 步 / 17 套件；日志 `v4911/run-qa-r2.log`、`v491/logs-r2/`） | **全套回归 r2（最终候选 1,189,091 B / `74886648…F8EC4`；`v491/run-qa.mjs r2`，15 步 / 17 套件；日志 `v4911/run-qa-r2.log`、`v491/logs-r2/`）：ALL PASS —— 15 步 / 17 套件 / 1,406 条全过，`allOk=true`**：verify-v491 ALL PASS（qa_daily **89/89**、qa_i18n **132/132**、ci-smoke **13/13**）；freelook **68/68**；pad **98/98**；access **47/47**；boss3 **94/94**；elite **58/58**；armory2 **99/99**；integration **64/64**（1.3–1.5 Heat0 逐字节 === v46.0.0）；extra **26/26**；qa_v48_daily2 **112/112**；qa_v48_modes **122/122**；test-pad481 **112/112**；test-ux481 **58/58**；qa_v49_evolve **88/88**；qa_v49_custom **126/126**（合计 89+132+13+68+98+47+94+58+99+64+26+112+122+112+58+88+126 = 1,406）。**r1（修复前候选 1,188,929 B / `88D1AD9B…C489`）**：15 步 / 17 套件中 armory2 **98/99**，唯一失败 T44（加载期 `saveOpt()` 命中 `v491Showcase` TDZ → 旧档清洗未落盘）→ 已修（`02-config.js` `saveOpt()` 内层 `try/catch`，重建后为最终候选 1,189,091 B / `74886648…F8EC4`）；r2 为修复后最终候选的完整有效一轮。 |
 | 性能 | **v49.1.1 未重采样 60 s live perf**；沿用 **v49.1.0 官方两轮** avgFps **232.72 / 237.05**（RTX 4060 Laptop 2560×1600 QHD，默认俯仰 33°、60 s demo wave 1–6、不进行相机交互；`docs/perf/PERF_SUMMARY_v49.1.0.md`）。v49.1.1 只减不增每帧渲染负担（GL 下拖相机收尾不再重建 2D 缓存），**不改渲染对象 / 管线** |
-| GitHub Actions / Pages / GitHub Release `v49.1.1` / 线上冒烟 / `dist/TINCAN-v49.1.1.zip` 字节与 SHA / 回填提交 | **待回填**（Lead 发布后回填；见下方「发布物（发布类待回填）」） |
+| GitHub Actions / Pages / GitHub Release `v49.1.1` / 线上冒烟 / `dist/TINCAN-v49.1.1.zip` 字节与 SHA / 回填提交 | **全部完成**：Actions `smoke` run **53170322093**（headSha `54d1e536746fa99c118b292ea941a5d7e3948c1a`）completed / success；`pages build and deployment` run **53170320422** success；Pages `built@54d1e53`（updated_at 2027-01-01T17:05:13Z）；GitHub Release `v49.1.1` **Latest**（非 draft / 非 prerelease，published `2027-01-01T17:06:09Z`，target `54d1e53`，说明 = 本文件，`gh` body 25,603 字符；资产 `TINCAN-v49.1.1.zip` 1,332,122 B / digest `sha256:b2ecf697b36dcedd17563f92e2f92b70ed7570ad7a4bd2eb9048881a69c40023`）；线上 `index.html` / `index.v49.1.1.html` 200 / 1,189,091 B / `74886648…F8EC4`，`index.v49.1.0.html` 200 / 1,180,252 B / `09CC96E8…9C8674`、`index.v48.1.0.html` 200 / 1,128,095 B / `4D47D53E…44EE`；线上真机冒烟 `ver=v49.1.1`、`title="TINCAN v49.1.1"`、`renderGL=true`、`sw=true`、`tilt=33`、`yaw=0`、`tiltMax=85`、0 异常，`setTarget('tilt',120)` → 85，`showcaseEnter()` → 180 / `COS_T=−1` / `SIN_T=0` / GL `camY=−1800` / `up.y=0`，`showcaseExit()` → 回到 85，0 异常；**itch 未动**（停留 v49.1.0）；回填提交 = `docs: record v49.1.1 release`（待 Lead commit/push；提交哈希待补记）。详见 [docs/project/RELEASE_RECORD_v49.1.1.md](project/RELEASE_RECORD_v49.1.1.md) |
 
 ```powershell
-# 候选自检（仓库根 C:\DSH Game\github-publish）
+# 自检（最终候选 / 已发布；仓库根 C:\DSH Game\github-publish）
 node tools/build.mjs --check          # CHECK PASS（1,189,091 B / 74886648…F8EC4 / 64 模块）
 node --test tools/build.test.mjs      # T1–T5 5/5
 node tools/ci-smoke.mjs               # 13/13（锚点已为 v49.1.1 / 74886648…F8EC4 / 1189091）
@@ -172,21 +172,21 @@ node "C:\DSH Game\v491\qa\freelook-smoke.mjs"   # 68/68
 
 **测试适配**：重写 `v491/qa/freelook-smoke.mjs`（49 → 68 条，A–O 组）；旧版 49 条留档于 `v491/qa/freelook-smoke-v49.1.0.mjs`。v49 harness 副本版本锚 `v49.1.0` → `v49.1.1`（12 个 `.mjs`，备份 `v4911/qa-backup-v49.1.0/`）；`v491/release` 刷新为最终候选；模块数不变 64；qa_daily 89/89、qa_i18n 132/132 等旧断言未受 R3 影响。r1 仅 armory2 T44 失败（已修）；r2 为修复后最终候选的完整有效一轮（15 步 / 17 套件 / 1,406 条全过，见上）。
 
-## 发布物（发布类待回填）
+## 发布物（已回填）
 
 | 项 | 状态 |
 |---|---|
-| 入口 `index.html`（候选） | **1,189,091 字节**，SHA-256 `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`；`<title>TINCAN · 铁罐 v49.1.1</title>`、`VER='v49.1.1'`；64 个 src 模块，scriptBytes 1,187,529（19,319 行） |
-| 发布提交（哈希 / 标题 / 变更文件 / push） | **待回填**（预期只动根 `manifest.json` / `sw.js` / `package.json` / 新增 `index.v49.1.1.html` / 新增 `dist/TINCAN-v49.1.1.zip`；不改 `src/` 与 `index.html`；**不更新 itch**） |
-| `index.v49.1.1.html` 入口副本 | **待回填**（发布提交新建；预期与 `index.html` 逐字节相等） |
-| `dist/TINCAN-v49.1.1.zip`（离线包 / GitHub Release 资产） | **待回填**（字节 / SHA-256 / 条目数 / 未压缩大小 / Release digest / 下载 URL / builtAt） |
-| 根 `manifest.json` / `sw.js` / `package.json` | 候选阶段仍 v49.1.0；发布提交切 `TINCAN 铁罐 v49.1.1` / `CACHE='tincan-v49.1.1'` / `49.1.1`（**待回填**） |
-| GitHub Actions `smoke` / `pages build and deployment` | **待回填**（run id / headSha / 时间 / 结论） |
-| GitHub Pages 线上（`index.html` / `index.v49.1.1.html` / `manifest.json` / `sw.js` / `package.json` / `dist/TINCAN-v49.1.1.zip` / `index.v49.1.0.html` 回退入口仍 200） | **待回填** |
-| GitHub Release `v49.1.1`（Latest / published 时间 / target / body 字符数 / 资产 digest） | **待回填** |
-| 线上真机冒烟（`ver=v49.1.1`、`title`、`renderGL`、`sw`、`tilt`、`yaw`、`__v491`、`tiltMax=85`、0 异常；含线上 `X` 展示 / `applyTilt(180)` 验证） | **待回填** |
+| 入口 `index.html` = `index.v49.1.1.html`（已发布） | **1,189,091 字节**，SHA-256 `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`（`<title>TINCAN · 铁罐 v49.1.1</title>`、`VER='v49.1.1'`；64 个 src 模块，scriptBytes 1,187,529 / 19,319 行；两文件逐字节相等，线上均 200 同字节同哈希） |
+| 发布提交 | **`54d1e536746fa99c118b292ea941a5d7e3948c1a`**（`54d1e53`）`Release TINCAN v49.1.1: perspective first-aid (R3 camera: playable tilt 0-85 deg, X 180-deg underside showcase), layout/aim/rust-band/GL-refresh fixes, PWA v49.1.1, GitHub-only (itch stays v49.1.0)` —— **5 files changed +19,360 / −7**：`manifest.json` / `sw.js` / `package.json` / `index.v49.1.1.html`（新增）/ `dist/TINCAN-v49.1.1.zip`（新增）；**不改 `src/` 与 `index.html`**；**不更新 itch**；已 push `f490181..54d1e53 main -> main`。提交链：`f490181`（v49.1.0 补记）→ `97dd30f`（v49.1.1 实现，13 files +398/−164）→ `e342fe5`（v49.1.1 候选文档，10 files +812/−71）→ **`54d1e53`（Release）** → 本次回填提交 `docs: record v49.1.1 release`（待 Lead commit/push）→ 补记提交（Lead 之后做） |
+| `index.v49.1.1.html` 入口副本 | **已建**，**1,189,091 字节**，SHA-256 `74886648…F8EC4`（与 `index.html` 逐字节相等；线上 200） |
+| `dist/TINCAN-v49.1.1.zip`（离线包 / GitHub Release 资产） | **1,332,122 字节**，SHA-256 `B2ECF697B36DCEDD17563F92E2F92B70ED7570AD7A4BD2EB9048881A69C40023`，**16 条目** / 未压缩 **3,545,601 B**；Release digest `sha256:b2ecf697b36dcedd17563f92e2f92b70ed7570ad7a4bd2eb9048881a69c40023`（与本地一致）；下载 https://github.com/BlueSkyFpnd/TINCAN/releases/download/v49.1.1/TINCAN-v49.1.1.zip ；manifest builtAt `2027-01-01T17:03:14.227Z`（`v4911/publish/dist-manifest.json`）；线上 `dist/TINCAN-v49.1.1.zip` 200 同字节同 SHA；**无 itch html5 包**（itch 未动） |
+| 根 `manifest.json` / `sw.js` / `package.json` | **已由发布提交 `54d1e53` 切到 v49.1.1**：`TINCAN 铁罐 v49.1.1`（1,156 B）/ `CACHE='tincan-v49.1.1'`、`CORE=['./index.html','./index.v49.1.1.html','./vendor/three.min.js','./manifest.json','./icons/icon-192.png','./icons/icon-512.png']`（1,063 B）/ `49.1.1`（448 B）；线上均 200 |
+| GitHub Actions `smoke` / `pages build and deployment` | `smoke` run **53170322093**（headSha `54d1e536746fa99c118b292ea941a5d7e3948c1a`）completed / success；`pages build and deployment` run **53170320422** success；Pages 最新 build `status built`、commit `54d1e53`、updated_at `2027-01-01T17:05:13Z` |
+| GitHub Pages 线上（curl 2027-01-02 01:05–01:06 local，经代理） | `index.html` **200 / 1,189,091 B / `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`**；`index.v49.1.1.html` **200 / 同字节同哈希**；`index.v49.1.0.html` 200 / 1,180,252 B / `09CC96E8…9C8674`；`index.v48.1.0.html` 200 / 1,128,095 B / `4D47D53E…44EE`；`manifest.json` 200 / 1,156 B（「TINCAN 铁罐 v49.1.1」）；`sw.js` 200 / 1,063 B（`CACHE='tincan-v49.1.1'`、`CORE` 含 `./index.v49.1.1.html`）；`package.json` 200 / 448 B（`49.1.1`）；`dist/TINCAN-v49.1.1.zip` 200 / 1,332,122 B / `B2ECF697…0023` |
+| GitHub Release `v49.1.1` | https://github.com/BlueSkyFpnd/TINCAN/releases/tag/v49.1.1 —— **Latest**（非 draft / 非 prerelease），published `2027-01-01T17:06:09Z`，target `54d1e536746fa99c118b292ea941a5d7e3948c1a`；name `TINCAN v49.1.1`；说明 = 本文件（`gh` body 25,603 字符）；资产 `TINCAN-v49.1.1.zip` 1,332,122 B / digest `sha256:b2ecf697b36dcedd17563f92e2f92b70ed7570ad7a4bd2eb9048881a69c40023`；仓库描述已更新为 `TINCAN 铁罐 v49.1.1 — free-look camera (360° orbit + playable tilt 0–85°, X for 180° underside showcase), evolutions, custom challenge codes; daily 2.0, weekly, Boss Rush, endless, gamepad menus` |
+| 线上真机冒烟 | `v4911/shared/live-check-v4911.mjs`（日志 `v4911/shared/live-check-result.txt`）：`?auto=1&gl=1&wave=1&seed=43&lang=en` → `mode=play`、`wave=1`、`score=0`、`ver=v49.1.1`、`lang=en`、`title="TINCAN v49.1.1"`、`renderGL=true`、`sw=true`、`tilt=33`、`yaw=0`、`__v491=true`、`tiltMax=85`、`exceptions=[]`、`consoleErrors=[]`（截图 `v4911/shared/live-v49.1.1-en.png` **822,263 B**）；`__v491.setTarget('tilt',120)` → `t=85`、`COS_T=0.087`、`SIN_T=0.996`、`damp=false`、`showcase=false`，0 异常；`__v491.showcaseEnter()` → `true`，收尾 `t=180`、`COS_T=−1`、`SIN_T=0`、`showcase=true`、GL `camera.y=−1800`、`up.y=0`；`showcaseExit()` → `true`，回到 `t=85`、`COS_T=0.087`、`showcase=false`、`damp=false`，0 异常（截图 `v4911/shared/live-v49.1.1-showcase180.png` **809,077 B**） |
 | itch.io | **不更新**（自 v49.1.1 起 itch 同步暂停；itch 停留 v49.1.0，见 [docs/ITCH_PAGE.md](ITCH_PAGE.md) §24） |
-| 发布记录 `docs/project/RELEASE_RECORD_v49.1.1.md` | 已建（候选态，发布后回填）；回填提交 **待回填** |
+| 发布记录 `docs/project/RELEASE_RECORD_v49.1.1.md` | 已建并完成发布后回填（候选态 → 已发布）；本次回填提交 = `docs: record v49.1.1 release`（待 Lead commit/push；提交哈希待补记），补记提交由 Lead 之后做 |
 
 ## 已知限制（摘要；详见 [KNOWN_LIMITATIONS_v49.1.1.md](KNOWN_LIMITATIONS_v49.1.1.md)）
 
@@ -200,8 +200,8 @@ node "C:\DSH Game\v491\qa\freelook-smoke.mjs"   # 68/68
 
 ## 升级与回退
 
-- **玩家（GitHub Pages，发布后）**：刷新页面即可；PWA 首次刷新会在后台把 Service Worker 切到 `tincan-v49.1.1`（发布提交切换后），必要时再刷新一次。旧存档自动继承：`tincan.guide.camTip` 为 1 的老玩家会再看到一次更新后的首用提示；`tincan.opt.tilt` 旧值 0..55 原值有效，v49.1.0 存档中 >85° 的 tilt 读档夹到 85°（不崩）。
-- **玩家（离线，发布后）**：下载 `dist/TINCAN-v49.1.1.zip` 或 GitHub Release `v49.1.1` 资产解压覆盖（字节 / SHA 待回填）；旧存档自动继承。
+- **玩家（GitHub Pages，2027-01-02 起）**：刷新页面即可；PWA 首次刷新会在后台把 Service Worker 切到 `tincan-v49.1.1`（发布提交切换后），必要时再刷新一次。旧存档自动继承：`tincan.guide.camTip` 为 1 的老玩家会再看到一次更新后的首用提示；`tincan.opt.tilt` 旧值 0..55 原值有效，v49.1.0 存档中 >85° 的 tilt 读档夹到 85°（不崩）。
+- **玩家（离线）**：下载 `dist/TINCAN-v49.1.1.zip`（1,332,122 B / `B2ECF697…0023`）或 GitHub Release `v49.1.1` 资产解压覆盖；旧存档自动继承。
 - **itch**：**不更新**；itch 页面 / 包 / 描述 / 安装说明 / Devlog / 截图保持 v49.1.0 状态（v49.1.0 为 itch 上最后一个同步版本）。
 - **回退到 v49.1.0**：用 `index.v49.1.0.html`（**1,180,252 字节** / `09CC96E838794DCAD49ED629952045FFCADFC97792A348852C8CE6E6CF9C8674`，保留）、`dist/TINCAN-v49.1.0.zip`（1,317,599 字节 / `18FEA621EE2FAD4E11372FCF216F7944D3B961B75D0040387CA9BEC2BB591007`）或 GitHub Release `v49.1.0`；仓库 / Pages 步骤、PWA 缓存与存档注意点见 [ROLLBACK_v49.1.1.md](ROLLBACK_v49.1.1.md)。
 - 变更明细见 [CHANGELOG_v49.1.1.md](CHANGELOG_v49.1.1.md)；玩法说明见 [GAMEPLAY_zh.md](GAMEPLAY_zh.md) 末尾「v49.1.1 新增：视角止血——R3 相机语义」小节；工程说明见 [ENGINEERING_zh.md](ENGINEERING_zh.md) §6.7。

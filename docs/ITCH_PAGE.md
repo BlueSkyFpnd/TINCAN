@@ -668,7 +668,7 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 ## 24. v49.1.1 起仅 GitHub：itch 同步暂停（itch 侧无动作）
 
-> 状态：**自 v49.1.1 起 itch.io 同步暂停**——**v49.1.0 是 itch 上最后一个同步版本**；v49.1.1（2027-01-02，体验补丁「视角止血」：R3 相机语义 + 附带修复）**只发 GitHub**（GitHub Release / GitHub Pages / 文档），**不更新 itch**。本节只记录暂停决定与口径，**没有 itch 上线动作、也没有 itch 侧待回填**；v49.1.1 的 GitHub 发布类字段（发布提交 / Actions / Pages / Release `v49.1.1` / 线上冒烟 / dist zip 等）见 `docs/RELEASE_NOTES_v49.1.1.md`、`docs/project/RELEASE_RECORD_v49.1.1.md` 与 `README.md`。
+> 状态：**自 v49.1.1 起 itch.io 同步暂停**——**v49.1.0 是 itch 上最后一个同步版本**；v49.1.1（2027-01-02，体验补丁「视角止血」：R3 相机语义 + 附带修复）**已发布，且只发 GitHub**（GitHub Release / GitHub Pages / 文档；**本次上线 itch 完全未动**——无上传、无描述 / 安装说明 / Devlog / 截图改动）。v49.1.1 上线实数：发布提交 `54d1e53`（`54d1e536746fa99c118b292ea941a5d7e3948c1a`，5 files changed +19,360/−7，push `f490181..54d1e53 main -> main`）；Actions `smoke` run `53170322093` success、`pages build and deployment` run `53170320422` success、Pages `built@54d1e53`（updated_at 2027-01-01T17:05:13Z）；GitHub Release `v49.1.1` **Latest**（published 2027-01-01T17:06:09Z，body 25,603 字符，资产 `TINCAN-v49.1.1.zip` 1,332,122 B / digest `sha256:b2ecf697b36dcedd17563f92e2f92b70ed7570ad7a4bd2eb9048881a69c40023`）；线上 `index.html` / `index.v49.1.1.html` 200 / 1,189,091 B / `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`，`dist/TINCAN-v49.1.1.zip` 200 / 1,332,122 B / `B2ECF697…0023`；线上真机冒烟 `ver=v49.1.1` / `tiltMax=85` / 0 异常（`setTarget('tilt',120)` → 85、`showcaseEnter()` → 180 / `COS_T=−1` / GL `camY=−1800` / `up.y=0`、`showcaseExit()` → 85）。逐项实数与核验见 `docs/project/RELEASE_RECORD_v49.1.1.md`「发布后核验」与 `docs/RELEASE_NOTES_v49.1.1.md`「发布物（已回填）」。**本节无 itch 上线动作、无 itch 侧遗留占位**（§22 旧的 20 处占位为历史候选时点原文，保持不动）。
 
 ### 24.1 用户决定（2027-01-02）
 
@@ -679,7 +679,7 @@ A: TINCAN is built as one HTML file with hand-written JavaScript, procedural can
 
 - 不上传 / 不新建 / 不删除任何 itch 文件；**不更新页面描述**（保持 v8：`v491/launch/ITCH_DESCRIPTION_v8.html`，35,700 字符 / 36,230 B / 156 行）；**不更新下载与安装说明**；**不发 Devlog**（最新仍为 `1951468`）；**不追加 / 不删除截图**（保持 18 张 + 封面）；不改 itch 编辑页（5827200）的任何字段。
 - itch 现状保持 v49.1.0：页内 Run game 加载 `tincan-html5-v49.1.0.zip`（1,220,935 B / `B608E3C5…5A7D`，11 条目）；离线包 `TINCAN-v49.1.0.zip`（1,317,599 B / `18FEA621…1007`，17 条目）；Devlog `1951468`（Published）；公开页 <https://cest.itch.io/tincan> 。详见 §23（**§23 及以前保持原文不动**）。
-- **itch 上的版本将落后于 GitHub Pages**（itch 为 v49.1.0；GitHub Pages 在 v49.1.1 发布后为 v49.1.1）——这是用户决定后的预期状态，itch 页面的描述 / 安装说明不再声明新版本号，不会添加「已停止同步」之类的 itch 侧改动（除非用户另行说明）。
+- **itch 上的版本落后于 GitHub Pages**（itch 为 v49.1.0；GitHub Pages 现为 v49.1.1，2027-01-02 上线）——这是用户决定后的预期状态，itch 页面的描述 / 安装说明不再声明新版本号，不会添加「已停止同步」之类的 itch 侧改动（除非用户另行说明）。
 
 ### 24.3 回退 / 恢复口径
 

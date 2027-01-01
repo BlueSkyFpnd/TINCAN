@@ -1,6 +1,6 @@
 # KNOWN LIMITATIONS / 已知限制 v49.1.1
 
-> 版本：**v49.1.1 · 2027-01-02 · 发布候选（local-ready，仅 GitHub）** —— 候选入口 `index.html` ＝ **1,189,091 字节**，SHA-256 `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`，**64 个 src 模块**，scriptBytes 1,187,529（19,319 行）；发布提交 / Actions / Pages / Release / 线上核验**待回填**。上一正式版为 v49.1.0（`index.v49.1.0.html` 1,180,252 B / `09CC96E8…9C8674`，保留回退）；**itch 同步自 v49.1.1 起暂停**，itch 停留在 v49.1.0。
+> 版本：**v49.1.1 · 2027-01-02 · 已发布（2027-01-02，GitHub 上线；itch 未动）** —— 发布提交 `54d1e536746fa99c118b292ea941a5d7e3948c1a`（`54d1e53`，已 push `f490181..54d1e53 main -> main`；5 files changed +19,360/−7）；入口 `index.html` = `index.v49.1.1.html` ＝ **1,189,091 字节**，SHA-256 `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4`，**64 个 src 模块**，scriptBytes 1,187,529（19,319 行）；GitHub Pages / GitHub Release `v49.1.1` 已上线（Actions `smoke` run `53170322093` success、Pages `built@54d1e53`、Release published 2027-01-01T17:06:09Z），`dist/TINCAN-v49.1.1.zip` 1,332,122 B / `B2ECF697…0023`。上一正式版为 v49.1.0（`index.v49.1.0.html` 1,180,252 B / `09CC96E8…9C8674`，保留回退）；**itch 同步自 v49.1.1 起暂停**，itch 停留在 v49.1.0（本次上线 itch 未动）。
 > 本文件只列 v49.1.1 的相对变化、范围外未做项与验证边界；v49.1.0 的其它限制全部沿用（详见 `docs/KNOWN_LIMITATIONS_v49.1.0.md`）；v49.0.0 内容包（进化/合成 + 自定义挑战码 UGC；候选从未单独发布）限制全部沿用；v48.1.0 及更早的完整披露见 `docs/KNOWN_LIMITATIONS_v48.1.0.md` → `v48.0.0` → `v47.2.0` → … → `v44.1.0`。
 > v48.1.0 / v48.0.0 的边界**全部继承**：主题 6「霜港」仍为占位（`59-v48-themes.js`）、无周榜 / 联网 / 云同步 / 后端、挑战码不防作弊、回放不写每日记录、周常 / Boss Rush 不发 BOSS 与波次徽章、无尽不发 Heat 解锁与 `asc_*`、手柄不覆盖教程 / 引导遮罩 / `keysPanel` 改键 / 挑战码浮层、成绩卡系统字体与下载降级、`tools/qa` 本地验收不进 CI、英文 UI 未经英语母语审校、多标签页读改写覆盖等。本版**未**新增成就、设置行、按键动作、主题或既有玩法数值。
 
@@ -46,8 +46,8 @@
 - **旧档**：v49.1.0 存档 `tilt > 85`（287 / 292 / 180 等）读档**夹到 85°**（`isFinite` 保护：非数 → 33；双击中键可复位 33°）；旧 0..55 原值继续有效；默认 33°；旧 yaw ±180 内继续有效。
 - **旧版回读**：v49.1.0 的 `applyTilt` 接受 0–360（本版写入的 0–85 在 v49.1.0 中合法）；v48.1.0 仍把 `OPT.tilt` 夹回 0..55（>55° 显示 55°，不崩）、yaw 超出 ±60° 夹回 ±60°。
 - **随机流**：`grnd()` 共享流泄漏**仍存在**（v49.2 计划修）；**「GL 且拖过相机收尾」后随机数消耗与 v49.1.0 不同**——v49.1.1 的 `refreshView()` 在 GL 下不再 `rebuildFilters()`，不再消耗那部分 `grnd` 随机数；「不动相机」路径与 v49.1.0 逐字节一致（`qa_v47_integration` 1.3–1.5 Heat 0 === v46.0.0 已通过：r2 integration 64/64）。
-- **指纹口径**：候选入口 `index.html` 1,189,091 B / `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4` / 64 模块 / scriptBytes 1,187,529 / 19,319 行；`ci-smoke` 锚点 `v49.1.1` / `74886648…F8EC4` / `1189091`；若 Lead 因 QA 修复改动代码，产物字节 / SHA、`src/snapshot.json`、`tools/ci-smoke.mjs` 锚点与所有 v49.1.1 文档须统一回填。
-- **行数 / 字节（v49.1.1 候选）**：`62-v491-freelook.js` **309 行 / 16,823 B**（v49.1.0 243 / 12,311）；`02-config.js` 414 / 19,965；`08-input.js` 455 / 23,855；`36-pause-settings.js` 327 / 18,791；`41-gl-scene-update.js` 287 / 18,559；`22-draw-cache-tiles.js` 216 / 8,443；`63-main-loop.js` 113 / 4,549；合计 64 模块 / 19,319 行 / 1,187,529 B。
+- **指纹口径**：已发布入口 `index.html` = `index.v49.1.1.html` 1,189,091 B / `74886648D043DA62D4B491765F593F49C23C8939390318F7C33B7129A67F8EC4` / 64 模块 / scriptBytes 1,187,529 / 19,319 行；`ci-smoke` 锚点 `v49.1.1` / `74886648…F8EC4` / `1189091`；发布提交 `54d1e53` 未改 `src/` 与 `index.html`。若后续再有改动，产物字节 / SHA、`src/snapshot.json`、`tools/ci-smoke.mjs` 锚点与 v49.1.1 系列文档须同步更新。
+- **行数 / 字节（v49.1.1 已发布）**：`62-v491-freelook.js` **309 行 / 16,823 B**（v49.1.0 243 / 12,311）；`02-config.js` 414 / 19,965；`08-input.js` 455 / 23,855；`36-pause-settings.js` 327 / 18,791；`41-gl-scene-update.js` 287 / 18,559；`22-draw-cache-tiles.js` 216 / 8,443；`63-main-loop.js` 113 / 4,549；合计 64 模块 / 19,319 行 / 1,187,529 B。
 
 ## 二、附带修复的边界
 
@@ -57,12 +57,12 @@
 - **GL 下 `refreshView()` 不重建 2D 缓存**：GL 下 2D 离屏缓存 / 墙贴图 / 发光 / 焦痕 / 软影不再于拖相机收尾时重建（GL 渲染不用它们）；从 GL 切回 2D（`?gl=0` / 设置关闭 3D 渲染）时会走完整的 `rebuildFilters()`（`optSet('gl')` / 启动路径），不依赖 `refreshView()`；若未来有代码在 GL 下读取 2D 缓存须注意。
 - **`saveOpt()` 展示写回**：仅在 `v491ShowcaseActive()` 为真时把 `tilt` 写回 `v491ShowcaseSavedTilt()`；若在展示中修改其它设置（如音量）触发 `saveOpt()`，落盘的 `tilt` 仍是进入前可玩俯仰（预期）；展示结束阻尼过渡期间 `OPT.tilt` 可能短暂 >85（`camTiltCur()` 允许 0–180），但 `saveOpt()` 只在 settle 时写盘且此时已回到可玩带。
 
-## 三、工程 / 测试边界（候选阶段）
+## 三、工程 / 测试边界（2027-01-02 已上线）
 
 - **`v491/qa/freelook-smoke.mjs` 不在 CI**：位于仓库外 `v491/qa/`（需 Node ≥ 22 + 本机 Chrome/Edge）；**重写后 68 条（A–O 组），68/68 PASS**（结果 `v491/qa/freelook-smoke-results.json`：`at 2027-01-01T16:34:23.435Z`、`pass 68, fail 0`）；**旧 49 条留档 `v491/qa/freelook-smoke-v49.1.0.mjs`**。CI 仍只跑 `build --check` + `build.test`（T1–T5）+ `tools/ci-smoke.mjs`（13 项）；`npm run qa` 仍为本地验收（daily2 112 + modes 122），不含 v49 / v49.1 / v49.1.1 的新 QA。
 - **全套回归 r2 全部通过**：`v491/run-qa.mjs r2`（15 步 / 17 套件 / **1,406 条全过**，`allOk=true`；日志 `v4911/run-qa-r2.log`、`v491/logs-r2/`；最终候选 1,189,091 B / `74886648…F8EC4`）——verify-v491 ALL PASS（qa_daily **89/89**、qa_i18n **132/132**、ci-smoke **13/13**）；freelook **68/68**；pad **98/98**；access **47/47**；boss3 **94/94**；elite **58/58**；armory2 **99/99**；integration **64/64**（1.3–1.5 Heat0 逐字节 === v46.0.0）；extra **26/26**；qa_v48_daily2 **112/112**；qa_v48_modes **122/122**；test-pad481 **112/112**；test-ux481 **58/58**；qa_v49_evolve **88/88**；qa_v49_custom **126/126**（合计 89+132+13+68+98+47+94+58+99+64+26+112+122+112+58+88+126 = 1,406）。**r1（修复前候选 1,188,929 B / `88D1AD9B…C489`）**：15 步 / 17 套件中 armory2 **98/99**，唯一失败 T44（加载期 `saveOpt()` 命中 `v491Showcase` TDZ → 旧档清洗未落盘）→ 已修（`02-config.js` `saveOpt()` 内层 `try/catch`）并重建为最终候选。**测试适配**：v49 harness 副本版本锚 `v49.1.0` → `v49.1.1`（12 个 `.mjs`，备份 `v4911/qa-backup-v49.1.0/`）；`v491/release` 刷新为最终候选；`v491/qa/freelook-smoke.mjs` 重写为 68 条（旧 49 条版留档 `v491/qa/freelook-smoke-v49.1.0.mjs`）；qa_daily 89/89、qa_i18n 132/132 等旧断言未受 R3 影响；`qa_v47_integration` 1.3–1.5 普通 Heat 0 === v46.0.0 已通过（64/64）。
 - **性能未重采样**：v49.1.1 **未做 60 s live perf 采样**；沿用 v49.1.0 官方两轮 `v49.1-final-e` / `v49.1-final-f` avgFps **232.72 / 237.05**（RTX 4060 Laptop 2560×1600 QHD，默认 tilt 33°、60 s demo wave 1–6、不进行相机交互；`docs/perf/PERF_SUMMARY_v49.1.0.md`）。v49.1.1 只减不增每帧渲染负担（GL 下拖相机收尾不再重建 2D 缓存、锈带实例增加但实例上限不变、`glToWorld` 增加一次判断）；**不改渲染对象 / 管线**；**85°、180° 展示、进出过渡、持续相机交互、底面光照（沿用）的性能未单独测量**。
-- **发布类字段待回填**：发布提交、Actions `smoke` / `pages build and deployment`、Pages `built@…`、GitHub Release `v49.1.1`、线上 curl、线上真机冒烟、`dist/TINCAN-v49.1.1.zip` 字节 / SHA、`index.v49.1.1.html` 字节、根 `manifest.json` / `sw.js` / `package.json` 切换值、回填提交——全部**待回填**（Lead 发布后回填）。候选阶段根 PWA 三件仍为 v49.1.0。
+- **发布信息（已回填）**：发布提交 `54d1e53`（`54d1e536746fa99c118b292ea941a5d7e3948c1a`；5 files changed +19,360/−7；push `f490181..54d1e53 main -> main`）；Actions `smoke` run **53170322093** success、`pages build and deployment` run **53170320422** success、Pages `built@54d1e53`（updated_at 2027-01-01T17:05:13Z）；GitHub Release `v49.1.1` **Latest**（published 2027-01-01T17:06:09Z，target `54d1e53`，body 25,603 字符，资产 `TINCAN-v49.1.1.zip` 1,332,122 B / `B2ECF697…0023`）；线上 `index.html` / `index.v49.1.1.html` 200 / 1,189,091 B / `74886648…F8EC4`，`dist/TINCAN-v49.1.1.zip` 200 / 1,332,122 B / `B2ECF697…0023`；根 `manifest.json` 200 / 1,156 B（`TINCAN 铁罐 v49.1.1`）、`sw.js` 200 / 1,063 B（`CACHE='tincan-v49.1.1'`、`CORE` 含 `./index.v49.1.1.html`）、`package.json` 200 / 448 B（`49.1.1`）；线上真机冒烟 `ver=v49.1.1` / `tiltMax=85` / 0 异常（`setTarget('tilt',120)` → 85、`showcaseEnter()` → 180 / `COS_T=−1` / GL `camY=−1800` / `up.y=0`、`showcaseExit()` → 85）等完整信息见 `docs/project/RELEASE_RECORD_v49.1.1.md` 与 `docs/RELEASE_NOTES_v49.1.1.md`「发布物（已回填）」；**itch 未动**（停留 v49.1.0）。
 - **itch 同步暂停**：自 v49.1.1 起 itch 不更新（用户 2027-01-02 决定）；v49.1.0 是 itch 上最后一个同步版本；v49.1.1 无 itch 包 / 描述 / Devlog / 安装说明 / 截图更新；回退到 v49.1.0 时 itch 侧无需任何动作。见 [docs/ITCH_PAGE.md](ITCH_PAGE.md) §24。
 
 ## 四、未覆盖验证
@@ -87,4 +87,4 @@
 - 60 s live perf 重采样；85° / 180° 展示 / 过渡 / 持续相机交互的性能与美术签字。
 - itch 同步（**已暂停**；待用户另行说明）；itch 描述 / Devlog / 安装说明 / 截图不更新。
 - 主题 6「霜港」；进化图鉴 / 配方说明屏；自定义挑战排行榜 / 云同步 / 反作弊；既有数值 / 阈值 / 公式调整；真人平衡校准；新成就 / 新设置行 / 新按键动作（保持 11 / 19 / 9）。
-- 发布与线上回填（待 Lead 发布后回填发布类「待回填」）。
+- ~~发布与线上回填~~ —— 已于 2027-01-02 完成（发布提交 `54d1e53`；GitHub Pages / GitHub Release `v49.1.1` 上线；**itch 未动**）；后续仅 itch 恢复同步待用户另行说明。
