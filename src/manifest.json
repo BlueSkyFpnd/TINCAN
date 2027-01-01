@@ -3,7 +3,7 @@
   "version": "v48.0.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1074732,
+  "scriptBytes": 1075045,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -348,13 +348,25 @@
       "bytes": 36406
     },
     {
-      "file": "js/57-v48-themes.js",
+      "file": "js/57-v481-gamepad.js",
+      "title": "v48.1 手柄菜单焦点：标题/模式面板/面板/选卡/整备/暂停设置/结算/车间 焦点导航与激活",
+      "lines": 1,
+      "bytes": 205
+    },
+    {
+      "file": "js/58-v481-share.js",
+      "title": "v48.1 成绩分享卡（PNG）、解锁进度提示、首用引导与模式说明",
+      "lines": 1,
+      "bytes": 108
+    },
+    {
+      "file": "js/59-v48-themes.js",
       "title": "v48 预留占位：v49 主题 6 霜港",
       "lines": 1,
       "bytes": 127
     },
     {
-      "file": "js/58-main-loop.js",
+      "file": "js/60-main-loop.js",
       "title": "主循环 frame()、启动与 Service Worker 注册",
       "lines": 111,
       "bytes": 4193
