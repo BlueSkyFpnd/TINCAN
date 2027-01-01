@@ -291,6 +291,14 @@ let _grndSeeded = false;                  // v46：每日挑战是否临时接�
 function grndSeed(seed){ _grnd = grndMake(seed); _grndSeeded = true; }
 function grndRestore(){ if(_grndSeeded){ _grnd = _grndDefault; _grndSeeded = false; } }
 function grnd(){ return _grnd(); }
+/* v49.2：渲染侧私有随机流（视觉抖动 / 尘 / 碎屑 / 底板噪声），与玩法流 _grnd 隔离：不推进玩法随机流、不受 grndSeed/grndRestore 影响。
+   启动阶段（模块加载 + 首轮 fit/rebuildFilters）保持旧行为（v492BootCompat=true 时仍消耗玩法流），以维持 v46.0.0 集成基线逐字节；
+   主循环初始化结束（63-main-loop）置 v492BootCompat=false 后，所有视觉消费只走 _grndVis。 */
+let _grndVis = grndMake(0x51ED5EED);
+let v492BootCompat = true;
+function grndVis(){ return v492BootCompat ? _grnd() : _grndVis(); }
+const rndV  = (a,b) => a + grndVis()*(b-a);
+const rndiV = (a,b) => Math.floor(a + grndVis()*(b-a));
 
 /* WA3 主题波峰高光色（低饱和、强度 ≤0.08；由 TH(i) 提供给水面 shader） */
 const WATER_HI = [

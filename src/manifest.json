@@ -1,9 +1,9 @@
 {
   "name": "TINCAN · 铁罐",
-  "version": "v49.1.1",
+  "version": "v49.2.0",
   "note": "有序 JS 片段按 manifest 顺序拼接后替换 template.html 中的 @@TINCAN_SCRIPT_INNER@@ 标记，生成发布单文件 index.html（共享同一脚本作用域，无 import/export）。改代码请改 src/js/*.js 后运行 node tools/build.mjs。",
   "marker": "@@TINCAN_SCRIPT_INNER@@",
-  "scriptBytes": 1187529,
+  "scriptBytes": 1197679,
   "modules": [
     {
       "file": "js/00-core.js",
@@ -21,7 +21,7 @@
       "file": "js/02-config.js",
       "title": "3D 视图参数、分辨率/铺满适配、工具函数、设置 OPT/DIFF 等",
       "lines": 414,
-      "bytes": 19965
+      "bytes": 20018
     },
     {
       "file": "js/03-boss-variants.js",
@@ -44,8 +44,8 @@
     {
       "file": "js/06-art-tokens.js",
       "title": "v43 三方向画风 token 与取色/噪声工具",
-      "lines": 482,
-      "bytes": 24935
+      "lines": 490,
+      "bytes": 25631
     },
     {
       "file": "js/07-fx-entities-gear.js",
@@ -56,8 +56,8 @@
     {
       "file": "js/08-input.js",
       "title": "输入（键盘/鼠标/触屏）",
-      "lines": 455,
-      "bytes": 23855
+      "lines": 469,
+      "bytes": 25230
     },
     {
       "file": "js/09-particles.js",
@@ -80,8 +80,8 @@
     {
       "file": "js/12-player.js",
       "title": "玩家状态与行为",
-      "lines": 238,
-      "bytes": 8169
+      "lines": 240,
+      "bytes": 8387
     },
     {
       "file": "js/13-enemies.js",
@@ -141,7 +141,7 @@
       "file": "js/22-draw-cache-tiles.js",
       "title": "绘制：静态层缓存与瓦片预烘焙",
       "lines": 216,
-      "bytes": 8443
+      "bytes": 8563
     },
     {
       "file": "js/23-extrude3d.js",
@@ -212,8 +212,8 @@
     {
       "file": "js/34-qa-hooks.js",
       "title": "QA/调试钩子（v47Probe、window.__v46/__v47）与标题界面绘制/点击（viewToggleRect / drawTitle / clickTitle）",
-      "lines": 209,
-      "bytes": 12431
+      "lines": 210,
+      "bytes": 12535
     },
     {
       "file": "js/35-gameover.js",
@@ -236,8 +236,8 @@
     {
       "file": "js/38-webgl-core.js",
       "title": "WebGL 3D 渲染器核心",
-      "lines": 621,
-      "bytes": 38108
+      "lines": 676,
+      "bytes": 42711
     },
     {
       "file": "js/39-gl-surface-forge.js",
@@ -254,8 +254,8 @@
     {
       "file": "js/41-gl-scene-update.js",
       "title": "glEnsureTextures、相机/投影、贴花、墙体更新",
-      "lines": 287,
-      "bytes": 18559
+      "lines": 289,
+      "bytes": 18751
     },
     {
       "file": "js/42-gl-tank-geometry.js",
@@ -266,8 +266,8 @@
     {
       "file": "js/43-gl-colossus-art.js",
       "title": "巨像 BOSS 3D 造型",
-      "lines": 193,
-      "bytes": 11535
+      "lines": 201,
+      "bytes": 11970
     },
     {
       "file": "js/44-gl-landmarks.js",
@@ -291,7 +291,7 @@
       "file": "js/47-gl-fx-pools.js",
       "title": "3D 特效层（炮口焰 / 爆炸 / GPU 粒子 / 履带尘）",
       "lines": 509,
-      "bytes": 180779
+      "bytes": 180802
     },
     {
       "file": "js/48-gl-fx-casings.js",
@@ -303,19 +303,19 @@
       "file": "js/49-gl-fx-trail-pools.js",
       "title": "车尾细烟 / 受损烟 / 枪口池 / 冲刺尾迹 / 履带压纹池",
       "lines": 626,
-      "bytes": 45663
+      "bytes": 45804
     },
     {
       "file": "js/50-gl-fx-update.js",
       "title": "glFxUpdate 逐帧更新与同步缓冲",
-      "lines": 331,
-      "bytes": 21663
+      "lines": 339,
+      "bytes": 22547
     },
     {
       "file": "js/51-overlay2d.js",
       "title": "2D 叠加层（粒子/灯光/血条/预警投影）",
-      "lines": 260,
-      "bytes": 15015
+      "lines": 261,
+      "bytes": 15188
     },
     {
       "file": "js/52-main-draw.js",
@@ -380,14 +380,14 @@
     {
       "file": "js/62-v491-freelook.js",
       "title": "v49.1 自由视角：360° 环绕 / 中键拖动 / 滚轮缩放 / Q·E·R·T / 双击复位 / HUD",
-      "lines": 309,
-      "bytes": 16823
+      "lines": 320,
+      "bytes": 17822
     },
     {
       "file": "js/63-main-loop.js",
       "title": "主循环 frame()、启动与 Service Worker 注册（原 62 改名）",
-      "lines": 113,
-      "bytes": 4549
+      "lines": 114,
+      "bytes": 4683
     }
   ]
 }

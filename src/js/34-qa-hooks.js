@@ -66,7 +66,8 @@ Object.assign(window.__v46, {
   },
   padInfo: function(){
     return { connected: PAD.connected, id: PAD.id, mx: PAD.mx, my: PAD.my, ax: PAD.ax, ay: PAD.ay, amag: PAD.amag,
-             aim: !!PAD.aim, ang: PAD.ang, fire: !!PAD.fire, edges: Object.assign({}, PAD.edges || {}) };
+             aim: !!PAD.aim, ang: PAD.ang, fire: !!PAD.fire, edges: Object.assign({}, PAD.edges || {}),
+             camMod: !!PAD.camMod, camX: PAD.camX || 0, camY: PAD.camY || 0, camZoom: PAD.camZoom || 0 };
   },
   keysInfo: function(){
     const labels = {};

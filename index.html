@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="TINCAN"/>
-<title>TINCAN · 铁罐 v49.1.1</title>
+<title>TINCAN · 铁罐 v49.2.0</title>
 <style>
   html,body{margin:0;height:100%;background:#08070c;overflow:hidden;touch-action:none;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -40,7 +40,7 @@ let ctx = cv.getContext('2d', { alpha:true });
 const T = 30;                       // 瓦片边长（逻辑单位）
 const GH_MIN = 14, GH_MAX = 21;     // 纵向行数允许范围
 let W = 960, H = 540, GW = 32, GH = 18;   // 世界尺寸随屏幕比例变化
-const VER = 'v49.1.1';
+const VER = 'v49.2.0';
 /* ===== i18n (v46 线路 B): 运行时语言切换 + 内联英文词典 ===== */
 function i18nBootLang(){
   const q = (function(){ try{ return new URLSearchParams(location.search).get('lang'); }catch(e){ return null; } })();
@@ -688,7 +688,7 @@ function fit(){
     grid  = new Uint8Array(GW*GH);
     mapVer++;   /* v46.1 perf P2：世界尺寸变化后通知 glUpdateWalls 重建 */
     shade = new Float32Array(GW*4*GH*4);
-    for(let i=0;i<shade.length;i++) shade[i] = grnd();
+    for(let i=0;i<shade.length;i++) shade[i] = grndVis();   // v49.2：底板明度噪声走视觉私有流
     onWorldResized(oldGrid, oldGW, oldGH);
   }
 
@@ -2257,6 +2257,14 @@ let _grndSeeded = false;                  // v46：每日挑战是否临时接�
 function grndSeed(seed){ _grnd = grndMake(seed); _grndSeeded = true; }
 function grndRestore(){ if(_grndSeeded){ _grnd = _grndDefault; _grndSeeded = false; } }
 function grnd(){ return _grnd(); }
+/* v49.2：渲染侧私有随机流（视觉抖动 / 尘 / 碎屑 / 底板噪声），与玩法流 _grnd 隔离：不推进玩法随机流、不受 grndSeed/grndRestore 影响。
+   启动阶段（模块加载 + 首轮 fit/rebuildFilters）保持旧行为（v492BootCompat=true 时仍消耗玩法流），以维持 v46.0.0 集成基线逐字节；
+   主循环初始化结束（63-main-loop）置 v492BootCompat=false 后，所有视觉消费只走 _grndVis。 */
+let _grndVis = grndMake(0x51ED5EED);
+let v492BootCompat = true;
+function grndVis(){ return v492BootCompat ? _grnd() : _grndVis(); }
+const rndV  = (a,b) => a + grndVis()*(b-a);
+const rndiV = (a,b) => Math.floor(a + grndVis()*(b-a));
 
 /* WA3 主题波峰高光色（低饱和、强度 ≤0.08；由 TH(i) 提供给水面 shader） */
 const WATER_HI = [
@@ -2840,7 +2848,8 @@ function updStick(st, p){
 /* ---------- v47.2：手柄（Gamepad API，standard mapping） ----------
    PAD 只读外部手柄状态：无手柄时全部清零，不碰 keys/mouse/stick/RNG/recentInput/touchMode。
    mx/my = 屏幕系移动向量（与 WASD 同义，随后走同一套 yaw 旋转）；amag>0 时 ang = 世界系瞄准角。 */
-const PAD = { connected:false, id:'', mx:0, my:0, ax:0, ay:0, amag:0, aim:false, ang:0, fire:false, edges:{} };
+const PAD = { connected:false, id:'', mx:0, my:0, ax:0, ay:0, amag:0, aim:false, ang:0, fire:false, edges:{},
+  camMod:false, camX:0, camY:0, camZoom:0 };   // v49.2：手柄相机（LB 按住 + 右摇杆 环绕/俯仰；LB + D-pad 上下 缩放；LB + B 复位）
 let PAD_SIM = null;                    // QA 注入覆盖（__v46.simPad）；null = 读真实手柄
 let padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
 function padBtn(gp, i){
@@ -2852,7 +2861,7 @@ function padBtn(gp, i){
 }
 function padReset(){
   PAD.connected = false; PAD.id = ''; PAD.mx = 0; PAD.my = 0; PAD.ax = 0; PAD.ay = 0; PAD.amag = 0;
-  PAD.aim = false; PAD.ang = 0; PAD.fire = false;
+  PAD.aim = false; PAD.ang = 0; PAD.fire = false; PAD.camMod = false; PAD.camX = 0; PAD.camY = 0; PAD.camZoom = 0;
   PAD.edges = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
   padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
 }
@@ -2868,26 +2877,33 @@ function pollGamepad(){
   if(!src){ padReset(); return; }
   const ax = Array.isArray(src.axes) ? src.axes : [];
   const lx = +ax[0] || 0, ly = +ax[1] || 0, rx = +ax[2] || 0, ry = +ax[3] || 0;
-  const bA = padBtn(src, 0), bB = padBtn(src, 1), bRB = padBtn(src, 5), bRT = padBtn(src, 7),
+  const bA = padBtn(src, 0), bB = padBtn(src, 1), bLB = padBtn(src, 4), bRB = padBtn(src, 5), bRT = padBtn(src, 7),
         bBack = padBtn(src, 8), bStart = padBtn(src, 9),
         bUp = padBtn(src, 12), bDown = padBtn(src, 13), bLeft = padBtn(src, 14), bRight = padBtn(src, 15);
+  const camMod = (bLB.pressed || bLB.value > 0.5);   // v49.2：LB 按住 = 相机修饰键（右摇杆改控制镜头、D-pad 改缩放；不再移动/瞄准）
   // 左摇杆：死区 0.20、重标定到 0..1；与 D-pad 求和后 clamp 到长度 1
   let mx = lx, my = ly;
   const lm = Math.hypot(mx, my);
   if(lm < 0.20){ mx = 0; my = 0; }
   else { const k = Math.min(1, (lm - 0.20) / 0.80) / lm; mx *= k; my *= k; }
-  if(bLeft.pressed)  mx -= 1;
-  if(bRight.pressed) mx += 1;
-  if(bUp.pressed)    my -= 1;
-  if(bDown.pressed)  my += 1;
+  if(!camMod){
+    if(bLeft.pressed)  mx -= 1;
+    if(bRight.pressed) mx += 1;
+    if(bUp.pressed)    my -= 1;
+    if(bDown.pressed)  my += 1;
+  }
   const mm = Math.hypot(mx, my);
   if(mm > 1){ mx /= mm; my /= mm; }
   // 右摇杆：mag>0.30 有效；方向按与移动相同的 yaw 变换转到世界系
   const am = Math.hypot(rx, ry);
   let aax = 0, aay = 0, amag = 0;
-  if(am > 0.30){ amag = Math.min(1, (am - 0.30) / 0.70); aax = rx / am; aay = ry / am; }
+  if(!camMod && am > 0.30){ amag = Math.min(1, (am - 0.30) / 0.70); aax = rx / am; aay = ry / am; }
+  let camX = 0, camY = 0;
+  if(camMod && am > 0.22){ const ck = Math.min(1, (am - 0.22) / 0.70); camX = rx / am * ck; camY = ry / am * ck; }
+  const camZoom = camMod ? ((bUp.pressed ? 1 : 0) - (bDown.pressed ? 1 : 0)) : 0;   // LB + D-pad 上/下 = 放大/缩小
   PAD.connected = true; PAD.id = String(src.id || 'gamepad');
   PAD.mx = mx; PAD.my = my;
+  PAD.camMod = camMod; PAD.camX = camX; PAD.camY = camY; PAD.camZoom = camZoom;
   PAD.ax = aax; PAD.ay = aay; PAD.amag = amag; PAD.aim = amag > 0;
   PAD.ang = PAD.aim ? Math.atan2(-aax * SIN_YAW + aay * COS_YAW, aax * COS_YAW + aay * SIN_YAW) : 0;
   PAD.fire = (bRT.value > 0.5 || bRT.pressed || bRB.value > 0.5 || bRB.pressed);
@@ -2898,6 +2914,11 @@ function pollGamepad(){
   for(const k in cur) E[k] = !!cur[k] && !padPrev[k];
   padPrev = cur;
   PAD.edges = E;
+  /* v49.2：看板底面展示模式——手柄只作镜头（LB + 右摇杆在 v491CamTick 里生效）与退出（Start/Back/B），不触发暂停/开火/冲刺 */
+  if(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive()){
+    if(E.start || E.back || E.b){ if(typeof v491ShowcaseExit === 'function') v491ShowcaseExit(); }
+    return;
+  }
   // ---- 按键设置子面板打开时：Start/Back 关闭子面板，其余手柄动作不触发 ----
   if(keysPanel){
     if(E.start || E.back){ keysPanel = false; keysCapture = null; SFX.ui(); }
@@ -2913,9 +2934,10 @@ function pollGamepad(){
     if(E.back){                         // 与 KeyV 相同
       OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui();
     }
+    if(camMod && E.b && S.mode === 'play' && !paused){ if(typeof v491CamReset === 'function') v491CamReset(); SFX.ui(); }   // v49.2：LB + B = 相机复位
     if(E.a){
       if(S.mode==='title' && !paused){ initAudio(); startGame(WAVES_TO[S.sel]); }
-      else if(S.mode==='play' && !demo){ tryDash(); }
+      else if(S.mode==='play' && !demo && !camMod){ tryDash(); }   // v49.2：LB 按住时 A 不冲刺（避免用相机时误冲）
     }
     if(S.mode==='title' && !paused){    // 标题：D-pad 左右改起点（边沿）
       if(E.left)  S.sel = (S.sel + WAVES_TO.length - 1) % WAVES_TO.length;
@@ -3534,7 +3556,9 @@ function updatePlayer(dt){
   if(demo && demoTarget){ want = Math.atan2(demoTarget.y-P.y, demoTarget.x-P.x); }
   else if(PAD.aim){ want = PAD.ang; }   // v47.2：右摇杆瞄准（世界角，已按 yaw 变换）；松开即回落鼠标
   else if(stick.right && (Math.abs(stick.right.dx)+Math.abs(stick.right.dy))>0.18){
-    want = Math.atan2(stick.right.dy, stick.right.dx);
+    // v49.2：触屏右摇杆方向是屏幕系 → 与手柄 PAD.ang 同式按 YAW 转到世界系（原实现漏了 yaw 变换）
+    const sdx = stick.right.dx, sdy = stick.right.dy;
+    want = Math.atan2(-sdx * SIN_YAW + sdy * COS_YAW, sdx * COS_YAW + sdy * SIN_YAW);
   } else if(!touchMode){
     want = Math.atan2(mw.y-P.y, mw.x-P.x);
   }
@@ -5465,7 +5489,7 @@ function drawDecal3(cx, cy, ang, z, len, wid, idx, col){
 /* ---------- 绘制：静态层缓存 ---------- */
 let floorCv = null, fxCv = null, glowCv = null, gctx = null;
 let shade = new Float32Array(GW*4*GH*4);
-for(let i=0;i<shade.length;i++) shade[i] = grnd();
+for(let i=0;i<shade.length;i++) shade[i] = grndVis();   // v49.2：视觉私有流
 
 let floorCells = [];
 function buildFloorCells(){
@@ -5474,8 +5498,8 @@ function buildFloorCells(){
   const nx = Math.floor(W/sg), ny = Math.floor(H/sg);
   const n = Math.round(nx*ny*0.10);
   for(let i=0;i<n;i++){
-    const gx = rndi(0,nx), gy = rndi(0,ny);
-    floorCells.push({ x:gx*sg, y:gy*sg, s:sg, n: grnd()<0.45, c: grnd()<0.4 ? '#181330' : '#130f1b' });
+    const gx = rndiV(0,nx), gy = rndiV(0,ny);   // v49.2：地面装饰格走视觉私有流（不再消耗玩法随机数）
+    floorCells.push({ x:gx*sg, y:gy*sg, s:sg, n: grndVis()<0.45, c: grndVis()<0.4 ? '#181330' : '#130f1b' });
   }
 }
 function paintFloor(c){ }
@@ -8927,7 +8951,8 @@ Object.assign(window.__v46, {
   },
   padInfo: function(){
     return { connected: PAD.connected, id: PAD.id, mx: PAD.mx, my: PAD.my, ax: PAD.ax, ay: PAD.ay, amag: PAD.amag,
-             aim: !!PAD.aim, ang: PAD.ang, fire: !!PAD.fire, edges: Object.assign({}, PAD.edges || {}) };
+             aim: !!PAD.aim, ang: PAD.ang, fire: !!PAD.fire, edges: Object.assign({}, PAD.edges || {}),
+             camMod: !!PAD.camMod, camX: PAD.camX || 0, camY: PAD.camY || 0, camZoom: PAD.camZoom || 0 };
   },
   keysInfo: function(){
     const labels = {};
@@ -9885,6 +9910,7 @@ function initGLRender(){
     const LT = ART.light;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(ART.tok.voidColor);
+    scene.fog = new THREE.Fog(ART.tok.voidColor, 1900, 5600);   // v49.2：轻雾（远侧/板外轻微向雾色融合，增加纵深；不改变近景）
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 4200);
     const artEnv = buildArtEnv(renderer);
     if(artEnv) scene.environment = artEnv;
@@ -9926,6 +9952,58 @@ function initGLRender(){
     const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(1,1), floorMat);
     floorMesh.rotation.x = -Math.PI/2; floorMesh.position.y = 0;
     floorMesh.scale.set(W, H, 1); floorMesh.receiveShadow = true; scene.add(floorMesh);
+
+    /* v49.2「2.5D 打磨」看板底板厚度 / 底面材质 / 板外远景：低角与底面视角下看板不再是纸片 */
+    const _baseTex = (function(){
+      const S = 256, c = document.createElement('canvas'); c.width = S; c.height = S; const g = c.getContext('2d');
+      g.fillStyle = '#f2f4f6'; g.fillRect(0, 0, S, S);
+      for(let i = 0; i < 26; i++){
+        const x = (i * 97 + 13) % S, y = (i * 53 + 7) % S, r = 1 + (i % 3);
+        g.fillStyle = 'rgba(70,80,95,' + (0.16 + (i % 4) * 0.07) + ')';
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      g.strokeStyle = 'rgba(90,100,115,0.30)'; g.lineWidth = 2;
+      for(let i = 0; i <= 2; i++){ g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, S); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(S, i * 128); g.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t;
+    })();
+    baseMat.map = _baseTex; baseMat.needsUpdate = true;   // 板外远景：暗色底 + 极轻的程序化碎点/网格（随主题色 tint）
+    const _underTex = (function(){
+      const S = 512, c = document.createElement('canvas'); c.width = S; c.height = S; const g = c.getContext('2d');
+      g.fillStyle = '#161a1f'; g.fillRect(0, 0, S, S);
+      for(let i = 0; i < 4; i++) for(let j = 0; j < 4; j++){
+        const x = i * 128, y = j * 128, v = 34 + ((i * 7 + j * 13) % 14);
+        g.fillStyle = 'rgb(' + (v - 6) + ',' + (v - 2) + ',' + (v + 5) + ')';
+        g.fillRect(x + 4, y + 4, 120, 120);
+        g.strokeStyle = 'rgba(4,6,9,0.85)'; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, 124, 124);
+        g.strokeStyle = 'rgba(190,205,220,0.07)'; g.lineWidth = 1.5; g.strokeRect(x + 7, y + 7, 114, 114);
+        g.fillStyle = 'rgba(170,184,198,0.35)';
+        for(const p of [[14,14],[114,14],[14,114],[114,114]]){ g.beginPath(); g.arc(x + p[0], y + p[1], 2.4, 0, Math.PI * 2); g.fill(); }
+      }
+      g.strokeStyle = 'rgba(6,8,12,0.55)'; g.lineWidth = 5;
+      for(let k = -S; k < S * 2; k += 160){ g.beginPath(); g.moveTo(k, 0); g.lineTo(k + S, S); g.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
+    })();
+    const underMat = new THREE.MeshStandardMaterial({ map:_underTex, color:0xffffff, metalness:0.35, roughness:0.78, envMapIntensity:0.6 });
+    const underMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), underMat);
+    underMesh.rotation.x = Math.PI / 2;   // 朝下：底面展示 / 水面镜像相机可见；顶面视角被地板遮住
+    underMesh.position.y = -0.05; underMesh.receiveShadow = false; scene.add(underMesh);
+    floorMat.side = THREE.FrontSide;      // v49.2：底面交由 underMesh 独立材质接管（原 DoubleSide 会直接透出顶面贴图）
+    floorMat.needsUpdate = true;
+    const _rimMat = new THREE.MeshStandardMaterial({ color:0x2a3037, metalness:0.45, roughness:0.62, emissive:0x04060a, emissiveIntensity:0.5 });
+    const _rimN = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat), _rimS = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat);
+    const _rimW = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat), _rimE = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat);
+    for(const m of [_rimN, _rimS, _rimW, _rimE]){ m.castShadow = false; m.receiveShadow = true; scene.add(m); }
+    const boardRim = { n:_rimN, s:_rimS, w:_rimW, e:_rimE, thick:16, edge:5 };
+    function v492BoardLayout(){
+      const T2 = boardRim.thick, E = boardRim.edge, cy = -T2 / 2 - 0.05;
+      _rimN.position.set(0, cy, -(H / 2 + E / 2)); _rimN.scale.set(W + E * 2, T2, E);
+      _rimS.position.set(0, cy,  (H / 2 + E / 2)); _rimS.scale.set(W + E * 2, T2, E);
+      _rimW.position.set(-(W / 2 + E / 2), cy, 0); _rimW.scale.set(E, T2, H);
+      _rimE.position.set( (W / 2 + E / 2), cy, 0); _rimE.scale.set(E, T2, H);
+      underMesh.scale.set(W, H, 1);
+      if(underMat.map){ underMat.map.repeat.set(Math.max(1, W / 240), Math.max(1, H / 240)); }
+      if(baseMat.map){ baseMat.map.repeat.set(Math.max(1, (W + 700) / 200), Math.max(1, (H + 700) / 200)); }
+    }
 
     const pointLights = [];
     for(let i = 0; i < 4; i++){
@@ -10112,6 +10190,7 @@ function initGLRender(){
       canvas:canvas, renderer:renderer, scene:scene, camera:camera, hemi:hemi, dir:dir, sh:sh, fill:fill, rim:rim,
       reflAmbient:reflAmbient, reflDir:reflDir, artEnv:artEnv,
       baseMesh:baseMesh, baseMat:baseMat, floorMesh:floorMesh, floorMat:floorMat, floorSig:'', floorTex:null,
+      underMesh:underMesh, underMat:underMat, boardRim:boardRim, boardLayout:v492BoardLayout,
       wallsBrick:wallsBrick, wallsSteel:wallsSteel, wallsSteelGlow:wallsSteelGlow, wallSteelGlowMat:wallSteelGlowMat, water:water, waterMat:waterMat,
       wallBrickMat:wallBrickMat, wallSteelMat:wallSteelMat, wallTexSig:'',
       wallRust:wallRust, wallRustMat:wallRustMat, deco:null, decoSig:'', floorDetailTex:null,
@@ -10122,6 +10201,7 @@ function initGLRender(){
       reflFwd:new THREE.Vector3(), reflLook:new THREE.Vector3(), reflUp:new THREE.Vector3(), reflRot:new THREE.Matrix4(),
       shadowW:0, shadowH:0
     };
+    try{ v492BoardLayout(); }catch(e){}
     camera.layers.enable(1);
     glEnsureTextures();
     glInitBloom();
@@ -11584,7 +11664,9 @@ function glEnsureTextures(){
     glBuildDeco(S.theme | 0);
     GL.floorMat.color.setRGB((OPT.perf | 0) === 0 ? 1.5 : 1.0, (OPT.perf | 0) === 0 ? 1.5 : 1.0, (OPT.perf | 0) === 0 ? 1.5 : 1.0);
     GL.baseMat.color.set(th.base); GL.scene.background.set(th.base);
+    if(GL.scene.fog) GL.scene.fog.color.set(th.base);   // v49.2：轻雾随主题
     GL.floorMesh.scale.set(W, H, 1); GL.baseMesh.scale.set(W+700, H+700, 1);
+    if(GL.boardLayout) GL.boardLayout();   // v49.2：看板厚度/底面/远景贴图 repeat 随 W,H 布局
     GL.floorMesh.visible = true;
   }
   /* v46.1 perf P1/P2：首次进入 glEnsureTextures 后，一次性预热其余主题的静态底/细节贴图（见 _prewarmThemeCaches；仅 forge 画风） */
@@ -12091,10 +12173,11 @@ function glBossArtSpecs(sc, hf, hullL, hullWd, HH, TH){
 }
 /* 独立确定性细烟（二阶段 2 缕，最多 18 实例 = 2×9；不占 FX.pAtlas 池/FX.parts/pAlp） */
 const GL_BOSS_SMOKE_N = 18;
+const _v492ZAxis = new THREE.Vector3(0, 0, 1), _v492Qz = new THREE.Quaternion();
 function glBossArtInit(){
   if(!GL || GL.bossFx) return;
   try{
-    const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+    const geo = new THREE.PlaneGeometry(1, 1);   // v49.2：camera-facing billboard（BOSS 烟）
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(new Float32Array(GL_BOSS_SMOKE_N * 3), 3));
     geo.setAttribute('aParam', new THREE.InstancedBufferAttribute(new Float32Array(GL_BOSS_SMOKE_N * 2), 2));
     const vs = [
@@ -12169,8 +12252,15 @@ function glBossFxPose(v, ph, p2t, gx, gy, ang, active){
       const wy = 33.8 + rise * (a - 0.08 * a * a);
       const sz = 2.6 + 9.0 * Math.pow(a, 0.86);
       d.position.set(wx, wy, wz);
-      d.rotation.set(0, k * 1.41 + si * 0.83 + a * 0.65, 0);
-      d.scale.set(sz * 1.28, 1, sz * 0.92);
+      if(GL.camera){
+        /* v49.2：camera-facing billboard（面向相机 + 屏幕平面自转） */
+        d.quaternion.copy(GL.camera.quaternion);
+        d.quaternion.multiply(_v492Qz.setFromAxisAngle(_v492ZAxis, k * 1.41 + si * 0.83 + a * 0.65));
+        d.scale.set(sz * 1.28, sz * 0.92, 1);
+      } else {
+        d.rotation.set(0, k * 1.41 + si * 0.83 + a * 0.65, 0);
+        d.scale.set(sz * 1.28, 1, sz * 0.92);
+      }
       d.updateMatrix();
       B.mesh.setMatrixAt(n, d.matrix);
       const t0 = clamp(a / 0.12, 0, 1), fin = t0 * t0 * (3 - 2 * t0), fout = Math.pow(1 - a, 1.35);
@@ -13803,7 +13893,7 @@ function glFxInit(){
       '  gl_FragColor = vec4(col * t.a * opacity * vCut, 1.0);',
       '}'
     ].join('\n');
-    const quadGeo = new THREE.PlaneGeometry(1, 1); quadGeo.rotateX(-Math.PI / 2);   // 水平面片：局部 x=长度方向，z=宽度方向
+    const quadGeo = new THREE.PlaneGeometry(1, 1);   // v49.2：camera-facing billboard 面片（冲击环/火球朝向相机；局部 x=屏幕右、y=屏幕上）
     FX.tFlame = buildFlameAtlas();
     FX.tFire = buildFireAtlas();
     FX.ringTex = (function(){
@@ -14276,7 +14366,7 @@ function glFxOnExplode(x, y, scale, col){
   for(let i = 0; i < nE && FX.parts.length < 520; i++){
     const a = _ar(FX.seed++ * 1.37) * TAU, sp = 46 + _ar(FX.seed++ * 2.11) * 170 * sc;
     const _nE0 = FX.parts.length;
-    FX.parts.push({ add:true, x:x + rnd(-4, 4), y:y + rnd(-4, 4), z:2 + _ar(FX.seed++) * 6, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, vz:10 + _ar(FX.seed++) * 46,
+    FX.parts.push({ add:true, x:x + rndV(-4, 4), y:y + rndV(-4, 4), z:2 + _ar(FX.seed++) * 6, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, vz:10 + _ar(FX.seed++) * 46,
       grav:150, drag:2.2, life:0.45 + _ar(FX.seed++) * 0.45, max:0.9, s0:3.2 + _ar(FX.seed++) * 2.6, s1:1.0, frame:12 + (i & 1),
       r:Math.min(1, ec[0] / 255 * 1.15 + 0.12), g:Math.min(1, ec[1] / 255 * 1.05 + 0.10), b:Math.min(1, ec[2] / 255 * 0.85 + 0.05), a0:0.95 });
     // P1-01：余烬改为细碎屑核（写入时按速度拉长成流线、按龄白热→橙→暗红褐）；rnd 调用保持原型不变以维持玩法随机流一致
@@ -14292,7 +14382,7 @@ function glFxOnExplode(x, y, scale, col){
   for(let i = 0; i < nS && FX.parts.length < 520; i++){
     const a = _ar(FX.seed++ * 3.17) * TAU, r = _ar(FX.seed++) * 10 * sc;
     const _nS0 = FX.parts.length;
-    FX.parts.push({ add:false, x:x + Math.cos(a) * r, y:y + Math.sin(a) * r, z:3 + _ar(FX.seed++) * 5, vx:Math.cos(a) * 15 * sc + rnd(-8, 8), vy:Math.sin(a) * 15 * sc + rnd(-8, 8) - 10, vz:18 + _ar(FX.seed++) * 30,
+    FX.parts.push({ add:false, x:x + Math.cos(a) * r, y:y + Math.sin(a) * r, z:3 + _ar(FX.seed++) * 5, vx:Math.cos(a) * 15 * sc + rndV(-8, 8), vy:Math.sin(a) * 15 * sc + rndV(-8, 8) - 10, vz:18 + _ar(FX.seed++) * 30,
       grav:-8, drag:1.5, life:1.02 + _ar(FX.seed++) * 0.48, max:1.5, s0:12 + _ar(FX.seed++) * 7, s1:34 + _ar(FX.seed++) * 14, frame:(i + ((x | 0) & 7)) & 7,
       r:0.290, g:0.250, b:0.220, a0:0.54 });   // P1b-6：暖褐 #4A4038 + α 0.54 / 尺寸 ↑（烟柱更可见但仍克制）
     // P1-01 新烟：512² 翻页图集（龄驱动帧）+ 烘焙受光/火照 heat；从爆心外缘即刻出现，初始 α 可见、先快后慢膨胀、边缘随龄侵蚀
@@ -14317,7 +14407,7 @@ function glFxOnExplode(x, y, scale, col){
 }
 /* 每帧更新 FX：炮口焰/冲击波/火球面片 + GPU 粒子（含同步游戏 parts 与履带尘） */
 // FX stretch① muzzle：实例矩阵/属性写入用暂存对象（避免每帧分配）
-const _fxMuzM4 = new THREE.Matrix4(), _fxMuzPos = new THREE.Vector3(), _fxMuzQuat = new THREE.Quaternion(), _fxMuzScl = new THREE.Vector3(), _fxMuzYAxis = new THREE.Vector3(0, 1, 0);
+const _fxMuzM4 = new THREE.Matrix4(), _fxMuzPos = new THREE.Vector3(), _fxMuzQuat = new THREE.Quaternion(), _fxMuzScl = new THREE.Vector3(), _fxMuzYAxis = new THREE.Vector3(0, 1, 0), _fxMuzZAxis = new THREE.Vector3(0, 0, 1), _fxMuzQz = new THREE.Quaternion();
 // FX stretch① muzzle：原 8 个独立 Mesh（每枚1call/2tri）合批为 1 个 InstancedMesh（cap 8；单枚1call↔基线1call，N枚→1call只减不增；tri=2×active≤16；纹理仍同一张 FX.tFlame，无新灯/无新2D层）
 // 懒建：qlt=0 不创建；q0→q≥1 在 glFxUpdate 顶部补建；gl=0 不调用。槽位/寿命/覆盖选择/addLight 原语义；layer1/renderOrder7/blending Additive/depthWrite false/depthTest true/frustumCulled false/castShadow false 同旧。
 // FX stretch② damage_smoke：纯视觉池（JS定长64，无新GPU对象/材质/贴图/几何/program/灯/pass）；只读敌人 hp 下降。
@@ -14471,7 +14561,7 @@ function glFxUpdateDamageSmoke(FX, dt, now, q){
 function glFxBuildMuzzlePool(FX){
   if(!FX || FX.muzzleMesh) return FX && FX.muzzleMesh;
   const MUZ_CAP = 8;
-  const mg = new THREE.PlaneGeometry(1, 1); mg.rotateX(-Math.PI / 2);
+  const mg = new THREE.PlaneGeometry(1, 1);   // v49.2：camera-facing billboard 面片（炮口焰朝向相机，不再贴地）
       mg.setAttribute('aTintA', new THREE.InstancedBufferAttribute(new Float32Array(MUZ_CAP * 3), 3));
       mg.setAttribute('aTintB', new THREE.InstancedBufferAttribute(new Float32Array(MUZ_CAP * 3), 3));
       mg.setAttribute('aParam', new THREE.InstancedBufferAttribute(new Float32Array(MUZ_CAP * 2), 2));
@@ -14740,8 +14830,16 @@ function glFxUpdate(){
           else if(m.boss){ len = 40 * (0.94 + 0.12 * k); wid = 32 * (0.92 + 0.14 * k); op = 0.96 * (1 - 0.60 * k); A = FX.cEnemy; B = FX.cCore; cy = 14.2 - k * 0.9; }
           else { len = 27 * (0.94 + 0.12 * k); wid = 20 * (0.90 + 0.14 * k); op = 0.94 * (1 - 0.62 * k); A = FX.cEnemy; B = FX.cCore; cy = 14.2 - k * 1.0; }
           _fxMuzPos.set(m.x - W / 2, cy, m.y - H / 2);
-          _fxMuzQuat.setFromAxisAngle(_fxMuzYAxis, -m.ang);
-          _fxMuzScl.set(len, 1, wid);
+          /* v49.2：camera-facing billboard——朝向相机，并在屏幕平面内沿炮管投影方向旋转（roll） */
+          if(GL.camera){
+            _fxMuzQuat.copy(GL.camera.quaternion);
+            const _dx = Math.cos(m.ang), _dz = Math.sin(m.ang), _cm = GL.camera.matrixWorld.elements;
+            const _sx = _dx * _cm[0] + _dz * _cm[2], _sy = _dx * _cm[4] + _dz * _cm[6];
+            _fxMuzQuat.multiply(_fxMuzQz.setFromAxisAngle(_fxMuzZAxis, Math.atan2(_sy, _sx)));
+          } else {
+            _fxMuzQuat.setFromAxisAngle(_fxMuzYAxis, -m.ang);
+          }
+          _fxMuzScl.set(len, wid, 1);
           _fxMuzM4.compose(_fxMuzPos, _fxMuzQuat, _fxMuzScl);
           mm.setMatrixAt(nAct, _fxMuzM4);
           aTA[nAct * 3] = A[0]; aTA[nAct * 3 + 1] = A[1]; aTA[nAct * 3 + 2] = A[2];
@@ -14768,8 +14866,8 @@ function glFxUpdate(){
     r.mesh.visible = true;
     const rad = (15 + 56 * (1 - (1 - k) * (1 - k))) * r.sc;      // P1-01：0.20s 扩到约 71·sc（v43 为 94·sc），更短更克制
     r.mesh.position.set(r.x - W / 2, 1.6, r.y - H / 2);
-    r.mesh.rotation.set(0, 0, 0);
-    r.mesh.scale.set(rad * 2, 1, rad * 2);
+    if(GL.camera){ r.mesh.quaternion.copy(GL.camera.quaternion); } else { r.mesh.rotation.set(0, 0, 0); }   // v49.2：camera-facing billboard
+    r.mesh.scale.set(rad * 2, rad * 2, 1);
     r.mat.uniforms.uCell.value.set(0, 0, 1, 1);
     r.mat.uniforms.opacity.value = Math.pow(1 - k, 1.55) * 0.58 * ringBudget;   // 峰值 0.85→0.58（0.55–0.65 建议带内），更高次衰减更快散
     r.mat.uniforms.uPlayer.value.set(pwx, pwy); r.mat.uniforms.uFade.value.set(FX_P1_ADD_FADE[0], FX_P1_ADD_FADE[1]); r.mat.uniforms.uCutMin.value = FX_P1_ADD_MIN;
@@ -14784,8 +14882,8 @@ function glFxUpdate(){
     const fr = Math.min(3, (k * 4) | 0);
     const rad = (33 + 15 * k) * f.sc * fireSizeK;                 // 不扩最大半径（≤ v43 的 50·sc）
     f.mesh.position.set(f.x - W / 2, 2.6, f.y - H / 2);
-    f.mesh.rotation.set(0, (f.x * 0.13 + f.y * 0.07) % 6.28, 0);
-    f.mesh.scale.set(rad * 2, 1, rad * 2);
+    if(GL.camera){ f.mesh.quaternion.copy(GL.camera.quaternion); f.mesh.rotateZ((f.x * 0.13 + f.y * 0.07) % 6.28); } else { f.mesh.rotation.set(0, (f.x * 0.13 + f.y * 0.07) % 6.28, 0); }   // v49.2：camera-facing billboard + 屏幕内自转
+    f.mesh.scale.set(rad * 2, rad * 2, 1);
     f.mat.uniforms.uCell.value.set(fr * 0.25, 0, 0.25, 0.25);
     f.mat.uniforms.opacity.value = Math.pow(1 - k, 1.05) * 0.75 * fireBudget;   // P1-01：面积/峰值双收敛，压 6 连爆过曝（≤0.5% 目标）同时保住小白热芯+橙外焰
     f.mat.uniforms.uPlayer.value.set(pwx, pwy); f.mat.uniforms.uFade.value.set(FX_P1_ADD_FADE[0], FX_P1_ADD_FADE[1]); f.mat.uniforms.uCutMin.value = FX_P1_ADD_MIN;
@@ -14808,11 +14906,11 @@ function glFxUpdate(){
   if(q >= 1 && spd > 45 && FX.dustT <= 0 && pl.length < 500 && S.mode === 'play' && !paused){
     FX.dustT = 0.075;
     const thI = S.theme | 0, mul = (thI === 2 || thI === 4) ? 1.2 : 1.0;
-    if(grnd() < 0.85 * Math.min(1.25, mul)){
+    if(grndVis() < 0.85 * Math.min(1.25, mul)){   // v49.2：尘走视觉私有流，不再扰动玩法随机数
       const a = P.ang + Math.PI, ca = Math.cos(a), sa = Math.sin(a);
-      const side = (grnd() < 0.5 ? 1 : -1) * 9;
-      pl.push({ add:false, x:P.x + ca * 12 - sa * side * 0.4, y:P.y + sa * 12 + ca * side * 0.4, z:1.2, vx:ca * 20 + rnd(-9, 9), vy:sa * 20 + rnd(-9, 9), vz:6 + rnd(0, 8),
-        grav:-2, drag:2.6, life:0.42 + rnd(0, 0.14), max:0.56, s0:5.5 + rnd(0, 2), s1:15 + rnd(0, 5), frame:(FX.seed++) & 7,
+      const side = (grndVis() < 0.5 ? 1 : -1) * 9;
+      pl.push({ add:false, x:P.x + ca * 12 - sa * side * 0.4, y:P.y + sa * 12 + ca * side * 0.4, z:1.2, vx:ca * 20 + rndV(-9, 9), vy:sa * 20 + rndV(-9, 9), vz:6 + rndV(0, 8),
+        grav:-2, drag:2.6, life:0.42 + rndV(0, 0.14), max:0.56, s0:5.5 + rndV(0, 2), s1:15 + rndV(0, 5), frame:(FX.seed++) & 7,
         r:0.42, g:0.39, b:0.33, a0:0.26 });
       // P1-01 尘：统一走新烟图集——沿车体轴向椭圆拉伸、主题低饱和色（写入时取 FX_P1_DUST_TINT）、边缘侵蚀
       const _pd = pl[pl.length - 1];
@@ -15055,7 +15153,8 @@ function drawGLOverlay2D(){
       const cutG = _glFxGlow ? (dP < 24 ? 0.10 : (dP < 72 ? 0.10 + 0.90 * (dP - 24) / 48 : 1))
                              : (dP < 22 ? 0.12 : (dP < 62 ? 0.12 + 0.88 * (dP - 22) / 40 : 1));
       ctx.globalAlpha = a * (_glFxGlow ? 0.78 : 0.85) * cutG;
-      ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_TA, r*2*Z, r*2*Z*COS_TA);
+      if(_glFxGlow) ctx.drawImage(img, p.x - r*Z, p.y - r*Z, r*2*Z, r*2*Z);   // v49.2：GL FX 下点光光晕为 camera-facing 正圆（不再随俯仰压成椭圆）
+      else ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_TA, r*2*Z, r*2*Z*COS_TA);
     }
   }
 
@@ -19163,20 +19262,31 @@ function v491Guide(){
 function v491CamTick(dt){
   try{ v491Guide(); }catch(e){}
   dt = +dt || 0;
+  /* v49.2：展示模式冻结 update()（其中含 pollGamepad）→ 这里补一次轮询，让手柄可退出展示（Start/Back/B）与 LB+右摇杆转 yaw */
+  if(v491Showcase){ try{ if(typeof pollGamepad === 'function') pollGamepad(); }catch(e){} }
   if(typeof S !== 'undefined' && S && S.mode === 'play' && !paused && tutorialStep < 0 && !(typeof TUT !== 'undefined' && TUT && TUT.active) && !v491Drag && typeof keys === 'object'){
-    let spin = 0, td = 0;
+    let spin = 0, td = 0, pspin = 0, ptd = 0, pzoom = 0;
     if(keys['KeyQ'] && !v491KeyBusy('KeyQ')) spin -= 1;
     if(keys['KeyE'] && !v491KeyBusy('KeyE')) spin += 1;
     if(!v491Showcase){
       if(keys['KeyR'] && !v491KeyBusy('KeyR')) td -= 1;      // R：更俯视（tilt 减小，到 0° 停）
       if(keys['KeyT'] && !v491KeyBusy('KeyT')) td += 1;      // T：更斜更立体（tilt 增大，到 85° 停）
     }
-    if(spin || td){
+    /* v49.2：手柄相机（LB 按住 = camMod；右摇杆 → 环绕/俯仰，D-pad 上下 → 缩放；LB+B 复位见 08 pollGamepad） */
+    if(typeof PAD !== 'undefined' && PAD && PAD.connected && PAD.camMod){
+      pspin = +PAD.camX || 0;
+      ptd = v491Showcase ? 0 : (+PAD.camY || 0);
+      pzoom = +PAD.camZoom || 0;
+    }
+    if(spin || td || pspin || ptd || pzoom){
       if(!camDampActive) v491CamSync();
       camDampActive = true;
       if(spin && dt > 0) camT.yaw = v491NormYaw(camT.yaw + spin * 110 * dt);
+      if(pspin && dt > 0) camT.yaw = v491NormYaw(camT.yaw + pspin * 110 * dt);
       if(td && dt > 0) camT.tilt = v491ClampTilt(camT.tilt + td * 42 * dt);
-      if(td) v491DirtyView = true;       // 倾斜变了：收尾后统一 refreshView() 一次
+      if(ptd && dt > 0) camT.tilt = v491ClampTilt(camT.tilt + ptd * 55 * dt);
+      if(pzoom && dt > 0) camT.zoom = clamp(camT.zoom + pzoom * 0.55 * dt, 1.0, 2.0);   // v49.2：连续累积（不逐帧取整，否则高帧率下小步长被抹平）
+      if(td || ptd || pzoom) v491DirtyView = true;       // 倾斜/缩放变了：收尾后统一 refreshView() 一次
       v491HudT = Math.max(v491HudT, 0.6);
     }
   }
@@ -19252,6 +19362,7 @@ function frame(t){
 }
 fit();
 rebuildFilters();
+v492BootCompat = false;   // v49.2：启动兼容结束——此后视觉随机全部走私有的 _grndVis，不推进玩法随机流
 requestAnimationFrame(frame);
 
 /* 调试/分享用：?auto=1 直接开局，?auto=1&wave=12 从第 12 波开始 */

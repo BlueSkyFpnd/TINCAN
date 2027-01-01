@@ -15,6 +15,7 @@ function frame(t){
 }
 fit();
 rebuildFilters();
+v492BootCompat = false;   // v49.2：启动兼容结束——此后视觉随机全部走私有的 _grndVis，不推进玩法随机流
 requestAnimationFrame(frame);
 
 /* 调试/分享用：?auto=1 直接开局，?auto=1&wave=12 从第 12 波开始 */

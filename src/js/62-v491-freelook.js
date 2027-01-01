@@ -235,20 +235,31 @@ function v491Guide(){
 function v491CamTick(dt){
   try{ v491Guide(); }catch(e){}
   dt = +dt || 0;
+  /* v49.2：展示模式冻结 update()（其中含 pollGamepad）→ 这里补一次轮询，让手柄可退出展示（Start/Back/B）与 LB+右摇杆转 yaw */
+  if(v491Showcase){ try{ if(typeof pollGamepad === 'function') pollGamepad(); }catch(e){} }
   if(typeof S !== 'undefined' && S && S.mode === 'play' && !paused && tutorialStep < 0 && !(typeof TUT !== 'undefined' && TUT && TUT.active) && !v491Drag && typeof keys === 'object'){
-    let spin = 0, td = 0;
+    let spin = 0, td = 0, pspin = 0, ptd = 0, pzoom = 0;
     if(keys['KeyQ'] && !v491KeyBusy('KeyQ')) spin -= 1;
     if(keys['KeyE'] && !v491KeyBusy('KeyE')) spin += 1;
     if(!v491Showcase){
       if(keys['KeyR'] && !v491KeyBusy('KeyR')) td -= 1;      // R：更俯视（tilt 减小，到 0° 停）
       if(keys['KeyT'] && !v491KeyBusy('KeyT')) td += 1;      // T：更斜更立体（tilt 增大，到 85° 停）
     }
-    if(spin || td){
+    /* v49.2：手柄相机（LB 按住 = camMod；右摇杆 → 环绕/俯仰，D-pad 上下 → 缩放；LB+B 复位见 08 pollGamepad） */
+    if(typeof PAD !== 'undefined' && PAD && PAD.connected && PAD.camMod){
+      pspin = +PAD.camX || 0;
+      ptd = v491Showcase ? 0 : (+PAD.camY || 0);
+      pzoom = +PAD.camZoom || 0;
+    }
+    if(spin || td || pspin || ptd || pzoom){
       if(!camDampActive) v491CamSync();
       camDampActive = true;
       if(spin && dt > 0) camT.yaw = v491NormYaw(camT.yaw + spin * 110 * dt);
+      if(pspin && dt > 0) camT.yaw = v491NormYaw(camT.yaw + pspin * 110 * dt);
       if(td && dt > 0) camT.tilt = v491ClampTilt(camT.tilt + td * 42 * dt);
-      if(td) v491DirtyView = true;       // 倾斜变了：收尾后统一 refreshView() 一次
+      if(ptd && dt > 0) camT.tilt = v491ClampTilt(camT.tilt + ptd * 55 * dt);
+      if(pzoom && dt > 0) camT.zoom = clamp(camT.zoom + pzoom * 0.55 * dt, 1.0, 2.0);   // v49.2：连续累积（不逐帧取整，否则高帧率下小步长被抹平）
+      if(td || ptd || pzoom) v491DirtyView = true;       // 倾斜/缩放变了：收尾后统一 refreshView() 一次
       v491HudT = Math.max(v491HudT, 0.6);
     }
   }

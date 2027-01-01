@@ -1,7 +1,7 @@
 /* ---------- 绘制：静态层缓存 ---------- */
 let floorCv = null, fxCv = null, glowCv = null, gctx = null;
 let shade = new Float32Array(GW*4*GH*4);
-for(let i=0;i<shade.length;i++) shade[i] = grnd();
+for(let i=0;i<shade.length;i++) shade[i] = grndVis();   // v49.2：视觉私有流
 
 let floorCells = [];
 function buildFloorCells(){
@@ -10,8 +10,8 @@ function buildFloorCells(){
   const nx = Math.floor(W/sg), ny = Math.floor(H/sg);
   const n = Math.round(nx*ny*0.10);
   for(let i=0;i<n;i++){
-    const gx = rndi(0,nx), gy = rndi(0,ny);
-    floorCells.push({ x:gx*sg, y:gy*sg, s:sg, n: grnd()<0.45, c: grnd()<0.4 ? '#181330' : '#130f1b' });
+    const gx = rndiV(0,nx), gy = rndiV(0,ny);   // v49.2：地面装饰格走视觉私有流（不再消耗玩法随机数）
+    floorCells.push({ x:gx*sg, y:gy*sg, s:sg, n: grndVis()<0.45, c: grndVis()<0.4 ? '#181330' : '#130f1b' });
   }
 }
 function paintFloor(c){ }

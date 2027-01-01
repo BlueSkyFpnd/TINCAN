@@ -218,7 +218,7 @@ function glFxOnExplode(x, y, scale, col){
   for(let i = 0; i < nE && FX.parts.length < 520; i++){
     const a = _ar(FX.seed++ * 1.37) * TAU, sp = 46 + _ar(FX.seed++ * 2.11) * 170 * sc;
     const _nE0 = FX.parts.length;
-    FX.parts.push({ add:true, x:x + rnd(-4, 4), y:y + rnd(-4, 4), z:2 + _ar(FX.seed++) * 6, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, vz:10 + _ar(FX.seed++) * 46,
+    FX.parts.push({ add:true, x:x + rndV(-4, 4), y:y + rndV(-4, 4), z:2 + _ar(FX.seed++) * 6, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, vz:10 + _ar(FX.seed++) * 46,
       grav:150, drag:2.2, life:0.45 + _ar(FX.seed++) * 0.45, max:0.9, s0:3.2 + _ar(FX.seed++) * 2.6, s1:1.0, frame:12 + (i & 1),
       r:Math.min(1, ec[0] / 255 * 1.15 + 0.12), g:Math.min(1, ec[1] / 255 * 1.05 + 0.10), b:Math.min(1, ec[2] / 255 * 0.85 + 0.05), a0:0.95 });
     // P1-01：余烬改为细碎屑核（写入时按速度拉长成流线、按龄白热→橙→暗红褐）；rnd 调用保持原型不变以维持玩法随机流一致
@@ -234,7 +234,7 @@ function glFxOnExplode(x, y, scale, col){
   for(let i = 0; i < nS && FX.parts.length < 520; i++){
     const a = _ar(FX.seed++ * 3.17) * TAU, r = _ar(FX.seed++) * 10 * sc;
     const _nS0 = FX.parts.length;
-    FX.parts.push({ add:false, x:x + Math.cos(a) * r, y:y + Math.sin(a) * r, z:3 + _ar(FX.seed++) * 5, vx:Math.cos(a) * 15 * sc + rnd(-8, 8), vy:Math.sin(a) * 15 * sc + rnd(-8, 8) - 10, vz:18 + _ar(FX.seed++) * 30,
+    FX.parts.push({ add:false, x:x + Math.cos(a) * r, y:y + Math.sin(a) * r, z:3 + _ar(FX.seed++) * 5, vx:Math.cos(a) * 15 * sc + rndV(-8, 8), vy:Math.sin(a) * 15 * sc + rndV(-8, 8) - 10, vz:18 + _ar(FX.seed++) * 30,
       grav:-8, drag:1.5, life:1.02 + _ar(FX.seed++) * 0.48, max:1.5, s0:12 + _ar(FX.seed++) * 7, s1:34 + _ar(FX.seed++) * 14, frame:(i + ((x | 0) & 7)) & 7,
       r:0.290, g:0.250, b:0.220, a0:0.54 });   // P1b-6：暖褐 #4A4038 + α 0.54 / 尺寸 ↑（烟柱更可见但仍克制）
     // P1-01 新烟：512² 翻页图集（龄驱动帧）+ 烘焙受光/火照 heat；从爆心外缘即刻出现，初始 α 可见、先快后慢膨胀、边缘随龄侵蚀
@@ -259,7 +259,7 @@ function glFxOnExplode(x, y, scale, col){
 }
 /* 每帧更新 FX：炮口焰/冲击波/火球面片 + GPU 粒子（含同步游戏 parts 与履带尘） */
 // FX stretch① muzzle：实例矩阵/属性写入用暂存对象（避免每帧分配）
-const _fxMuzM4 = new THREE.Matrix4(), _fxMuzPos = new THREE.Vector3(), _fxMuzQuat = new THREE.Quaternion(), _fxMuzScl = new THREE.Vector3(), _fxMuzYAxis = new THREE.Vector3(0, 1, 0);
+const _fxMuzM4 = new THREE.Matrix4(), _fxMuzPos = new THREE.Vector3(), _fxMuzQuat = new THREE.Quaternion(), _fxMuzScl = new THREE.Vector3(), _fxMuzYAxis = new THREE.Vector3(0, 1, 0), _fxMuzZAxis = new THREE.Vector3(0, 0, 1), _fxMuzQz = new THREE.Quaternion();
 // FX stretch① muzzle：原 8 个独立 Mesh（每枚1call/2tri）合批为 1 个 InstancedMesh（cap 8；单枚1call↔基线1call，N枚→1call只减不增；tri=2×active≤16；纹理仍同一张 FX.tFlame，无新灯/无新2D层）
 // 懒建：qlt=0 不创建；q0→q≥1 在 glFxUpdate 顶部补建；gl=0 不调用。槽位/寿命/覆盖选择/addLight 原语义；layer1/renderOrder7/blending Additive/depthWrite false/depthTest true/frustumCulled false/castShadow false 同旧。
 // FX stretch② damage_smoke：纯视觉池（JS定长64，无新GPU对象/材质/贴图/几何/program/灯/pass）；只读敌人 hp 下降。
@@ -413,7 +413,7 @@ function glFxUpdateDamageSmoke(FX, dt, now, q){
 function glFxBuildMuzzlePool(FX){
   if(!FX || FX.muzzleMesh) return FX && FX.muzzleMesh;
   const MUZ_CAP = 8;
-  const mg = new THREE.PlaneGeometry(1, 1); mg.rotateX(-Math.PI / 2);
+  const mg = new THREE.PlaneGeometry(1, 1);   // v49.2：camera-facing billboard 面片（炮口焰朝向相机，不再贴地）
       mg.setAttribute('aTintA', new THREE.InstancedBufferAttribute(new Float32Array(MUZ_CAP * 3), 3));
       mg.setAttribute('aTintB', new THREE.InstancedBufferAttribute(new Float32Array(MUZ_CAP * 3), 3));
       mg.setAttribute('aParam', new THREE.InstancedBufferAttribute(new Float32Array(MUZ_CAP * 2), 2));

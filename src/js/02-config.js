@@ -224,7 +224,7 @@ function fit(){
     grid  = new Uint8Array(GW*GH);
     mapVer++;   /* v46.1 perf P2：世界尺寸变化后通知 glUpdateWalls 重建 */
     shade = new Float32Array(GW*4*GH*4);
-    for(let i=0;i<shade.length;i++) shade[i] = grnd();
+    for(let i=0;i<shade.length;i++) shade[i] = grndVis();   // v49.2：底板明度噪声走视觉私有流
     onWorldResized(oldGrid, oldGW, oldGH);
   }
 

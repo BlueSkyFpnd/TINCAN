@@ -40,7 +40,8 @@ function drawGLOverlay2D(){
       const cutG = _glFxGlow ? (dP < 24 ? 0.10 : (dP < 72 ? 0.10 + 0.90 * (dP - 24) / 48 : 1))
                              : (dP < 22 ? 0.12 : (dP < 62 ? 0.12 + 0.88 * (dP - 22) / 40 : 1));
       ctx.globalAlpha = a * (_glFxGlow ? 0.78 : 0.85) * cutG;
-      ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_TA, r*2*Z, r*2*Z*COS_TA);
+      if(_glFxGlow) ctx.drawImage(img, p.x - r*Z, p.y - r*Z, r*2*Z, r*2*Z);   // v49.2：GL FX 下点光光晕为 camera-facing 正圆（不再随俯仰压成椭圆）
+      else ctx.drawImage(img, p.x - r*Z, p.y - r*Z*COS_TA, r*2*Z, r*2*Z*COS_TA);
     }
   }
 

@@ -182,7 +182,9 @@ function updatePlayer(dt){
   if(demo && demoTarget){ want = Math.atan2(demoTarget.y-P.y, demoTarget.x-P.x); }
   else if(PAD.aim){ want = PAD.ang; }   // v47.2：右摇杆瞄准（世界角，已按 yaw 变换）；松开即回落鼠标
   else if(stick.right && (Math.abs(stick.right.dx)+Math.abs(stick.right.dy))>0.18){
-    want = Math.atan2(stick.right.dy, stick.right.dx);
+    // v49.2：触屏右摇杆方向是屏幕系 → 与手柄 PAD.ang 同式按 YAW 转到世界系（原实现漏了 yaw 变换）
+    const sdx = stick.right.dx, sdy = stick.right.dy;
+    want = Math.atan2(-sdx * SIN_YAW + sdy * COS_YAW, sdx * COS_YAW + sdy * SIN_YAW);
   } else if(!touchMode){
     want = Math.atan2(mw.y-P.y, mw.x-P.x);
   }

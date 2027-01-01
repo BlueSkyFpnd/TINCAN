@@ -96,10 +96,11 @@ function glBossArtSpecs(sc, hf, hullL, hullWd, HH, TH){
 }
 /* 独立确定性细烟（二阶段 2 缕，最多 18 实例 = 2×9；不占 FX.pAtlas 池/FX.parts/pAlp） */
 const GL_BOSS_SMOKE_N = 18;
+const _v492ZAxis = new THREE.Vector3(0, 0, 1), _v492Qz = new THREE.Quaternion();
 function glBossArtInit(){
   if(!GL || GL.bossFx) return;
   try{
-    const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+    const geo = new THREE.PlaneGeometry(1, 1);   // v49.2：camera-facing billboard（BOSS 烟）
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(new Float32Array(GL_BOSS_SMOKE_N * 3), 3));
     geo.setAttribute('aParam', new THREE.InstancedBufferAttribute(new Float32Array(GL_BOSS_SMOKE_N * 2), 2));
     const vs = [
@@ -174,8 +175,15 @@ function glBossFxPose(v, ph, p2t, gx, gy, ang, active){
       const wy = 33.8 + rise * (a - 0.08 * a * a);
       const sz = 2.6 + 9.0 * Math.pow(a, 0.86);
       d.position.set(wx, wy, wz);
-      d.rotation.set(0, k * 1.41 + si * 0.83 + a * 0.65, 0);
-      d.scale.set(sz * 1.28, 1, sz * 0.92);
+      if(GL.camera){
+        /* v49.2：camera-facing billboard（面向相机 + 屏幕平面自转） */
+        d.quaternion.copy(GL.camera.quaternion);
+        d.quaternion.multiply(_v492Qz.setFromAxisAngle(_v492ZAxis, k * 1.41 + si * 0.83 + a * 0.65));
+        d.scale.set(sz * 1.28, sz * 0.92, 1);
+      } else {
+        d.rotation.set(0, k * 1.41 + si * 0.83 + a * 0.65, 0);
+        d.scale.set(sz * 1.28, 1, sz * 0.92);
+      }
       d.updateMatrix();
       B.mesh.setMatrixAt(n, d.matrix);
       const t0 = clamp(a / 0.12, 0, 1), fin = t0 * t0 * (3 - 2 * t0), fout = Math.pow(1 - a, 1.35);

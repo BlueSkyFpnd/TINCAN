@@ -55,7 +55,9 @@ function glEnsureTextures(){
     glBuildDeco(S.theme | 0);
     GL.floorMat.color.setRGB((OPT.perf | 0) === 0 ? 1.5 : 1.0, (OPT.perf | 0) === 0 ? 1.5 : 1.0, (OPT.perf | 0) === 0 ? 1.5 : 1.0);
     GL.baseMat.color.set(th.base); GL.scene.background.set(th.base);
+    if(GL.scene.fog) GL.scene.fog.color.set(th.base);   // v49.2：轻雾随主题
     GL.floorMesh.scale.set(W, H, 1); GL.baseMesh.scale.set(W+700, H+700, 1);
+    if(GL.boardLayout) GL.boardLayout();   // v49.2：看板厚度/底面/远景贴图 repeat 随 W,H 布局
     GL.floorMesh.visible = true;
   }
   /* v46.1 perf P1/P2：首次进入 glEnsureTextures 后，一次性预热其余主题的静态底/细节贴图（见 _prewarmThemeCaches；仅 forge 画风） */

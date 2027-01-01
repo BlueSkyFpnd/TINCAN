@@ -186,7 +186,8 @@ function updStick(st, p){
 /* ---------- v47.2：手柄（Gamepad API，standard mapping） ----------
    PAD 只读外部手柄状态：无手柄时全部清零，不碰 keys/mouse/stick/RNG/recentInput/touchMode。
    mx/my = 屏幕系移动向量（与 WASD 同义，随后走同一套 yaw 旋转）；amag>0 时 ang = 世界系瞄准角。 */
-const PAD = { connected:false, id:'', mx:0, my:0, ax:0, ay:0, amag:0, aim:false, ang:0, fire:false, edges:{} };
+const PAD = { connected:false, id:'', mx:0, my:0, ax:0, ay:0, amag:0, aim:false, ang:0, fire:false, edges:{},
+  camMod:false, camX:0, camY:0, camZoom:0 };   // v49.2：手柄相机（LB 按住 + 右摇杆 环绕/俯仰；LB + D-pad 上下 缩放；LB + B 复位）
 let PAD_SIM = null;                    // QA 注入覆盖（__v46.simPad）；null = 读真实手柄
 let padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
 function padBtn(gp, i){
@@ -198,7 +199,7 @@ function padBtn(gp, i){
 }
 function padReset(){
   PAD.connected = false; PAD.id = ''; PAD.mx = 0; PAD.my = 0; PAD.ax = 0; PAD.ay = 0; PAD.amag = 0;
-  PAD.aim = false; PAD.ang = 0; PAD.fire = false;
+  PAD.aim = false; PAD.ang = 0; PAD.fire = false; PAD.camMod = false; PAD.camX = 0; PAD.camY = 0; PAD.camZoom = 0;
   PAD.edges = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
   padPrev = { a:false, b:false, start:false, back:false, up:false, down:false, left:false, right:false };
 }
@@ -214,26 +215,33 @@ function pollGamepad(){
   if(!src){ padReset(); return; }
   const ax = Array.isArray(src.axes) ? src.axes : [];
   const lx = +ax[0] || 0, ly = +ax[1] || 0, rx = +ax[2] || 0, ry = +ax[3] || 0;
-  const bA = padBtn(src, 0), bB = padBtn(src, 1), bRB = padBtn(src, 5), bRT = padBtn(src, 7),
+  const bA = padBtn(src, 0), bB = padBtn(src, 1), bLB = padBtn(src, 4), bRB = padBtn(src, 5), bRT = padBtn(src, 7),
         bBack = padBtn(src, 8), bStart = padBtn(src, 9),
         bUp = padBtn(src, 12), bDown = padBtn(src, 13), bLeft = padBtn(src, 14), bRight = padBtn(src, 15);
+  const camMod = (bLB.pressed || bLB.value > 0.5);   // v49.2：LB 按住 = 相机修饰键（右摇杆改控制镜头、D-pad 改缩放；不再移动/瞄准）
   // 左摇杆：死区 0.20、重标定到 0..1；与 D-pad 求和后 clamp 到长度 1
   let mx = lx, my = ly;
   const lm = Math.hypot(mx, my);
   if(lm < 0.20){ mx = 0; my = 0; }
   else { const k = Math.min(1, (lm - 0.20) / 0.80) / lm; mx *= k; my *= k; }
-  if(bLeft.pressed)  mx -= 1;
-  if(bRight.pressed) mx += 1;
-  if(bUp.pressed)    my -= 1;
-  if(bDown.pressed)  my += 1;
+  if(!camMod){
+    if(bLeft.pressed)  mx -= 1;
+    if(bRight.pressed) mx += 1;
+    if(bUp.pressed)    my -= 1;
+    if(bDown.pressed)  my += 1;
+  }
   const mm = Math.hypot(mx, my);
   if(mm > 1){ mx /= mm; my /= mm; }
   // 右摇杆：mag>0.30 有效；方向按与移动相同的 yaw 变换转到世界系
   const am = Math.hypot(rx, ry);
   let aax = 0, aay = 0, amag = 0;
-  if(am > 0.30){ amag = Math.min(1, (am - 0.30) / 0.70); aax = rx / am; aay = ry / am; }
+  if(!camMod && am > 0.30){ amag = Math.min(1, (am - 0.30) / 0.70); aax = rx / am; aay = ry / am; }
+  let camX = 0, camY = 0;
+  if(camMod && am > 0.22){ const ck = Math.min(1, (am - 0.22) / 0.70); camX = rx / am * ck; camY = ry / am * ck; }
+  const camZoom = camMod ? ((bUp.pressed ? 1 : 0) - (bDown.pressed ? 1 : 0)) : 0;   // LB + D-pad 上/下 = 放大/缩小
   PAD.connected = true; PAD.id = String(src.id || 'gamepad');
   PAD.mx = mx; PAD.my = my;
+  PAD.camMod = camMod; PAD.camX = camX; PAD.camY = camY; PAD.camZoom = camZoom;
   PAD.ax = aax; PAD.ay = aay; PAD.amag = amag; PAD.aim = amag > 0;
   PAD.ang = PAD.aim ? Math.atan2(-aax * SIN_YAW + aay * COS_YAW, aax * COS_YAW + aay * SIN_YAW) : 0;
   PAD.fire = (bRT.value > 0.5 || bRT.pressed || bRB.value > 0.5 || bRB.pressed);
@@ -244,6 +252,11 @@ function pollGamepad(){
   for(const k in cur) E[k] = !!cur[k] && !padPrev[k];
   padPrev = cur;
   PAD.edges = E;
+  /* v49.2：看板底面展示模式——手柄只作镜头（LB + 右摇杆在 v491CamTick 里生效）与退出（Start/Back/B），不触发暂停/开火/冲刺 */
+  if(typeof v491ShowcaseActive === 'function' && v491ShowcaseActive()){
+    if(E.start || E.back || E.b){ if(typeof v491ShowcaseExit === 'function') v491ShowcaseExit(); }
+    return;
+  }
   // ---- 按键设置子面板打开时：Start/Back 关闭子面板，其余手柄动作不触发 ----
   if(keysPanel){
     if(E.start || E.back){ keysPanel = false; keysCapture = null; SFX.ui(); }
@@ -259,9 +272,10 @@ function pollGamepad(){
     if(E.back){                         // 与 KeyV 相同
       OPT.yaw = Math.abs(OPT.yaw||0) > 1 ? 0 : 40; applyYaw(OPT.yaw); saveOpt(); SFX.ui();
     }
+    if(camMod && E.b && S.mode === 'play' && !paused){ if(typeof v491CamReset === 'function') v491CamReset(); SFX.ui(); }   // v49.2：LB + B = 相机复位
     if(E.a){
       if(S.mode==='title' && !paused){ initAudio(); startGame(WAVES_TO[S.sel]); }
-      else if(S.mode==='play' && !demo){ tryDash(); }
+      else if(S.mode==='play' && !demo && !camMod){ tryDash(); }   // v49.2：LB 按住时 A 不冲刺（避免用相机时误冲）
     }
     if(S.mode==='title' && !paused){    // 标题：D-pad 左右改起点（边沿）
       if(E.left)  S.sel = (S.sel + WAVES_TO.length - 1) % WAVES_TO.length;

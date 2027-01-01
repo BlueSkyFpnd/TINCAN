@@ -470,7 +470,7 @@ function glFxInit(){
       '  gl_FragColor = vec4(col * t.a * opacity * vCut, 1.0);',
       '}'
     ].join('\n');
-    const quadGeo = new THREE.PlaneGeometry(1, 1); quadGeo.rotateX(-Math.PI / 2);   // 水平面片：局部 x=长度方向，z=宽度方向
+    const quadGeo = new THREE.PlaneGeometry(1, 1);   // v49.2：camera-facing billboard 面片（冲击环/火球朝向相机；局部 x=屏幕右、y=屏幕上）
     FX.tFlame = buildFlameAtlas();
     FX.tFire = buildFireAtlas();
     FX.ringTex = (function(){

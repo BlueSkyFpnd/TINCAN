@@ -56,8 +56,16 @@ function glFxUpdate(){
           else if(m.boss){ len = 40 * (0.94 + 0.12 * k); wid = 32 * (0.92 + 0.14 * k); op = 0.96 * (1 - 0.60 * k); A = FX.cEnemy; B = FX.cCore; cy = 14.2 - k * 0.9; }
           else { len = 27 * (0.94 + 0.12 * k); wid = 20 * (0.90 + 0.14 * k); op = 0.94 * (1 - 0.62 * k); A = FX.cEnemy; B = FX.cCore; cy = 14.2 - k * 1.0; }
           _fxMuzPos.set(m.x - W / 2, cy, m.y - H / 2);
-          _fxMuzQuat.setFromAxisAngle(_fxMuzYAxis, -m.ang);
-          _fxMuzScl.set(len, 1, wid);
+          /* v49.2：camera-facing billboard——朝向相机，并在屏幕平面内沿炮管投影方向旋转（roll） */
+          if(GL.camera){
+            _fxMuzQuat.copy(GL.camera.quaternion);
+            const _dx = Math.cos(m.ang), _dz = Math.sin(m.ang), _cm = GL.camera.matrixWorld.elements;
+            const _sx = _dx * _cm[0] + _dz * _cm[2], _sy = _dx * _cm[4] + _dz * _cm[6];
+            _fxMuzQuat.multiply(_fxMuzQz.setFromAxisAngle(_fxMuzZAxis, Math.atan2(_sy, _sx)));
+          } else {
+            _fxMuzQuat.setFromAxisAngle(_fxMuzYAxis, -m.ang);
+          }
+          _fxMuzScl.set(len, wid, 1);
           _fxMuzM4.compose(_fxMuzPos, _fxMuzQuat, _fxMuzScl);
           mm.setMatrixAt(nAct, _fxMuzM4);
           aTA[nAct * 3] = A[0]; aTA[nAct * 3 + 1] = A[1]; aTA[nAct * 3 + 2] = A[2];
@@ -84,8 +92,8 @@ function glFxUpdate(){
     r.mesh.visible = true;
     const rad = (15 + 56 * (1 - (1 - k) * (1 - k))) * r.sc;      // P1-01：0.20s 扩到约 71·sc（v43 为 94·sc），更短更克制
     r.mesh.position.set(r.x - W / 2, 1.6, r.y - H / 2);
-    r.mesh.rotation.set(0, 0, 0);
-    r.mesh.scale.set(rad * 2, 1, rad * 2);
+    if(GL.camera){ r.mesh.quaternion.copy(GL.camera.quaternion); } else { r.mesh.rotation.set(0, 0, 0); }   // v49.2：camera-facing billboard
+    r.mesh.scale.set(rad * 2, rad * 2, 1);
     r.mat.uniforms.uCell.value.set(0, 0, 1, 1);
     r.mat.uniforms.opacity.value = Math.pow(1 - k, 1.55) * 0.58 * ringBudget;   // 峰值 0.85→0.58（0.55–0.65 建议带内），更高次衰减更快散
     r.mat.uniforms.uPlayer.value.set(pwx, pwy); r.mat.uniforms.uFade.value.set(FX_P1_ADD_FADE[0], FX_P1_ADD_FADE[1]); r.mat.uniforms.uCutMin.value = FX_P1_ADD_MIN;
@@ -100,8 +108,8 @@ function glFxUpdate(){
     const fr = Math.min(3, (k * 4) | 0);
     const rad = (33 + 15 * k) * f.sc * fireSizeK;                 // 不扩最大半径（≤ v43 的 50·sc）
     f.mesh.position.set(f.x - W / 2, 2.6, f.y - H / 2);
-    f.mesh.rotation.set(0, (f.x * 0.13 + f.y * 0.07) % 6.28, 0);
-    f.mesh.scale.set(rad * 2, 1, rad * 2);
+    if(GL.camera){ f.mesh.quaternion.copy(GL.camera.quaternion); f.mesh.rotateZ((f.x * 0.13 + f.y * 0.07) % 6.28); } else { f.mesh.rotation.set(0, (f.x * 0.13 + f.y * 0.07) % 6.28, 0); }   // v49.2：camera-facing billboard + 屏幕内自转
+    f.mesh.scale.set(rad * 2, rad * 2, 1);
     f.mat.uniforms.uCell.value.set(fr * 0.25, 0, 0.25, 0.25);
     f.mat.uniforms.opacity.value = Math.pow(1 - k, 1.05) * 0.75 * fireBudget;   // P1-01：面积/峰值双收敛，压 6 连爆过曝（≤0.5% 目标）同时保住小白热芯+橙外焰
     f.mat.uniforms.uPlayer.value.set(pwx, pwy); f.mat.uniforms.uFade.value.set(FX_P1_ADD_FADE[0], FX_P1_ADD_FADE[1]); f.mat.uniforms.uCutMin.value = FX_P1_ADD_MIN;
@@ -124,11 +132,11 @@ function glFxUpdate(){
   if(q >= 1 && spd > 45 && FX.dustT <= 0 && pl.length < 500 && S.mode === 'play' && !paused){
     FX.dustT = 0.075;
     const thI = S.theme | 0, mul = (thI === 2 || thI === 4) ? 1.2 : 1.0;
-    if(grnd() < 0.85 * Math.min(1.25, mul)){
+    if(grndVis() < 0.85 * Math.min(1.25, mul)){   // v49.2：尘走视觉私有流，不再扰动玩法随机数
       const a = P.ang + Math.PI, ca = Math.cos(a), sa = Math.sin(a);
-      const side = (grnd() < 0.5 ? 1 : -1) * 9;
-      pl.push({ add:false, x:P.x + ca * 12 - sa * side * 0.4, y:P.y + sa * 12 + ca * side * 0.4, z:1.2, vx:ca * 20 + rnd(-9, 9), vy:sa * 20 + rnd(-9, 9), vz:6 + rnd(0, 8),
-        grav:-2, drag:2.6, life:0.42 + rnd(0, 0.14), max:0.56, s0:5.5 + rnd(0, 2), s1:15 + rnd(0, 5), frame:(FX.seed++) & 7,
+      const side = (grndVis() < 0.5 ? 1 : -1) * 9;
+      pl.push({ add:false, x:P.x + ca * 12 - sa * side * 0.4, y:P.y + sa * 12 + ca * side * 0.4, z:1.2, vx:ca * 20 + rndV(-9, 9), vy:sa * 20 + rndV(-9, 9), vz:6 + rndV(0, 8),
+        grav:-2, drag:2.6, life:0.42 + rndV(0, 0.14), max:0.56, s0:5.5 + rndV(0, 2), s1:15 + rndV(0, 5), frame:(FX.seed++) & 7,
         r:0.42, g:0.39, b:0.33, a0:0.26 });
       // P1-01 尘：统一走新烟图集——沿车体轴向椭圆拉伸、主题低饱和色（写入时取 FX_P1_DUST_TINT）、边缘侵蚀
       const _pd = pl[pl.length - 1];

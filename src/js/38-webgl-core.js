@@ -94,6 +94,7 @@ function initGLRender(){
     const LT = ART.light;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(ART.tok.voidColor);
+    scene.fog = new THREE.Fog(ART.tok.voidColor, 1900, 5600);   // v49.2：轻雾（远侧/板外轻微向雾色融合，增加纵深；不改变近景）
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 4200);
     const artEnv = buildArtEnv(renderer);
     if(artEnv) scene.environment = artEnv;
@@ -135,6 +136,58 @@ function initGLRender(){
     const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(1,1), floorMat);
     floorMesh.rotation.x = -Math.PI/2; floorMesh.position.y = 0;
     floorMesh.scale.set(W, H, 1); floorMesh.receiveShadow = true; scene.add(floorMesh);
+
+    /* v49.2「2.5D 打磨」看板底板厚度 / 底面材质 / 板外远景：低角与底面视角下看板不再是纸片 */
+    const _baseTex = (function(){
+      const S = 256, c = document.createElement('canvas'); c.width = S; c.height = S; const g = c.getContext('2d');
+      g.fillStyle = '#f2f4f6'; g.fillRect(0, 0, S, S);
+      for(let i = 0; i < 26; i++){
+        const x = (i * 97 + 13) % S, y = (i * 53 + 7) % S, r = 1 + (i % 3);
+        g.fillStyle = 'rgba(70,80,95,' + (0.16 + (i % 4) * 0.07) + ')';
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      g.strokeStyle = 'rgba(90,100,115,0.30)'; g.lineWidth = 2;
+      for(let i = 0; i <= 2; i++){ g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, S); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(S, i * 128); g.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t;
+    })();
+    baseMat.map = _baseTex; baseMat.needsUpdate = true;   // 板外远景：暗色底 + 极轻的程序化碎点/网格（随主题色 tint）
+    const _underTex = (function(){
+      const S = 512, c = document.createElement('canvas'); c.width = S; c.height = S; const g = c.getContext('2d');
+      g.fillStyle = '#161a1f'; g.fillRect(0, 0, S, S);
+      for(let i = 0; i < 4; i++) for(let j = 0; j < 4; j++){
+        const x = i * 128, y = j * 128, v = 34 + ((i * 7 + j * 13) % 14);
+        g.fillStyle = 'rgb(' + (v - 6) + ',' + (v - 2) + ',' + (v + 5) + ')';
+        g.fillRect(x + 4, y + 4, 120, 120);
+        g.strokeStyle = 'rgba(4,6,9,0.85)'; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, 124, 124);
+        g.strokeStyle = 'rgba(190,205,220,0.07)'; g.lineWidth = 1.5; g.strokeRect(x + 7, y + 7, 114, 114);
+        g.fillStyle = 'rgba(170,184,198,0.35)';
+        for(const p of [[14,14],[114,14],[14,114],[114,114]]){ g.beginPath(); g.arc(x + p[0], y + p[1], 2.4, 0, Math.PI * 2); g.fill(); }
+      }
+      g.strokeStyle = 'rgba(6,8,12,0.55)'; g.lineWidth = 5;
+      for(let k = -S; k < S * 2; k += 160){ g.beginPath(); g.moveTo(k, 0); g.lineTo(k + S, S); g.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
+    })();
+    const underMat = new THREE.MeshStandardMaterial({ map:_underTex, color:0xffffff, metalness:0.35, roughness:0.78, envMapIntensity:0.6 });
+    const underMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), underMat);
+    underMesh.rotation.x = Math.PI / 2;   // 朝下：底面展示 / 水面镜像相机可见；顶面视角被地板遮住
+    underMesh.position.y = -0.05; underMesh.receiveShadow = false; scene.add(underMesh);
+    floorMat.side = THREE.FrontSide;      // v49.2：底面交由 underMesh 独立材质接管（原 DoubleSide 会直接透出顶面贴图）
+    floorMat.needsUpdate = true;
+    const _rimMat = new THREE.MeshStandardMaterial({ color:0x2a3037, metalness:0.45, roughness:0.62, emissive:0x04060a, emissiveIntensity:0.5 });
+    const _rimN = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat), _rimS = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat);
+    const _rimW = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat), _rimE = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), _rimMat);
+    for(const m of [_rimN, _rimS, _rimW, _rimE]){ m.castShadow = false; m.receiveShadow = true; scene.add(m); }
+    const boardRim = { n:_rimN, s:_rimS, w:_rimW, e:_rimE, thick:16, edge:5 };
+    function v492BoardLayout(){
+      const T2 = boardRim.thick, E = boardRim.edge, cy = -T2 / 2 - 0.05;
+      _rimN.position.set(0, cy, -(H / 2 + E / 2)); _rimN.scale.set(W + E * 2, T2, E);
+      _rimS.position.set(0, cy,  (H / 2 + E / 2)); _rimS.scale.set(W + E * 2, T2, E);
+      _rimW.position.set(-(W / 2 + E / 2), cy, 0); _rimW.scale.set(E, T2, H);
+      _rimE.position.set( (W / 2 + E / 2), cy, 0); _rimE.scale.set(E, T2, H);
+      underMesh.scale.set(W, H, 1);
+      if(underMat.map){ underMat.map.repeat.set(Math.max(1, W / 240), Math.max(1, H / 240)); }
+      if(baseMat.map){ baseMat.map.repeat.set(Math.max(1, (W + 700) / 200), Math.max(1, (H + 700) / 200)); }
+    }
 
     const pointLights = [];
     for(let i = 0; i < 4; i++){
@@ -321,6 +374,7 @@ function initGLRender(){
       canvas:canvas, renderer:renderer, scene:scene, camera:camera, hemi:hemi, dir:dir, sh:sh, fill:fill, rim:rim,
       reflAmbient:reflAmbient, reflDir:reflDir, artEnv:artEnv,
       baseMesh:baseMesh, baseMat:baseMat, floorMesh:floorMesh, floorMat:floorMat, floorSig:'', floorTex:null,
+      underMesh:underMesh, underMat:underMat, boardRim:boardRim, boardLayout:v492BoardLayout,
       wallsBrick:wallsBrick, wallsSteel:wallsSteel, wallsSteelGlow:wallsSteelGlow, wallSteelGlowMat:wallSteelGlowMat, water:water, waterMat:waterMat,
       wallBrickMat:wallBrickMat, wallSteelMat:wallSteelMat, wallTexSig:'',
       wallRust:wallRust, wallRustMat:wallRustMat, deco:null, decoSig:'', floorDetailTex:null,
@@ -331,6 +385,7 @@ function initGLRender(){
       reflFwd:new THREE.Vector3(), reflLook:new THREE.Vector3(), reflUp:new THREE.Vector3(), reflRot:new THREE.Matrix4(),
       shadowW:0, shadowH:0
     };
+    try{ v492BoardLayout(); }catch(e){}
     camera.layers.enable(1);
     glEnsureTextures();
     glInitBloom();
